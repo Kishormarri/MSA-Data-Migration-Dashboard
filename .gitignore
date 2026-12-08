@@ -1,0 +1,22 @@
+# Python & virtualenv
+__pycache__/
+*.py[cod]
+*$py.class
+*.env
+.venv/
+env/
+venv/
+
+# Logs & temp files
+*.log
+automation/logs/
+automation/output/file_watcher_config.json
+
+# Local runtime & caches
+.DS_Store
+Thumbs.db
+~$*
+*.tmp
+
+# Local testing data (optional)
+data/

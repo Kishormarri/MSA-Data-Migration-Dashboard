@@ -1,0 +1,37 @@
+{
+  "project_name": "MSA Data Migration Project",
+  "version": "1.0.0",
+  "description": "MSA SAP Data Migration Table Comparison & Cross-Cycle Summary Dashboard Suite",
+  "data_sources": {
+    "DM1": {
+      "name": "Data Migration Cycle 1",
+      "ref_path": "./data/DM1/Reference_List",
+      "exp_path": "./data/DM1/Export_Import",
+      "ref_pattern": "*.xlsx",
+      "exp_pattern": "*.xlsx",
+      "sharepoint_folder_url": "https://your-org.sharepoint.com/sites/MSA_Project/Shared%20Documents/DM1"
+    },
+    "DM2": {
+      "name": "Data Migration Cycle 2",
+      "ref_path": "./data/DM2/Reference_List",
+      "exp_path": "./data/DM2/Export_Import",
+      "ref_pattern": "*.xlsx",
+      "exp_pattern": "*.xlsx",
+      "sharepoint_folder_url": "https://your-org.sharepoint.com/sites/MSA_Project/Shared%20Documents/DM2"
+    },
+    "DM3": {
+      "name": "Data Migration Cycle 3",
+      "ref_path": "./data/DM3/Reference_List",
+      "exp_path": "./data/DM3/Export_Import",
+      "ref_pattern": "*.xlsx",
+      "exp_pattern": "*.xlsx",
+      "sharepoint_folder_url": "https://your-org.sharepoint.com/sites/MSA_Project/Shared%20Documents/DM3"
+    }
+  },
+  "column_mapping": {
+    "table_column_candidates": ["TABLE_NAME", "TABLENAME", "TABLE", "OBJECT_NAME", "OBJECT", "NAME"],
+    "source_count_candidates": ["SOURCE_COUNT", "SOURCE", "SRC_COUNT", "SRC", "SOURCE_RECORDS", "SOURCE_ROWS"],
+    "target_count_candidates": ["TARGET_COUNT", "TARGET", "TGT_COUNT", "TGT", "TARGET_RECORDS", "TARGET_ROWS"],
+    "export_import_count_candidates": ["NUMBER OF RECORDS", "NUMBER_OF_RECORDS", "RECORD_COUNT", "RECORDS", "COUNT"]
+  }
+}

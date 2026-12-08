@@ -1,0 +1,2527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Data Migration Cycle 3 Dashboard — Table Comparison Analysis</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system,"Segoe UI",system-ui,sans-serif; font-size:14px; line-height:1.6; background:#f0f2f5; color:#1f2328; }
+.wrap { max-width:1360px; margin:0 auto; padding:24px 16px 60px; }
+
+/* Header */
+.page-header { background:linear-gradient(135deg,#c2410c 0%,#d97706 100%); border-radius:12px; padding:24px 30px; margin-bottom:24px; color:#fff; }
+.page-header h1 { font-size:20px; font-weight:700; letter-spacing:-.01em; }
+.page-header p  { font-size:13px; margin-top:5px; opacity:.82; max-width:700px; }
+.header-tags { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+.htag { font-size:10px; font-weight:700; border-radius:20px; padding:2px 10px; background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.25); color:#fff; }
+
+/* Section label */
+.sec-label { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:#64748b; margin-bottom:10px; display:flex; align-items:center; gap:8px; }
+.sec-label .sec-line { flex:1; height:1px; background:#e2e8f0; }
+
+/* Upload grid */
+.upload-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; margin-bottom:20px; }
+@media(max-width:900px){ .upload-grid{ grid-template-columns:1fr 1fr; } }
+@media(max-width:580px){ .upload-grid{ grid-template-columns:1fr; } }
+
+.upload-card { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:10px; box-shadow:0 1px 3px rgba(0,0,0,.04); }
+.uc-head { display:flex; align-items:center; gap:8px; }
+.uc-num  { width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; flex-shrink:0; }
+.uc-num-ref { background:#dbeafe; color:#1d4ed8; }
+.uc-num-exp { background:#ede9fe; color:#6d28d9; }
+.uc-num-imp { background:#d1fae5; color:#065f46; }
+.uc-title { font-size:13px; font-weight:700; color:#1e293b; }
+.uc-badge { display:inline-block; font-size:10px; font-weight:700; border-radius:20px; padding:1px 8px; margin-left:4px; }
+.ub-ref { background:#dbeafe; color:#1d4ed8; border:1px solid #bfdbfe; }
+.ub-exp { background:#ede9fe; color:#6d28d9; border:1px solid #ddd6fe; }
+.ub-imp { background:#d1fae5; color:#065f46; border:1px solid #6ee7b7; }
+
+.drop-zone { border:2px dashed #cbd5e1; border-radius:8px; padding:22px 12px; text-align:center; cursor:pointer; transition:all .2s; position:relative; background:#f8fafc; }
+.drop-zone:hover,.drop-zone.over { border-color:#d97706; background:#fffbeb; }
+.drop-zone input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; }
+.dz-icon { font-size:28px; margin-bottom:4px; }
+.dz-main { font-size:12px; font-weight:700; color:#374151; }
+.dz-sub  { font-size:11px; color:#6b7280; margin-top:2px; }
+.dz-sub code { background:#f0f0f0; border-radius:3px; padding:0 4px; font-size:10px; }
+
+.file-badge { display:none; align-items:center; gap:8px; background:#f0fdf4; border:1px solid #86efac; border-radius:6px; padding:8px 10px; }
+.fb-icon { font-size:16px; }
+.fb-name { font-size:11px; font-weight:700; color:#15803d; flex:1; word-break:break-all; }
+.fb-change { font-size:10px; color:#c2410c; text-decoration:underline; cursor:pointer; white-space:nowrap; flex-shrink:0; }
+
+.card-stats { display:none; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; overflow:hidden; }
+.cs-head { background:#f1f5f9; padding:6px 12px; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#64748b; border-bottom:1px solid #e2e8f0; }
+.cs-item { display:flex; align-items:center; justify-content:space-between; padding:7px 12px; border-bottom:1px solid #f1f5f9; }
+.cs-item:last-child { border-bottom:none; }
+.cs-lbl { font-size:12px; color:#475569; display:flex; align-items:center; gap:5px; }
+.cs-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+.dot-blue   { background:#2563eb; }
+.dot-purple { background:#6d28d9; }
+.dot-green  { background:#059669; }
+.dot-dark   { background:#475569; }
+.cs-val { font-size:14px; font-weight:800; border-radius:5px; padding:1px 10px; min-width:44px; text-align:center; }
+.cv-blue   { color:#1d4ed8; background:#dbeafe; }
+.cv-purple { color:#6d28d9; background:#ede9fe; }
+.cv-green  { color:#065f46; background:#d1fae5; }
+.cv-dark   { color:#374151; background:#f1f5f9; }
+
+/* Aggregated preview */
+.agg-wrap { display:none; border:1px solid #ddd6fe; border-radius:8px; overflow:hidden; }
+.agg-head { background:#f5f3ff; padding:6px 12px; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#6d28d9; border-bottom:1px solid #ddd6fe; display:flex; justify-content:space-between; align-items:center; }
+.agg-badge { font-size:11px; font-weight:700; color:#6d28d9; background:#ede9fe; border-radius:4px; padding:1px 7px; }
+.agg-scroll { overflow-x:auto; max-height:180px; overflow-y:auto; }
+.agg-scroll table { min-width:220px; width:100%; border-collapse:collapse; }
+.agg-scroll thead th { background:#f5f3ff; font-size:10px; font-weight:700; text-transform:uppercase; color:#6d28d9; padding:6px 10px; border-bottom:1px solid #ddd6fe; white-space:nowrap; position:sticky; top:0; }
+.agg-scroll tbody td { padding:5px 10px; font-size:12px; border-bottom:1px solid #f0ecff; }
+.agg-scroll tbody tr:last-child td { border-bottom:none; }
+.agg-scroll tbody tr:hover td { background:#faf5ff; }
+.agg-num { text-align:right; font-variant-numeric:tabular-nums; font-weight:700; color:#374151; }
+
+/* Action Bar */
+.action-bar { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:24px; }
+.btn { padding:10px 26px; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; border:none; transition:all .15s; }
+.btn:disabled { opacity:.35; cursor:not-allowed; }
+.btn-run   { background:#c2410c; color:#fff; }
+.btn-run:not(:disabled):hover { background:#d97706; }
+.btn-reset { background:#fff; color:#c2410c; border:1px solid #fdba74; }
+.btn-reset:not(:disabled):hover { background:#fffbeb; }
+.status-msg { font-size:12px; color:#64748b; }
+.status-msg.err { color:#c2410c; font-weight:700; }
+
+/* Spinner */
+.spinner-overlay { display:none; position:fixed; inset:0; background:rgba(15,23,42,.45); z-index:9999; align-items:center; justify-content:center; flex-direction:column; gap:14px; }
+.spinner-overlay.active { display:flex; }
+.spinner { width:44px; height:44px; border:4px solid rgba(255,255,255,.25); border-top-color:#fff; border-radius:50%; animation:spin .7s linear infinite; }
+@keyframes spin { to { transform:rotate(360deg); } }
+.spinner-msg { color:#fff; font-size:14px; font-weight:600; }
+
+/* KPI Grid */
+.kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(148px,1fr)); gap:12px; margin-bottom:24px; }
+.kpi-card { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:14px 18px; box-shadow:0 1px 3px rgba(0,0,0,.04); }
+.kpi-lbl { font-size:10px; text-transform:uppercase; letter-spacing:.05em; color:#64748b; font-weight:600; }
+.kpi-val { font-size:28px; font-weight:800; margin-top:2px; }
+.kv-blue   { color:#1d4ed8; }
+.kv-green  { color:#059669; }
+.kv-red    { color:#c2410c; }
+.kv-purple { color:#6d28d9; }
+
+/* Reconciliation progress bar */
+.recon-bar-wrap { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:14px 18px; box-shadow:0 1px 3px rgba(0,0,0,.04); margin-bottom:24px; }
+.recon-bar-top  { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; }
+.recon-bar-lbl  { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#64748b; }
+.recon-bar-pct  { font-size:26px; font-weight:800; color:#c2410c; }
+.recon-track    { height:12px; background:#e2e8f0; border-radius:99px; overflow:hidden; }
+.recon-fill     { height:100%; border-radius:99px; transition:width .6s ease; background:linear-gradient(90deg,#059669,#34d399); }
+.recon-fill.warn { background:linear-gradient(90deg,#f59e0b,#fcd34d); }
+.recon-fill.bad  { background:linear-gradient(90deg,#c2410c,#fb923c); }
+.recon-sub      { font-size:11px; color:#94a3b8; margin-top:5px; }
+@keyframes mip-pulse{0%,100%{opacity:1}50%{opacity:.45}}
+@keyframes mip-slide{0%{background-position:200% center}100%{background-position:-200% center}}
+.mip-banner{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#fffbeb,#fef3c7);border:1.5px solid #fcd34d;border-radius:10px;padding:12px 16px;margin-top:8px}
+.mip-dot{width:10px;height:10px;border-radius:50%;background:#f59e0b;flex-shrink:0;animation:mip-pulse 1.4s ease-in-out infinite}
+.mip-body{flex:1}
+.mip-title{font-size:12px;font-weight:800;color:#92400e;display:flex;align-items:center;gap:6px;margin-bottom:3px}
+.mip-sub{font-size:11px;color:#b45309}
+.mip-bar-wrap{height:6px;background:#fde68a;border-radius:99px;overflow:hidden;margin-top:6px}
+.mip-bar-fill{height:100%;width:40%;border-radius:99px;background:linear-gradient(90deg,#f59e0b,#fbbf24,#f59e0b);background-size:200% auto;animation:mip-slide 2s linear infinite}
+
+/* Run timestamp */
+.run-stamp { font-size:11px; color:#94a3b8; }
+.run-stamp strong { color:#475569; }
+
+/* Drill-down */
+.drill-section { background:#fff; border:1px solid #e2e8f0; border-radius:12px; margin-bottom:24px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,.04); }
+.drill-head { background:#f8fafc; border-bottom:1px solid #e2e8f0; padding:12px 16px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.drill-head-title { font-size:13px; font-weight:700; color:#1e293b; white-space:nowrap; }
+.drill-select-wrap { display:flex; align-items:center; gap:8px; flex:1; min-width:200px; }
+.drill-select-wrap label { font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; white-space:nowrap; }
+.drill-select-wrap select { flex:1; border:1px solid #cbd5e1; border-radius:6px; padding:6px 10px; font-size:13px; color:#1e293b; background:#fff; max-width:400px; }
+.drill-body { padding:16px; display:none; }
+.drill-body.status-ok   { border-top:3px solid #059669; }
+.drill-body.status-fail { border-top:3px solid #c2410c; }
+.drill-body.status-part { border-top:3px solid #f59e0b; }
+.drill-card-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:16px; }
+.drill-metric { background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px 16px; }
+.dm-lbl { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#64748b; margin-bottom:4px; }
+.dm-val { font-size:26px; font-weight:800; color:#1e293b; }
+.dm-val.dm-pos  { color:#059669; }
+.dm-val.dm-neg  { color:#c2410c; }
+.dm-val.dm-zero { color:#64748b; }
+.dm-sub { font-size:11px; color:#94a3b8; margin-top:2px; }
+.drill-status-row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+
+/* Sets grid */
+.sets-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+@media(max-width:960px){ .sets-grid{ grid-template-columns:1fr; } }
+.set-panel { background:#fff; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 1px 3px rgba(0,0,0,.04); }
+.set-head  { padding:10px 14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; border-bottom:2px solid #e2e8f0; }
+.set-head-1 { background:#ccfbf1; border-color:#5eead4; }
+.set-head-2 { background:#fefce8; border-color:#fde047; }
+.set-head-all { background:#f0fdf4; border-color:#6ee7b7; }
+.set-title  { font-size:12px; font-weight:800; display:flex; align-items:center; gap:7px; }
+.set-title-1   { color:#c2410c; }
+.set-title-2   { color:#92400e; }
+.set-title-all { color:#065f46; }
+.set-count-badge { font-size:11px; font-weight:700; border-radius:4px; padding:2px 8px; }
+.scb-1   { background:#ccfbf1; color:#c2410c; border:1px solid #5eead4; }
+.scb-2   { background:#fef9c3; color:#92400e; border:1px solid #fde047; }
+.scb-all { background:#d1fae5; color:#065f46; border:1px solid #6ee7b7; }
+
+/* All-tables toggle bar */
+.all-toggle-bar { display:flex; align-items:center; justify-content:space-between; background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:10px 16px; margin-bottom:12px; cursor:pointer; box-shadow:0 1px 3px rgba(0,0,0,.04); user-select:none; }
+.all-toggle-bar:hover { background:#f0fdf4; border-color:#6ee7b7; }
+.atb-left { display:flex; align-items:center; gap:10px; font-size:13px; font-weight:700; color:#065f46; }
+.atb-caret { font-size:16px; transition:transform .25s; }
+.atb-caret.open { transform:rotate(180deg); }
+.all-panel-wrap { margin-bottom:24px; }
+
+.set-pills { display:flex; gap:6px; flex-wrap:wrap; padding:8px 14px; border-bottom:1px solid #f0f0f0; background:#fafafa; align-items:center; }
+.sp-ok   { font-size:10px; font-weight:700; background:#dcfce7; color:#15803d; border:1px solid #86efac; border-radius:4px; padding:2px 7px; }
+.sp-fail { font-size:10px; font-weight:700; background:#fff7ed; color:#c2410c; border:1px solid #fdba74; border-radius:4px; padding:2px 7px; }
+.sp-exp  { font-size:10px; font-weight:700; background:#ede9fe; color:#6d28d9; border:1px solid #ddd6fe; border-radius:4px; padding:2px 7px; }
+.sp-imp  { font-size:10px; font-weight:700; background:#d1fae5; color:#065f46; border:1px solid #6ee7b7; border-radius:4px; padding:2px 7px; }
+.sp-partial { font-size:10px; font-weight:700; background:#fef9c3; color:#92400e; border:1px solid #fde047; border-radius:4px; padding:2px 7px; }
+
+.set-filter { display:flex; align-items:center; gap:7px; flex-wrap:wrap; padding:7px 12px; border-bottom:1px solid #f0f0f0; background:#fafafa; }
+.set-filter label { font-size:10px; font-weight:700; color:#64748b; text-transform:uppercase; }
+.set-filter select,.set-filter input[type=text] { border:1px solid #cbd5e1; border-radius:5px; padding:4px 7px; font-size:11px; color:#1e293b; background:#fff; }
+.set-filter input[type=text] { min-width:100px; flex:1; }
+.set-rc { font-size:10px; color:#64748b; white-space:nowrap; }
+
+/* Download dropdown */
+.dl-wrap { position:relative; display:inline-block; }
+.dl-btn  { padding:4px 10px; font-size:11px; font-weight:700; border-radius:5px; cursor:pointer; border:1px solid #cbd5e1; background:#fff; color:#1e293b; display:flex; align-items:center; gap:4px; }
+.dl-btn:hover { background:#ccfbf1; border-color:#5eead4; }
+.dl-menu { display:none; position:absolute; right:0; top:calc(100% + 4px); background:#fff; border:1px solid #cbd5e1; border-radius:8px; box-shadow:0 4px 16px rgba(0,0,0,.10); min-width:150px; z-index:200; overflow:hidden; }
+.dl-wrap.open .dl-menu { display:block; }
+.dl-item { display:block; padding:8px 14px; font-size:12px; font-weight:600; color:#1e293b; cursor:pointer; white-space:nowrap; border-bottom:1px solid #f1f5f9; }
+.dl-item:last-child { border-bottom:none; }
+.dl-item:hover { background:#ccfbf1; color:#c2410c; }
+
+/* Set table */
+.set-tscroll { overflow-x:auto; flex:1; max-height:480px; overflow-y:auto; }
+.set-tscroll table { min-width:700px; width:100%; border-collapse:collapse; }
+.set-tscroll thead th { background:#f1f5f9; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:#64748b; padding:8px 10px; border-bottom:2px solid #e2e8f0; text-align:left; white-space:nowrap; }
+.set-tscroll thead th.cc { text-align:center; }
+.set-tscroll tbody tr { border-bottom:1px solid #f1f5f9; }
+.set-tscroll tbody tr:last-child { border-bottom:none; }
+.set-tscroll tbody tr:hover { background:#f8fafc; }
+.set-tscroll tbody td { padding:7px 10px; font-size:12px; vertical-align:middle; }
+.set-tscroll tbody tr.row-ok   td { background:#f0fdf4; }
+.set-tscroll tbody tr.row-fail td { background:#fff7ed; }
+.set-tscroll tbody tr.row-ok:hover   td { background:#dcfce7; }
+.set-tscroll tbody tr.row-fail:hover td { background:#fff7ed; }
+
+.cn { width:36px; text-align:center; color:#94a3b8; }
+.cc { text-align:center; }
+.cw80  { width:80px; }
+.cw115 { width:115px; }
+
+/* Badges */
+.badge { display:inline-block; font-size:10px; font-weight:700; border-radius:4px; padding:2px 8px; white-space:nowrap; }
+.b-ok       { background:#dcfce7; color:#15803d; border:1px solid #86efac; }
+.b-fail     { background:#fff7ed; color:#c2410c; border:1px solid #fdba74; }
+.b-na       { background:#f1f5f9; color:#64748b; border:1px solid #cbd5e1; }
+.b-exp-only { background:#ede9fe; color:#6d28d9; border:1px solid #ddd6fe; }
+.b-imp-only { background:#d1fae5; color:#065f46; border:1px solid #6ee7b7; }
+.b-partial  { background:#fef9c3; color:#92400e; border:1px solid #fde047; }
+
+.d-pos  { color:#059669; font-weight:700; }
+.d-neg  { color:#c2410c; font-weight:700; }
+.d-zero { color:#64748b; }
+
+.empty-state { text-align:center; padding:40px; color:#94a3b8; font-size:13px; }
+.hidden { display:none !important; }
+footer { margin-top:44px; padding-top:14px; border-top:1px solid #e2e8f0; text-align:center; font-size:12px; color:#94a3b8; }
+
+/* ── RAINBOW PCT COLOURS ── */
+/* Green = matched/good, Red = not matched/bad, gradient in between */
+.pct-100 { color:#15803d!important; background:linear-gradient(135deg,#bbf7d0,#dcfce7)!important; border-color:#86efac!important; }
+.pct-hi  { color:#16a34a!important; background:linear-gradient(135deg,#d1fae5,#ecfdf5)!important; border-color:#6ee7b7!important; }
+.pct-mid { color:#ca8a04!important; background:linear-gradient(135deg,#fef9c3,#fefce8)!important; border-color:#fde047!important; }
+.pct-lo  { color:#ea580c!important; background:linear-gradient(135deg,#ffedd5,#fff7ed)!important; border-color:#fdba74!important; }
+.pct-bad { color:#dc2626!important; background:linear-gradient(135deg,#fee2e2,#fff1f2)!important; border-color:#fca5a5!important; }
+
+/* Rainbow progress bar fills */
+.recon-fill.pct-100-bar { background:linear-gradient(90deg,#15803d,#22c55e,#86efac)!important; }
+.recon-fill.pct-hi-bar  { background:linear-gradient(90deg,#16a34a,#4ade80)!important; }
+.recon-fill.pct-mid-bar { background:linear-gradient(90deg,#ca8a04,#fbbf24,#fde68a)!important; }
+.recon-fill.pct-lo-bar  { background:linear-gradient(90deg,#ea580c,#fb923c)!important; }
+.recon-fill.pct-bad-bar { background:linear-gradient(90deg,#dc2626,#f87171)!important; }
+
+/* Rainbow percentage text */
+.rainbow-pct { font-weight:800!important; border-radius:6px; padding:2px 10px; display:inline-block; }
+
+/* Recon card pct values */
+.rv-pct { border-radius:5px; padding:1px 9px; font-weight:800; font-size:13px; }
+
+/* ── SUMMARY BLOCKS ── */
+.sum-block{background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:16px 18px;margin-bottom:16px;box-shadow:0 1px 3px rgba(0,0,0,.04);}
+.sum-block-title{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.07em;color:#64748b;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.sum-block-title::after{content:'';flex:1;height:1px;background:#e2e8f0;}
+
+/* ① ref row */
+.sum-ref-row{display:flex;gap:12px;flex-wrap:wrap;}
+.sum-ref-kpi{flex:1;min-width:130px;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:10px;padding:12px 14px;text-align:center;}
+.srk-val{font-size:26px;font-weight:800;margin-bottom:2px;}
+.srk-lbl{font-size:11px;font-weight:700;color:#475569;}
+.srk-sub{font-size:10px;color:#94a3b8;margin-top:2px;}
+
+/* ② table comparison cards */
+.sum-tcomp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;}
+.sum-tcomp-card{border:1px solid #e2e8f0;border-radius:10px;overflow:hidden;}
+.stc-head{padding:8px 12px;font-size:11px;font-weight:800;border-bottom:1.5px solid;}
+.stc-body{padding:8px 12px;}
+.stc-row{display:flex;align-items:center;justify-content:space-between;padding:4px 0;border-bottom:1px solid #f8fafc;}
+.stc-row:last-child{border-bottom:none;}
+.stc-pct-row{border-top:1px solid #e2e8f0;margin-top:3px;padding-top:5px;}
+.stc-lbl{font-size:11px;color:#475569;flex:1;}
+.stc-val{font-size:13px;font-weight:800;border-radius:4px;padding:1px 9px;min-width:44px;text-align:center;}
+.stc-ok{background:#dcfce7;color:#15803d;}
+.stc-fail{background:#fff7ed;color:#c2410c;}
+.stc-pct{background:#f1f5f9;color:#475569;}
+
+/* ③ count comparison */
+.sum-cnt-banners{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px;}
+.scb-item{flex:1;min-width:120px;border:1.5px solid;border-radius:10px;padding:10px 14px;text-align:center;}
+.scb-num{font-size:22px;font-weight:800;margin-bottom:2px;}
+.scb-lbl{font-size:10px;color:#64748b;font-weight:600;}
+table.cnt-tbl{width:100%;border-collapse:collapse;min-width:500px;}
+table.cnt-tbl thead th{background:#f1f5f9;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#64748b;padding:7px 10px;border-bottom:2px solid #e2e8f0;text-align:center;white-space:nowrap;}
+table.cnt-tbl thead th.ctl{text-align:left;}
+table.cnt-tbl tbody tr{border-bottom:1px solid #f1f5f9;}
+table.cnt-tbl tbody tr:last-child{border-bottom:none;}
+table.cnt-tbl tbody tr:hover td{background:#f8fafc;}
+table.cnt-tbl tbody td{padding:7px 10px;font-size:12px;text-align:center;vertical-align:middle;}
+table.cnt-tbl tbody td.ctl{text-align:left;font-weight:600;color:#475569;}
+.cmt-ok{color:#059669;font-weight:800;}.cmt-fail{color:#c2410c;font-weight:800;}.cmt-diff-pos{color:#059669;font-weight:700;}.cmt-diff-neg{color:#c2410c;font-weight:700;}.cmt-zero{color:#64748b;}
+
+/* â”€â”€ NAV BAR â”€â”€ */
+.dash-nav { display:flex; align-items:center; gap:8px; background:#111; border:1px solid #2a2a2a; border-radius:12px; padding:10px 16px; margin-bottom:18px; flex-wrap:wrap; box-shadow:0 2px 8px rgba(0,0,0,.6); }
+.dash-nav-label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:#64748b; margin-right:6px; white-space:nowrap; }
+.dash-nav a { text-decoration:none; font-size:12px; font-weight:800; border-radius:8px; padding:6px 16px; border:2px solid transparent; transition:all .18s; white-space:nowrap; letter-spacing:.02em; box-shadow:0 2px 6px rgba(0,0,0,.4); }
+.dash-nav a.nav-cm  { background:#7c3aed; color:#fff; border-color:#6d28d9; }
+.dash-nav a.nav-cm:hover  { background:#6d28d9; transform:translateY(-1px); box-shadow:0 4px 12px rgba(124,58,237,.5); }
+.dash-nav a.nav-dm1 { background:#3b5bdb; color:#fff; border-color:#364fc7; }
+.dash-nav a.nav-dm1:hover { background:#364fc7; transform:translateY(-1px); box-shadow:0 4px 12px rgba(59,91,219,.5); }
+.dash-nav a.nav-dm2 { background:#7c3aed; color:#fff; border-color:#6d28d9; }
+.dash-nav a.nav-dm2:hover { background:#6d28d9; transform:translateY(-1px); box-shadow:0 4px 12px rgba(124,58,237,.5); }
+.dash-nav a.nav-dm3 { background:#2f9e44; color:#fff; border-color:#2b8a3e; }
+.dash-nav a.nav-dm3:hover { background:#2b8a3e; transform:translateY(-1px); box-shadow:0 4px 12px rgba(47,158,68,.5); }
+.dash-nav a.nav-cross { background:#495057; color:#fff; border-color:#343a40; }
+.dash-nav a.nav-cross:hover { background:#343a40; transform:translateY(-1px); box-shadow:0 4px 12px rgba(73,80,87,.5); }
+.dash-nav a.nav-active { outline:3px solid #fff; outline-offset:2px; box-shadow:0 0 0 5px rgba(255,255,255,.15) !important; }
+/* ── GLOBAL LOGIN OVERLAY ── */
+#gbl-login-overlay{position:fixed;inset:0;z-index:99999;background:linear-gradient(135deg,#020617 0%,#0f172a 50%,#1e1b4b 100%);display:flex;align-items:center;justify-content:center;padding:16px}
+#gbl-login-overlay.hidden{display:none}
+.gbl-login-card{width:100%;max-width:440px;background:#111827;border:1px solid #1e3a5f;border-radius:20px;padding:40px 36px;box-shadow:0 25px 60px rgba(0,0,0,.6),0 0 0 1px rgba(56,189,248,.08)}
+.gbl-login-logo{text-align:center;margin-bottom:28px}
+.gbl-login-logo-icon{font-size:40px;display:block;margin-bottom:8px}
+.gbl-login-logo-title{font-size:22px;font-weight:900;color:#f8fafc;letter-spacing:-.02em}
+.gbl-login-logo-sub{font-size:12px;color:#64748b;margin-top:4px;font-weight:500}
+.gbl-login-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.25);border-radius:20px;padding:3px 12px;font-size:10px;font-weight:700;color:#38bdf8;letter-spacing:.04em;margin-top:8px}
+.gbl-login-divider{height:1px;background:linear-gradient(90deg,transparent,#1e3a5f,transparent);margin:24px 0}
+.gbl-login-field{margin-bottom:16px}
+.gbl-login-label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.gbl-login-input{width:100%;padding:11px 14px;background:#1e293b;border:1px solid #334155;border-radius:8px;font-size:13px;color:#f1f5f9;outline:none;transition:border-color .15s,box-shadow .15s;font-family:inherit}
+.gbl-login-input:focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.12)}
+.gbl-login-input::placeholder{color:#475569}
+.gbl-login-role-wrap{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px}
+.gbl-role-btn{padding:9px 8px;border-radius:8px;border:2px solid #1e293b;background:#1a1a1a;color:#64748b;font-size:11px;font-weight:700;cursor:pointer;text-align:center;transition:all .15s}
+.gbl-role-btn:hover{border-color:#334155;color:#94a3b8}
+.gbl-role-btn.selected{border-color:#38bdf8;background:#0c1a2e;color:#38bdf8}
+.gbl-login-btn{width:100%;padding:13px;background:linear-gradient(135deg,#1d4ed8,#0369a1);border:none;border-radius:10px;color:#fff;font-size:14px;font-weight:800;cursor:pointer;letter-spacing:.02em;transition:all .2s;box-shadow:0 4px 14px rgba(29,78,216,.4)}
+.gbl-login-btn:hover{background:linear-gradient(135deg,#2563eb,#0284c7);transform:translateY(-1px);box-shadow:0 6px 20px rgba(29,78,216,.5)}
+.gbl-login-error{background:#1c0a00;border:1px solid #7c2d12;border-radius:8px;padding:10px 14px;font-size:12px;color:#fb923c;margin-bottom:14px;display:none;text-align:center}
+.gbl-login-error.visible{display:block}
+.gbl-login-footer{text-align:center;margin-top:20px;font-size:10px;color:#334155}
+#gbl-user-badge{position:fixed;top:12px;right:16px;z-index:9999;display:none;align-items:center;gap:8px;background:#111827;border:1px solid #1e3a5f;border-radius:20px;padding:5px 14px 5px 10px;box-shadow:0 2px 12px rgba(0,0,0,.4)}
+#gbl-user-badge.visible{display:flex}
+.gbl-badge-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;flex-shrink:0}
+.gbl-badge-name{font-size:11px;font-weight:700;color:#e2e8f0}
+.gbl-badge-role{font-size:9px;font-weight:700;border-radius:10px;padding:1px 7px;margin-left:4px}
+.gbl-badge-role.admin{background:rgba(239,68,68,.2);color:#f87171;border:1px solid rgba(239,68,68,.3)}
+.gbl-badge-role.manager{background:rgba(234,179,8,.2);color:#facc15;border:1px solid rgba(234,179,8,.3)}
+.gbl-badge-role.analyst{background:rgba(56,189,248,.2);color:#38bdf8;border:1px solid rgba(56,189,248,.3)}
+.gbl-badge-role.viewer{background:rgba(148,163,184,.2);color:#94a3b8;border:1px solid rgba(148,163,184,.3)}
+.gbl-logout-btn{font-size:10px;font-weight:700;color:#475569;background:none;border:none;cursor:pointer;padding:0;margin-left:6px;transition:color .15s}
+.gbl-logout-btn:hover{color:#fb923c}
+</style>
+</head>
+<body>
+
+<!-- ═══ GLOBAL LOGIN OVERLAY ═══ -->
+<div id="gbl-login-overlay" class="hidden">
+  <div class="gbl-login-card">
+    <div class="gbl-login-logo">
+      <span class="gbl-login-logo-icon">&#x1F4CA;</span>
+      <div class="gbl-login-logo-title">Data Migration Dashboard</div>
+      <div class="gbl-login-logo-sub">Global Analytics Platform</div>
+      <div class="gbl-login-badge">&#x1F512; Secure Access Portal</div>
+    </div>
+    <div class="gbl-login-divider"></div>
+    <div class="gbl-login-error" id="gblError">Invalid username or password. Please try again.</div>
+    <div class="gbl-login-field">
+      <label class="gbl-login-label">Username</label>
+      <input class="gbl-login-input" id="gblUser" type="text" placeholder="Enter your username" autocomplete="username"/>
+    </div>
+    <div class="gbl-login-field">
+      <label class="gbl-login-label">Password</label>
+      <input class="gbl-login-input" id="gblPass" type="password" placeholder="Enter your password" autocomplete="current-password" onkeydown="if(event.key==='Enter')gblLogin()"/>
+    </div>
+    <div class="gbl-login-field">
+      <label class="gbl-login-label">Select Role</label>
+      <div class="gbl-login-role-wrap">
+        <button class="gbl-role-btn selected" id="role-admin"   onclick="gblSelectRole('admin')"  >&#x1F534; Admin</button>
+        <button class="gbl-role-btn"          id="role-manager" onclick="gblSelectRole('manager')">&#x1F7E1; Manager</button>
+        <button class="gbl-role-btn"          id="role-analyst" onclick="gblSelectRole('analyst')">&#x1F535; Analyst</button>
+        <button class="gbl-role-btn"          id="role-viewer"  onclick="gblSelectRole('viewer')" >&#x26AA; Viewer</button>
+      </div>
+    </div>
+    <button class="gbl-login-btn" onclick="gblLogin()">&#x1F513; Sign In</button>
+    <div class="gbl-login-footer">Global Data Migration Platform &mdash; v1.0<br>Role-Based Access Control</div>
+  </div>
+</div>
+<div id="gbl-user-badge">
+  <span class="gbl-badge-dot"></span>
+  <span class="gbl-badge-name" id="gblBadgeName"></span>
+  <span class="gbl-badge-role" id="gblBadgeRole"></span>
+  <button class="gbl-logout-btn" onclick="gblLogout()" title="Sign out">&#x2715; Logout</button>
+</div>
+
+<!-- SPINNER -->
+<div class="spinner-overlay" id="spinnerOverlay">
+  <div class="spinner"></div>
+  <div class="spinner-msg">Analysing tables&hellip;</div>
+</div>
+
+<div class="wrap">
+<!-- NAV BAR -->
+<nav class="dash-nav">
+  <span class="dash-nav-label">&#x1F4CA; Dashboards:</span>
+  <a href="MSA_DM1_Dashboard.html" class="nav-dm1">&#x1F5C2; Data Migration Cycle 1 Dashboard</a>
+  <a href="MSA_DM2_Dashboard.html" class="nav-dm2">&#x1F5C3; Data Migration Cycle 2 Dashboard</a>
+  <a href="MSA_DM3_Dashboard.html" class="nav-dm3 nav-active">&#x1F5C4; Data Migration Cycle 3 Dashboard</a>
+  <a href="MSA_CrossCycle_Summary.html" class="nav-cross">&#x1F4CA; Data Migration Cycles</a>
+</nav>
+
+
+<!-- HEADER -->
+<div class="page-header">
+  <h1>&#x1F4CA; Data Migration Cycle 3 Dashboard &mdash; Table Comparison Analysis</h1>
+  <p>Upload the Reference Table List and the combined Export/Import data file. The tool automatically identifies matched and unmatched tables, compares record counts, and highlights reconciliation gaps.</p>
+  <div class="header-tags">
+    <span class="htag">Reference List (REF)</span>
+    <span class="htag">Export Data (EXP)</span>
+    <span class="htag">Import Data (IMP)</span>
+    <span class="htag">Auto Column Detection</span>
+    <span class="htag">Drill-Down View</span>
+  </div>
+</div>
+
+<!-- ═══ AUTO-LOAD PANEL ═══ -->
+<div id="alPanel" style="background:#fffbeb;border:1.5px solid #fcd34d;border-radius:12px;padding:14px 18px;margin-bottom:14px;display:none">
+  <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px">
+    <div style="display:flex;align-items:center;gap:8px">
+      <span style="font-size:18px">&#x26A1;</span>
+      <div>
+        <div style="font-size:13px;font-weight:800;color:#78350f">Auto-Load Files from Shared Path</div>
+        <div style="font-size:11px;color:#6b7280">Bridge reads files from network/shared folders — no manual upload needed</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:6px">
+      <span id="alBridgeDot" style="width:8px;height:8px;border-radius:50%;background:#ef4444;display:inline-block"></span>
+      <span id="alBridgeTxt" style="font-size:10px;color:#6b7280">Bridge offline</span>
+      <button onclick="document.getElementById('alPanel').style.display='none'" style="background:none;border:none;color:#9ca3af;cursor:pointer;font-size:16px;padding:0 4px;line-height:1">&#x2715;</button>
+    </div>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
+    <div>
+      <label style="display:block;font-size:10px;font-weight:700;color:#78350f;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">&#x1F4CB; Reference List — Folder Path</label>
+      <input id="alRefPath" type="text" placeholder="e.g. \\server\share\DM3\RefList  or  C:\Files\DM3" style="width:100%;padding:7px 10px;border:1px solid #fcd34d;border-radius:6px;font-size:12px;color:#1f2328;background:#fff;outline:none"/>
+    </div>
+    <div>
+      <label style="display:block;font-size:10px;font-weight:700;color:#78350f;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">&#x1F4E4; SNP Export/Import — Folder Path</label>
+      <input id="alExpPath" type="text" placeholder="e.g. \\server\share\DM3\SNP  or  C:\Files\DM3\SNP" style="width:100%;padding:7px 10px;border:1px solid #fcd34d;border-radius:6px;font-size:12px;color:#1f2328;background:#fff;outline:none"/>
+    </div>
+    <div>
+      <label style="display:block;font-size:10px;font-weight:700;color:#78350f;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">Ref File Pattern</label>
+      <input id="alRefPat" type="text" placeholder="*.xlsx" value="*.xlsx" style="width:100%;padding:7px 10px;border:1px solid #fcd34d;border-radius:6px;font-size:12px;color:#1f2328;background:#fff;outline:none"/>
+    </div>
+    <div>
+      <label style="display:block;font-size:10px;font-weight:700;color:#78350f;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">SNP File Pattern</label>
+      <input id="alExpPat" type="text" placeholder="*.xlsx" value="*.xlsx" style="width:100%;padding:7px 10px;border:1px solid #fcd34d;border-radius:6px;font-size:12px;color:#1f2328;background:#fff;outline:none"/>
+    </div>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
+    <button onclick="alSavePaths()" style="padding:7px 16px;background:#78350f;color:#fff;border:none;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer">&#x1F4BE; Save Paths</button>
+    <button onclick="alScan()" style="padding:7px 16px;background:#b45309;color:#fff;border:none;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer">&#x1F50D; Scan for Latest Files</button>
+    <button id="alLoadBtn" onclick="alLoadBoth()" style="padding:7px 16px;background:#d97706;color:#fff;border:none;border-radius:7px;font-size:12px;font-weight:800;cursor:pointer;display:none">&#x26A1; Load Both Files Now</button>
+  </div>
+  <div id="alScanResults" style="display:none;background:#fff;border:1px solid #fcd34d;border-radius:8px;padding:10px 14px">
+    <div style="font-size:10px;font-weight:700;color:#78350f;text-transform:uppercase;letter-spacing:.05em;margin-bottom:8px">Latest Files Detected</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div id="alRefInfo" style="background:#fffbeb;border:1px solid #fcd34d;border-radius:6px;padding:8px 10px">
+        <div style="font-size:10px;font-weight:700;color:#78350f;margin-bottom:3px">&#x1F4CB; REFERENCE LIST</div>
+        <div id="alRefFile" style="font-size:12px;font-weight:700;color:#1f2328">—</div>
+        <div id="alRefMeta" style="font-size:10px;color:#6b7280;margin-top:2px">—</div>
+      </div>
+      <div id="alExpInfo" style="background:#fffbeb;border:1px solid #fcd34d;border-radius:6px;padding:8px 10px">
+        <div style="font-size:10px;font-weight:700;color:#78350f;margin-bottom:3px">&#x1F4E4; SNP EXPORT/IMPORT</div>
+        <div id="alExpFile" style="font-size:12px;font-weight:700;color:#1f2328">—</div>
+        <div id="alExpMeta" style="font-size:10px;color:#6b7280;margin-top:2px">—</div>
+      </div>
+    </div>
+  </div>
+  <div id="alStatus" style="margin-top:8px;font-size:11px;color:#78350f;min-height:18px"></div>
+</div>
+
+<!-- UPLOAD -->
+<div class="sec-label">
+  &#x1F4C1; Step 1 &mdash; Upload Files <span class="sec-line"></span>
+  <button onclick="alTogglePanel()" style="padding:4px 12px;background:#d97706;color:#fff;border:none;border-radius:20px;font-size:10px;font-weight:700;cursor:pointer;white-space:nowrap;margin-left:8px">&#x26A1; Auto-Load</button>
+</div>
+<div class="upload-grid">
+
+  <!-- CARD 1: Reference List -->
+  <div class="upload-card">
+    <div class="uc-head">
+      <div class="uc-num uc-num-ref">1</div>
+      <span class="uc-title">Reference List <span class="uc-badge ub-ref">REF</span></span>
+    </div>
+    <div class="drop-zone" id="dzRef">
+      <input type="file" id="fileRef" accept=".xlsx,.xls,.csv,.txt,.tsv"/>
+      <div class="dz-icon">&#x1F4C2;</div>
+      <div class="dz-main">Click to browse or drag &amp; drop</div>
+      <div class="dz-sub"><code>XLSX</code> <code>XLS</code> <code>CSV</code> <code>TXT</code></div>
+    </div>
+    <div class="file-badge" id="fbRef">
+      <span class="fb-icon">&#x2705;</span>
+      <span class="fb-name" id="fnRef"></span>
+      <span class="fb-change" onclick="document.getElementById('fileRef').click()">Change</span>
+    </div>
+    <div class="card-stats" id="csRef">
+      <div class="cs-head">&#x1F4CB; Reference File Summary</div>
+      <div class="cs-item">
+        <span class="cs-lbl"><span class="cs-dot dot-blue"></span>Total Tables</span>
+        <span class="cs-val cv-blue" id="refTables">0</span>
+      </div>
+      <div class="cs-item">
+        <span class="cs-lbl"><span class="cs-dot dot-dark"></span>Total Rows</span>
+        <span class="cs-val cv-dark" id="refRows">0</span>
+      </div>
+    </div>
+    <div class="agg-wrap" id="aggRef" style="border-color:#bfdbfe;">
+      <div class="agg-head" style="background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8;">
+        &#x1F4CA; REF &mdash; Tables with Source &amp; Target Counts
+        <span class="agg-badge" id="aggRefCount" style="background:#dbeafe;color:#1d4ed8;border:1px solid #bfdbfe;">0 tables</span>
+      </div>
+      <div class="agg-scroll">
+        <table>
+          <thead><tr style="background:#eff6ff;">
+            <th style="color:#1d4ed8">#</th>
+            <th style="color:#1d4ed8">Table Name</th>
+            <th style="text-align:right;color:#059669">Source Count</th>
+            <th style="text-align:right;color:#92400e">Target Count</th>
+          </tr></thead>
+          <tbody id="aggRefBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- CARD 2: Export / Import File -->
+  <div class="upload-card">
+    <div class="uc-head">
+      <div class="uc-num uc-num-exp">2</div>
+      <span class="uc-title">Export / Import Data <span class="uc-badge ub-exp">EXP + IMP</span></span>
+    </div>
+    <div class="drop-zone" id="dzExp">
+      <input type="file" id="fileExp" accept=".xlsx,.xls,.csv,.txt,.tsv"/>
+      <div class="dz-icon">&#x2197;&#xFE0F;</div>
+      <div class="dz-main">Click to browse or drag &amp; drop</div>
+      <div class="dz-sub"><code>XLSX</code> <code>XLS</code> <code>CSV</code> <code>TXT</code></div>
+    </div>
+    <div class="file-badge" id="fbExp">
+      <span class="fb-icon">&#x2705;</span>
+      <span class="fb-name" id="fnExp"></span>
+      <span class="fb-change" onclick="document.getElementById('fileExp').click()">Change</span>
+    </div>
+    <div class="card-stats" id="csExp">
+      <div class="cs-head">&#x1F4CB; Export Summary (TYPE = EXP)</div>
+      <div class="cs-item">
+        <span class="cs-lbl"><span class="cs-dot dot-purple"></span>Unique Tables</span>
+        <span class="cs-val cv-purple" id="expTables">0</span>
+      </div>
+      <div class="cs-item">
+        <span class="cs-lbl"><span class="cs-dot dot-dark"></span>Rows in File</span>
+        <span class="cs-val cv-dark" id="expRows">0</span>
+      </div>
+      <div class="cs-item">
+        <span class="cs-lbl"><span class="cs-dot" style="background:#059669"></span>Matched REF Tables</span>
+        <span class="cs-val" id="expMatchedTables" style="background:#d1fae5;color:#065f46">&mdash;</span>
+      </div>
+      <div class="cs-item">
+        <span class="cs-lbl"><span class="cs-dot" style="background:#059669"></span>Matched REF Records</span>
+        <span class="cs-val" id="expMatchedRec" style="background:#d1fae5;color:#065f46;font-size:11px;padding:1px 6px">&mdash;</span>
+      </div>
+    </div>
+    <div class="agg-wrap" id="aggExp">
+      <div class="agg-head">
+        &#x1F4CA; EXP &mdash; Aggregated by Table
+        <span class="agg-badge" id="aggExpCount">0 tables</span>
+      </div>
+      <div class="agg-scroll">
+        <table>
+          <thead><tr><th>#</th><th>Type</th><th>Table</th><th style="text-align:right">Records</th></tr></thead>
+          <tbody id="aggExpBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- CARD 3: Import (auto-derived) -->
+  <div class="upload-card">
+    <div class="uc-head">
+      <div class="uc-num uc-num-imp">3</div>
+      <span class="uc-title">Import Data <span class="uc-badge ub-imp">IMP</span></span>
+    </div>
+    <div id="dzImp" style="display:flex;align-items:center;justify-content:center;gap:8px;padding:18px 12px;background:#f0fdf4;border:1.5px dashed #86efac;border-radius:8px;color:#15803d;font-size:13px;text-align:center;">
+      &#x1F4CC; Auto-derived from the Export/Import file &mdash; rows where <code style="background:#dcfce7;color:#15803d;border-radius:3px;padding:1px 5px;margin-left:4px">TYPE = IMP</code>
+    </div>
+    <div class="file-badge" id="fbImp" style="display:none">
+      <span class="fb-icon">&#x2705;</span>
+      <span class="fb-name" id="fnImp"></span>
+    </div>
+    <div class="card-stats" id="csImp">
+      <div class="cs-head">&#x1F4CB; Import Summary (TYPE = IMP)</div>
+      <div class="cs-item">
+        <span class="cs-lbl"><span class="cs-dot dot-green"></span>Unique Tables</span>
+        <span class="cs-val cv-green" id="impTables">0</span>
+      </div>
+      <div class="cs-item">
+        <span class="cs-lbl"><span class="cs-dot dot-dark"></span>Rows in File</span>
+        <span class="cs-val cv-dark" id="impRows">0</span>
+      </div>
+      <div class="cs-item">
+        <span class="cs-lbl"><span class="cs-dot" style="background:#059669"></span>Matched REF Tables</span>
+        <span class="cs-val" id="impMatchedTables" style="background:#d1fae5;color:#065f46">&mdash;</span>
+      </div>
+      <div class="cs-item">
+        <span class="cs-lbl"><span class="cs-dot" style="background:#059669"></span>Matched REF Records</span>
+        <span class="cs-val" id="impMatchedRec" style="background:#d1fae5;color:#065f46;font-size:11px;padding:1px 6px">&mdash;</span>
+      </div>
+    </div>
+    <div class="agg-wrap" id="aggImp">
+      <div class="agg-head" style="background:#f0fdf4;border-color:#bbf7d0;color:#065f46;">
+        &#x1F4CA; IMP &mdash; Aggregated by Table
+        <span class="agg-badge" id="aggImpCount" style="background:#d1fae5;color:#065f46;border:1px solid #6ee7b7;">0 tables</span>
+      </div>
+      <div class="agg-scroll">
+        <table>
+          <thead><tr style="background:#f0fdf4;">
+            <th style="color:#065f46">#</th><th style="color:#065f46">Type</th>
+            <th style="color:#065f46">Table</th><th style="text-align:right;color:#065f46">Records</th>
+          </tr></thead>
+          <tbody id="aggImpBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /upload-grid -->
+
+<!-- ACTION BAR -->
+<div class="action-bar">
+  <button class="btn btn-run"   id="btnRun"   disabled>&#9654;&nbsp; Run Cycle 3 Analysis</button>
+  <button class="btn btn-reset" id="btnReset" disabled>&#10005;&nbsp; Reset Cycle 3</button>
+  <button class="btn btn-reset" id="btnRefresh" onclick="if(refData&&refData.length)runAnalysis()" style="background:#2f9e44;border-color:#2f9e44;color:#fff;display:none">&#x21BB;&nbsp; Refresh Analysis</button>
+  <span class="status-msg" id="statusMsg"></span>
+</div>
+
+<!-- RESULTS -->
+<div id="resultsSection" class="hidden">
+
+  <!-- STEP 2: SUMMARY DASHBOARD -->
+  <div class="sec-label">
+    &#x1F4C8; Step 2 &mdash; Summary Dashboard
+    <span class="run-stamp" id="runStamp"></span>
+    <span class="sec-line"></span>
+  </div>
+
+  <!-- hidden legacy IDs still needed by JS -->
+  <span id="kTotal" style="display:none">0</span>
+  <span id="kExp"   style="display:none">0</span>
+  <span id="kImp"   style="display:none">0</span>
+  <span id="kSTok"  style="display:none">0</span>
+  <span id="kSTfail"style="display:none">0</span>
+  <span id="kEIok"  style="display:none">0</span>
+  <span id="kEIfail"style="display:none">0</span>
+  <span id="kExpOnly"style="display:none">0</span>
+  <span id="kImpOnly"style="display:none">0</span>
+
+  <!-- ① REFERENCE TABLE LIST -->
+  <div class="sum-block">
+    <div class="sum-block-title">① Reference Table List</div>
+    <div class="sum-ref-row">
+      <div class="sum-ref-kpi" style="border-color:#bfdbfe;">
+        <div class="srk-val" style="color:#1d4ed8" id="s2-refCount">—</div>
+        <div class="srk-lbl">Reference Tables</div>
+        <div class="srk-sub">Loaded from Reference file</div>
+      </div>
+      <div class="sum-ref-kpi" style="border-color:#ddd6fe;">
+        <div class="srk-val" style="color:#7c3aed" id="s2-expCount">—</div>
+        <div class="srk-lbl">Export Tables</div>
+        <div class="srk-sub">TYPE = EXP in file</div>
+      </div>
+      <div class="sum-ref-kpi" style="border-color:#6ee7b7;">
+        <div class="srk-val" style="color:#065f46" id="s2-impCount">—</div>
+        <div class="srk-lbl">Import Tables</div>
+        <div class="srk-sub">TYPE = IMP in file</div>
+      </div>
+      <div class="sum-ref-kpi" style="border-color:#fdba74;">
+        <div class="srk-val" style="color:#c2410c" id="s2-expOnly">—</div>
+        <div class="srk-lbl">EXP Only (not in Ref)</div>
+        <div class="srk-sub">In Export, not in Reference</div>
+      </div>
+      <div class="sum-ref-kpi" style="border-color:#fde047;">
+        <div class="srk-val" style="color:#d97706" id="s2-impOnly">—</div>
+        <div class="srk-lbl">IMP Only (not in Ref)</div>
+        <div class="srk-sub">In Import, not in Reference</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ② TABLE COMPARISON -->
+  <div class="sum-block">
+    <div class="sum-block-title">② Table Comparison — Reference vs Export &amp; Import</div>
+    <div class="sum-tcomp-grid">
+      <div class="sum-tcomp-card">
+        <div class="stc-head" style="background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8;">Source Table vs Export</div>
+        <div class="stc-body">
+          <div class="stc-row"><span class="stc-lbl">&#x2714; In Reference &amp; Export</span><span class="stc-val stc-ok" id="s2-srcInExp">—</span></div>
+          <div class="stc-row"><span class="stc-lbl">&#x2718; In Reference, Missing Export</span><span class="stc-val stc-fail" id="s2-srcMissExp">—</span></div>
+          <div class="stc-row stc-pct-row"><span class="stc-lbl">Match %</span><span class="stc-val stc-pct" id="s2-srcExpPct">—</span></div>
+        </div>
+      </div>
+      <div class="sum-tcomp-card">
+        <div class="stc-head" style="background:#f0fdf4;border-color:#6ee7b7;color:#065f46;">Source Table vs Import</div>
+        <div class="stc-body">
+          <div class="stc-row"><span class="stc-lbl">&#x2714; In Reference &amp; Import</span><span class="stc-val stc-ok" id="s2-srcInImp">—</span></div>
+          <div class="stc-row"><span class="stc-lbl">&#x2718; In Reference, Missing Import</span><span class="stc-val stc-fail" id="s2-srcMissImp">—</span></div>
+          <div class="stc-row stc-pct-row"><span class="stc-lbl">Match %</span><span class="stc-val stc-pct" id="s2-srcImpPct">—</span></div>
+        </div>
+      </div>
+      <div class="sum-tcomp-card">
+        <div class="stc-head" style="background:#faf5ff;border-color:#ddd6fe;color:#7c3aed;">Target Table vs Export</div>
+        <div class="stc-body">
+          <div class="stc-row"><span class="stc-lbl">&#x2714; In Reference &amp; Export</span><span class="stc-val stc-ok" id="s2-tgtInExp">—</span></div>
+          <div class="stc-row"><span class="stc-lbl">&#x2718; In Reference, Missing Export</span><span class="stc-val stc-fail" id="s2-tgtMissExp">—</span></div>
+          <div class="stc-row stc-pct-row"><span class="stc-lbl">Match %</span><span class="stc-val stc-pct" id="s2-tgtExpPct">—</span></div>
+        </div>
+      </div>
+      <div class="sum-tcomp-card">
+        <div class="stc-head" style="background:#fff7ed;border-color:#fed7aa;color:#c2410c;">Target Table vs Import</div>
+        <div class="stc-body">
+          <div class="stc-row"><span class="stc-lbl">&#x2714; In Reference &amp; Import</span><span class="stc-val stc-ok" id="s2-tgtInImp">—</span></div>
+          <div class="stc-row"><span class="stc-lbl">&#x2718; In Reference, Missing Import</span><span class="stc-val stc-fail" id="s2-tgtMissImp">—</span></div>
+          <div class="stc-row stc-pct-row"><span class="stc-lbl">Match %</span><span class="stc-val stc-pct" id="s2-tgtImpPct">—</span></div>
+        </div>
+      </div>
+      <div class="sum-tcomp-card">
+        <div class="stc-head" style="background:#fef9c3;border-color:#fde047;color:#92400e;">Export vs Import</div>
+        <div class="stc-body">
+          <div class="stc-row"><span class="stc-lbl">&#x2714; EXP = IMP (matched)</span><span class="stc-val stc-ok" id="s2-eiOk">—</span></div>
+          <div class="stc-row"><span class="stc-lbl">&#x2718; EXP &ne; IMP (mismatch)</span><span class="stc-val stc-fail" id="s2-eiFail">—</span></div>
+          <div class="stc-row stc-pct-row"><span class="stc-lbl">Match %</span><span class="stc-val stc-pct" id="s2-eiPct">—</span></div>
+        </div>
+      </div>
+      <div class="sum-tcomp-card">
+        <div class="stc-head" style="background:#f0fdf4;border-color:#86efac;color:#15803d;">Source = Target &#x2714;</div>
+        <div class="stc-body">
+          <div class="stc-row"><span class="stc-lbl">&#x2714; Source = Target</span><span class="stc-val stc-ok" id="s2-stOk">—</span></div>
+          <div class="stc-row"><span class="stc-lbl">&#x2718; Source &ne; Target</span><span class="stc-val stc-fail" id="s2-stFail">—</span></div>
+          <div class="stc-row stc-pct-row"><span class="stc-lbl">Match %</span><span class="stc-val stc-pct" id="s2-stPct">—</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ③ COUNT COMPARISON -->
+  <div class="sum-block">
+    <div class="sum-block-title">③ Count Comparison — Source &amp; Target vs Export &amp; Import</div>
+    <!-- Count detail table -->
+    <div style="overflow-x:auto;margin-top:10px;">
+      <table class="cnt-tbl">
+        <thead><tr>
+          <th class="ctl">Comparison</th>
+          <th>Tables Compared</th>
+          <th>Count Match &#x2714;</th>
+          <th>Count Diff &#x2718;</th>
+          <th style="text-align:center">Match %</th>
+        </tr></thead>
+        <tbody id="cntTblBody"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Overall Recon Bar — Reference vs Export & Import -->
+  <div class="recon-bar-wrap">
+    <div class="recon-bar-top">
+      <span class="recon-bar-lbl">&#x2705; Reference List Tables — Matched in Export &amp; Import</span>
+      <span class="recon-bar-pct" id="kPct">0%</span>
+    </div>
+    <div class="recon-track"><div class="recon-fill" id="reconFill" style="width:0%"></div></div>
+    <div class="recon-sub" id="reconSub">Run analysis to see reconciliation status</div>
+    <div id="reconBreakdown" style="display:none;margin-top:8px;gap:16px;flex-wrap:wrap;"></div>
+  </div>
+
+  <!-- STEP 3: DRILL-DOWN with search -->
+  <div class="sec-label">&#x1F50D; Step 3 &mdash; Table-Level Drill-Down <span class="sec-line"></span></div>
+  <div class="drill-section">
+    <div class="drill-head">
+      <span class="drill-head-title">&#x1F4CC; Inspect a Single Table</span>
+      <div class="drill-select-wrap">
+        <label>Search:</label>
+        <input type="text" id="drillSearch" placeholder="Type table name to filter…"
+          style="border:1px solid #cbd5e1;border-radius:6px;padding:5px 9px;font-size:13px;color:#1e293b;min-width:180px;flex:0 0 auto;"/>
+        <label style="margin-left:6px;">Select:</label>
+        <select id="drillSelect">
+          <option value="">-- Choose a table --</option>
+        </select>
+      </div>
+    </div>
+    <div class="drill-body" id="drillBody">
+      <div class="drill-card-grid" id="drillMetrics"></div>
+      <div class="drill-status-row" id="drillStatus"></div>
+    </div>
+  </div>
+
+  <!-- STEP 4: COUNT RECONCILIATION TABLES -->
+  <div class="sec-label">&#x1F504; Step 4 &mdash; Count Reconciliation — All Comparison Combinations <span class="sec-line"></span></div>
+  <div class="sets-grid">
+
+    <!-- SET 1 -->
+    <div class="set-panel">
+      <div class="set-head set-head-1">
+        <span class="set-title set-title-1">&#x1F5C2; Set 1 &mdash; In Reference List
+          <span class="set-count-badge scb-1" id="s1Count">0 tables</span>
+        </span>
+        <div class="dl-wrap" id="dlWrap1">
+          <button class="dl-btn">&#x2B07; Download &#x25BE;</button>
+          <div class="dl-menu">
+            <span class="dl-item" id="btnS1CSV">&#x1F4C4; Download CSV</span>
+            <span class="dl-item" id="btnS1XLS">&#x1F4CA; Download Excel</span>
+          </div>
+        </div>
+      </div>
+      <div class="set-pills">
+        <span class="sp-ok"      id="s1Matched">0 Reconciled</span>
+        <span class="sp-fail"    id="s1Diff">0 Differences</span>
+        <span class="sp-exp"     id="s1ExpOnly">0 EXP Only</span>
+        <span class="sp-imp"     id="s1ImpOnly">0 IMP Only</span>
+        <span class="sp-partial" id="s1Partial">0 Partial</span>
+      </div>
+      <div class="set-filter">
+        <label>Show:</label>
+        <select id="s1Filter">
+          <option value="ALL">All</option>
+          <option value="MATCHED">Reconciled</option>
+          <option value="DIFF">Differences</option>
+          <option value="EXP_ONLY">EXP Only</option>
+          <option value="IMP_ONLY">IMP Only</option>
+          <option value="PARTIAL">Partial</option>
+        </select>
+        <input type="text" id="s1Search" placeholder="Search table&hellip;"/>
+        <span class="set-rc" id="s1Rc"></span>
+      </div>
+      <div class="set-tscroll">
+        <table>
+          <thead><tr>
+            <th class="cn">#</th>
+            <th>Table Name</th>
+            <th class="cc cw80">Source</th>
+            <th class="cc cw80">Target</th>
+            <th class="cc cw80">Src&#x2212;Tgt</th>
+            <th class="cc cw80">Export</th>
+            <th class="cc cw80">Import</th>
+            <th class="cc cw80">Exp&#x2212;Imp</th>
+            <th class="cc cw115">Status</th>
+          </tr></thead>
+          <tbody id="s1Body"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- SET 2 -->
+    <div class="set-panel">
+      <div class="set-head set-head-2">
+        <span class="set-title set-title-2">&#x1F5C3; Set 2 &mdash; Not in Reference List
+          <span class="set-count-badge scb-2" id="s2Count">0 tables</span>
+        </span>
+        <div class="dl-wrap" id="dlWrap2">
+          <button class="dl-btn">&#x2B07; Download &#x25BE;</button>
+          <div class="dl-menu">
+            <span class="dl-item" id="btnS2CSV">&#x1F4C4; Download CSV</span>
+            <span class="dl-item" id="btnS2XLS">&#x1F4CA; Download Excel</span>
+          </div>
+        </div>
+      </div>
+      <div class="set-pills">
+        <span class="sp-ok"      id="s2Matched">0 Reconciled</span>
+        <span class="sp-fail"    id="s2Diff">0 Differences</span>
+        <span class="sp-exp"     id="s2ExpOnly">0 EXP Only</span>
+        <span class="sp-imp"     id="s2ImpOnly">0 IMP Only</span>
+        <span class="sp-partial" id="s2Partial">0 Partial</span>
+      </div>
+      <div class="set-filter">
+        <label>Show:</label>
+        <select id="s2Filter">
+          <option value="ALL">All</option>
+          <option value="MATCHED">Reconciled</option>
+          <option value="DIFF">Differences</option>
+          <option value="EXP_ONLY">EXP Only</option>
+          <option value="IMP_ONLY">IMP Only</option>
+          <option value="PARTIAL">Partial</option>
+        </select>
+        <input type="text" id="s2Search" placeholder="Search table&hellip;"/>
+        <span class="set-rc" id="s2Rc"></span>
+      </div>
+      <div class="set-tscroll">
+        <table>
+          <thead><tr>
+            <th class="cn">#</th>
+            <th>Table Name</th>
+            <th class="cc cw80">Source</th>
+            <th class="cc cw80">Target</th>
+            <th class="cc cw80">Src&#x2212;Tgt</th>
+            <th class="cc cw80">Export</th>
+            <th class="cc cw80">Import</th>
+            <th class="cc cw80">Exp&#x2212;Imp</th>
+            <th class="cc cw115">Status</th>
+          </tr></thead>
+          <tbody id="s2Body"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /sets-grid -->
+
+  <!-- ALL TABLES TOGGLE + PANEL -->
+  <div class="all-toggle-bar" id="allToggleBar">
+    <span class="atb-left">
+      &#x1F4D2; Show All Tables (Set 1 + Set 2 Combined)
+      <span class="set-count-badge scb-all" id="sAllCount">0 tables</span>
+    </span>
+    <span class="atb-caret" id="allCaret">&#x25BC;</span>
+  </div>
+  <div class="all-panel-wrap hidden" id="allPanelWrap">
+    <div class="set-panel">
+      <div class="set-head set-head-all">
+        <span class="set-title set-title-all">&#x1F4D2; All Tables &mdash; Set 1 &amp; Set 2 Combined
+          <span class="set-count-badge scb-all" id="sAllCount2">0 tables</span>
+        </span>
+        <div class="dl-wrap" id="dlWrapAll">
+          <button class="dl-btn">&#x2B07; Download &#x25BE;</button>
+          <div class="dl-menu">
+            <span class="dl-item" id="btnAllCSV">&#x1F4C4; Download CSV</span>
+            <span class="dl-item" id="btnAllXLS">&#x1F4CA; Download Excel</span>
+          </div>
+        </div>
+      </div>
+      <div class="set-pills">
+        <span class="sp-ok"      id="sAllMatched">0 Reconciled</span>
+        <span class="sp-fail"    id="sAllDiff">0 Differences</span>
+        <span class="sp-exp"     id="sAllExpOnly">0 EXP Only</span>
+        <span class="sp-imp"     id="sAllImpOnly">0 IMP Only</span>
+        <span class="sp-partial" id="sAllPartial">0 Partial</span>
+      </div>
+      <div class="set-filter">
+        <label>Show:</label>
+        <select id="sAllFilter">
+          <option value="ALL">All</option>
+          <option value="MATCHED">Reconciled</option>
+          <option value="DIFF">Differences</option>
+          <option value="EXP_ONLY">EXP Only</option>
+          <option value="IMP_ONLY">IMP Only</option>
+          <option value="PARTIAL">Partial</option>
+          <option value="IN_REF">In REF Only</option>
+          <option value="NOT_IN_REF">Not in REF Only</option>
+        </select>
+        <input type="text" id="sAllSearch" placeholder="Search table&hellip;"/>
+        <span class="set-rc" id="sAllRc"></span>
+      </div>
+      <div class="set-tscroll" style="max-height:600px">
+        <table>
+          <thead><tr>
+            <th class="cn">#</th>
+            <th>Table Name</th>
+            <th class="cc" style="width:70px">In REF</th>
+            <th class="cc cw80">Source</th>
+            <th class="cc cw80">Target</th>
+            <th class="cc cw80">Src&#x2212;Tgt</th>
+            <th class="cc cw80">Export</th>
+            <th class="cc cw80">Import</th>
+            <th class="cc cw80">Exp&#x2212;Imp</th>
+            <th class="cc cw115">Status</th>
+          </tr></thead>
+          <tbody id="sAllBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div><!-- /allPanelWrap -->
+
+</div><!-- /resultsSection -->
+</div><!-- /wrap -->
+<footer>Made with IBM Bob &mdash; Data Migration Cycle 3 Dashboard</footer>
+
+<script>
+/* Ã¢â€¢ÂÃ¢â€¢Â STATE Ã¢â€¢ÂÃ¢â€¢Â */
+var refData=null, expData=null, impData=null;
+var _eiTableData=[], _s1Data=[], _s2Data=[];
+var _refTableCol=null, _refSrcCol=null, _refTgtCol=null;
+var _srcTotalRec=0, _tgtTotalRec=0, _expTotalRec=0, _impTotalRec=0;
+var _cvSeOk=0,_cvSeTot=0,_cvTiOk=0,_cvTiTot=0;
+
+/* Ã¢â€¢ÂÃ¢â€¢Â COLUMN CANDIDATES Ã¢â€¢ÂÃ¢â€¢Â */
+var CANDS = {
+  table:  ['TABLE_NAME','TABLENAME','TABLE','OBJECT_NAME','OBJECT','NAME','FIELD','KEY','ID'],
+  /* DM3 REF: source_count (col8) is all zeros — source_count1 (col21) has the real IMPORT source counts */
+  source: ['SOURCE_COUNT1','SOURCE_COUNT','SOURCE_COUNT ','SOURCE','SRC_COUNT','SRC','SOURCE_RECORDS','SOURCE_ROWS'],
+  target: ['TARGET_COUNT1','TARGET_COUNT','TARGET_COUNT ','TARGET','TGT_COUNT','TGT','TARGET_RECORDS','TARGET_ROWS']
+};
+var COUNT_CANDS = [
+  'NUMBER OF RECORDS','NUMBER_OF_RECORDS','NO OF RECORDS','NO_OF_RECORDS',
+  'SOURCE_COUNT1','TARGET_COUNT1',
+  'RECORD_COUNT','RECORD COUNT','RECORDS','COUNT','ROW_COUNT','ROW COUNT','ROWS','RECORD','VOLUME',
+  'COUNT_OF_RECORDS','COUNT OF RECORDS','NO_RECORDS','NUM_RECORDS','TOTAL_RECORDS','TOTAL RECORDS',
+  'TOTAL_ROWS','TOTAL_COUNT','NUMROWS','NUMRECORDS','ROWCOUNT','REC_COUNT',
+  'RECCOUNT','RECORD_CNT','ROW_CNT','CNT','NBR_RECORDS','NBR_ROWS','SE1_RECORDS','SE1 RECORDS',
+  'QTY','QUANTITY','NUM','NUMBER'];
+
+function detectCol(hdrs,cands){
+  for(var i=0;i<cands.length;i++) if(hdrs.indexOf(cands[i].toUpperCase())!==-1) return cands[i].toUpperCase();
+  return null;
+}
+
+/* Smart table-column detector — auto-picks the right column for Reference List files */
+function detectTableColSmart(hdrs, filename){
+  var fname=(filename||'').toLowerCase();
+  var isRef=fname.indexOf('reference')!==-1||fname.indexOf('reflist')!==-1||fname.indexOf('ref_list')!==-1
+            ||fname.indexOf('ref list')!==-1||fname.indexOf('ref_m')!==-1||fname.indexOf('ref dm')!==-1
+            ||fname.indexOf('ref')!==-1;
+  /* Exact CANDS match first (trims trailing spaces via normalise) */
+  var exact=detectCol(hdrs,CANDS.table); if(exact) return exact;
+  /* Partial header match */
+  for(var i=0;i<hdrs.length;i++){ if(hdrs[i].toUpperCase().indexOf('TABLE')!==-1) return hdrs[i]; }
+  for(var i=0;i<hdrs.length;i++){ if(hdrs[i].toUpperCase().indexOf('OBJECT')!==-1) return hdrs[i]; }
+  if(isRef){ for(var i=0;i<hdrs.length;i++){ if(hdrs[i].toUpperCase().indexOf('NAME')!==-1) return hdrs[i]; } }
+  return hdrs[0];
+}
+
+
+
+/* Ã¢â€¢ÂÃ¢â€¢Â DRAG & DROP Ã¢â€¢ÂÃ¢â€¢Â */
+[['dzRef','fileRef'],['dzExp','fileExp']].forEach(function(p){
+  var dz=document.getElementById(p[0]), inp=document.getElementById(p[1]);
+  dz.addEventListener('dragover',  function(e){ e.preventDefault(); dz.classList.add('over'); });
+  dz.addEventListener('dragleave', function(){ dz.classList.remove('over'); });
+  dz.addEventListener('drop', function(e){
+    e.preventDefault(); dz.classList.remove('over');
+    if(e.dataTransfer.files.length){
+      try{ var dt=new DataTransfer(); dt.items.add(e.dataTransfer.files[0]); inp.files=dt.files; }catch(ex){}
+      inp.dispatchEvent(new Event('change'));
+    }
+  });
+});
+
+/* Ã¢â€¢ÂÃ¢â€¢Â FILE INPUTS Ã¢â€¢ÂÃ¢â€¢Â */
+document.getElementById('fileRef').addEventListener('change',function(){ if(this.files&&this.files[0]) readFile(this.files[0],'ref'); });
+document.getElementById('fileExp').addEventListener('change',function(){ if(this.files&&this.files[0]) readFile(this.files[0],'exp'); });
+
+
+
+/* Ã¢â€¢ÂÃ¢â€¢Â FILE READER Ã¢â€¢ÂÃ¢â€¢Â */
+function readFile(file,kind){
+  setStatus('Reading '+file.name+'\u2026');
+  var ext=file.name.split('.').pop().toLowerCase();
+  if(ext==='xlsx'||ext==='xls'){
+    var r=new FileReader();
+    r.onload=function(e){
+      try{
+        var wb=XLSX.read(e.target.result,{type:'array'});
+        var ws=wb.Sheets[wb.SheetNames[0]];
+        onLoaded(normalise(XLSX.utils.sheet_to_json(ws,{defval:''})),file.name,kind);
+      }catch(ex){
+        setStatus('Excel error: '+ex.message,true);
+        if(typeof window._alOnLoadedCallback==='function'){var _cb=window._alOnLoadedCallback;window._alOnLoadedCallback=null;_cb(kind);}
+      }
+    };
+    r.readAsArrayBuffer(file);
+  } else {
+    var r2=new FileReader();
+    r2.onload=function(e){ onLoaded(parseCSV(e.target.result),file.name,kind); };
+    r2.readAsText(file);
+  }
+}
+
+function normalise(json){
+  return json.map(function(r){
+    var o={};
+    Object.keys(r).forEach(function(k){ o[k.trim().toUpperCase()]=String(r[k]===null||r[k]===undefined?'':r[k]).trim(); });
+    return o;
+  });
+}
+
+function onLoaded(rows,filename,kind){
+  if(!rows.length){
+    setStatus('File is empty.',true);
+    if(typeof window._alOnLoadedCallback==='function'){var _cb=window._alOnLoadedCallback;window._alOnLoadedCallback=null;_cb(kind);}
+    return;
+  }
+  if(kind==='ref'){
+    refData=rows;
+    showBadge('fbRef','fnRef',filename,'dzRef');
+    var hdrs=Object.keys(rows[0]);
+    var tc=detectTableColSmart(hdrs,filename);
+    _refTableCol=tc;
+    _refSrcCol=detectCol(hdrs,CANDS.source)||null;
+    _refTgtCol=detectCol(hdrs,CANDS.target)||null;
+    document.getElementById('refTables').textContent=uniqueCount(rows,tc);
+    document.getElementById('refRows').textContent=rows.length;
+    document.getElementById('csRef').style.display='block';
+    renderAggRef(rows,tc,_refSrcCol,_refTgtCol);
+  } else if(kind==='exp'){
+    expData=rows;
+    showBadge('fbExp','fnExp',filename,'dzExp');
+    var hdrs2=Object.keys(rows[0]);
+    var tc2=detectCol(hdrs2,CANDS.table)||hdrs2[0];
+    var aggExp=aggregateByType(rows,'EXP',tc2);
+    document.getElementById('expTables').textContent=Object.keys(aggExp).length;
+    document.getElementById('expRows').textContent=rows.length;
+    document.getElementById('csExp').style.display='block';
+    renderAggTable('aggExpBody','aggExpCount','aggExp',aggExp,'EXP','#059669','#d1fae5');
+    /* Auto-derive IMP from the same file */
+    impData=rows;
+    var aggImp=aggregateByType(rows,'IMP',tc2);
+    document.getElementById('impTables').textContent=Object.keys(aggImp).length;
+    document.getElementById('impRows').textContent=rows.length;
+    document.getElementById('csImp').style.display='block';
+    document.getElementById('fnImp').textContent=filename;
+    renderAggTable('aggImpBody','aggImpCount','aggImp',aggImp,'IMP','#2f9e44','#dcfce7');
+  }
+  setStatus(''); checkReady();
+  /* Save upload state immediately so switching tabs doesn't lose the uploaded files */
+  saveUploadState();
+
+  /* Promise-based automation callback — fired after each file is fully parsed */
+  if(typeof window._alOnLoadedCallback === 'function') {
+    var cb = window._alOnLoadedCallback;
+    window._alOnLoadedCallback = null;
+    cb(kind);
+  }
+}
+
+/* ── Save just the file-upload + card stats state (no analysis needed) ── */
+function saveUploadState(){
+  try{
+    var raw = localStorage.getItem(_SESSION_KEY);
+    var existing = raw ? JSON.parse(raw) : {};
+    /* Merge file badge + card stats into whatever is already saved */
+    var patch = {
+      fnRef:        document.getElementById('fnRef').textContent,
+      fnExp:        document.getElementById('fnExp').textContent,
+      fnImp:        document.getElementById('fnImp').textContent,
+      fbRefVisible: document.getElementById('fbRef').style.display,
+      fbExpVisible: document.getElementById('fbExp').style.display,
+      fbImpVisible: document.getElementById('fbImp').style.display,
+      dzRefHidden:  document.getElementById('dzRef').style.display,
+      dzExpHidden:  document.getElementById('dzExp').style.display,
+      dzImpHidden:  document.getElementById('dzImp').style.display,
+      csRefVisible: document.getElementById('csRef').style.display,
+      csExpVisible: document.getElementById('csExp').style.display,
+      csImpVisible: document.getElementById('csImp').style.display,
+      refTables:    document.getElementById('refTables').textContent,
+      refRows:      document.getElementById('refRows').textContent,
+      expTables:    document.getElementById('expTables').textContent,
+      expRows:      document.getElementById('expRows').textContent,
+      impTables:    document.getElementById('impTables').textContent,
+      impRows:      document.getElementById('impRows').textContent,
+      aggRefVisible: document.getElementById('aggRef').style.display,
+      aggExpVisible: document.getElementById('aggExp').style.display,
+      aggImpVisible: document.getElementById('aggImp').style.display,
+      aggRefCount:  document.getElementById('aggRefCount').textContent,
+      aggExpCount:  document.getElementById('aggExpCount').textContent,
+      aggImpCount:  document.getElementById('aggImpCount').textContent,
+      aggRefBody:   document.getElementById('aggRefBody').innerHTML,
+      aggExpBody:   document.getElementById('aggExpBody').innerHTML,
+      aggImpBody:   document.getElementById('aggImpBody').innerHTML,
+      _savedAt:     Date.now(),
+      _cycle:       'DM3'
+    };
+    var merged = Object.assign({}, existing, patch);
+    localStorage.setItem(_SESSION_KEY, JSON.stringify(merged));
+    localStorage.setItem(_FIXED_KEY, JSON.stringify(merged));
+  }catch(ex){}
+}
+
+function showBadge(fbId,fnId,name,dzId){
+  document.getElementById(fnId).textContent=name;
+  document.getElementById(fbId).style.display='flex';
+  if(dzId) document.getElementById(dzId).style.display='none';
+}
+function uniqueCount(rows,col){
+  var s={};
+  rows.forEach(function(r){ var v=(r[col]||'').trim().toUpperCase(); if(v) s[v]=true; });
+  return Object.keys(s).length;
+}
+function aggregateByType(rows,typeVal,tableCol){
+  if(!rows||!rows.length) return {};
+  var hdrs=Object.keys(rows[0]);
+  var cc=detectCol(hdrs,COUNT_CANDS);
+  if(!cc){
+    var skip={TYPE:1,STATUS:1,CATEGORY:1,DESCRIPTION:1,DESC:1,REMARK:1,REMARKS:1,
+              NOTE:1,NOTES:1,COMMENT:1,COMMENTS:1,FLAG:1,INDICATOR:1};
+    var tcUP=(tableCol||'').toUpperCase();
+    for(var hi=0;hi<hdrs.length;hi++){
+      var h=hdrs[hi].toUpperCase();
+      if(h===tcUP||skip[h]) continue;
+      var sample=rows.slice(0,Math.min(20,rows.length));
+      var numCount=0;
+      sample.forEach(function(r){var n=toNum(r[h]);if(n!==null&&!isNaN(n)&&n>=0) numCount++;});
+      if(numCount>=Math.ceil(sample.length*0.7)){cc=h;break;}
+    }
+  }
+  var map={};
+  rows.forEach(function(r){
+    var t=(r['TYPE']||'').trim().toUpperCase();
+    if(typeVal&&typeVal!==null&&t!==typeVal.toUpperCase()) return;
+    var k=(r[tableCol]||'').trim().toUpperCase();
+    if(!k) return;
+    var v=cc?(toNum(r[cc])||0):1;
+    map[k]=(map[k]||0)+v;
+  });
+  return map;
+}
+
+function renderAggTable(bodyId,countId,wrapId,aggMap,typeLabel,color,bg){
+  var keys=Object.keys(aggMap);
+  document.getElementById(countId).textContent=keys.length+' table'+(keys.length!==1?'s':'');
+  document.getElementById(wrapId).style.display='block';
+  var h='';
+  keys.forEach(function(k,i){
+    h+='<tr>'
+      +'<td style="color:#94a3b8;text-align:center;padding:5px 8px">'+(i+1)+'</td>'
+      +'<td style="padding:5px 8px"><span style="font-size:10px;font-weight:700;background:'+bg+';color:'+color+';border-radius:3px;padding:1px 6px">'+typeLabel+'</span></td>'
+      +'<td style="padding:5px 8px"><strong>'+esc(k)+'</strong></td>'
+      +'<td class="agg-num" style="padding:5px 8px">'+aggMap[k].toLocaleString()+'</td>'
+      +'</tr>';
+  });
+  document.getElementById(bodyId).innerHTML=h||'<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:12px">No '+typeLabel+' rows found.</td></tr>';
+}
+
+function renderAggRef(rows,tableCol,srcCol,tgtCol){
+  var map={},order=[];
+  rows.forEach(function(r){
+    var k=(r[tableCol]||'').trim().toUpperCase();
+    if(!k) return;
+    if(!map[k]){ map[k]={name:r[tableCol],src:0,tgt:0,hasSrc:false,hasTgt:false}; order.push(k); }
+    var s=srcCol?toNum(r[srcCol]):null;
+    var t=tgtCol?toNum(r[tgtCol]):null;
+    if(s!==null){ map[k].src+=s; map[k].hasSrc=true; }
+    if(t!==null){ map[k].tgt+=t; map[k].hasTgt=true; }
+  });
+  var n=order.length;
+  document.getElementById('aggRefCount').textContent=n+' table'+(n!==1?'s':'');
+  document.getElementById('aggRef').style.display='block';
+  var h='';
+  order.forEach(function(k,i){
+    var m=map[k];
+    var sd=m.hasSrc?'<span style="font-weight:700;color:#065f46">'+m.src.toLocaleString()+'</span>':'<span style="color:#94a3b8">\u2014</span>';
+    var td=m.hasTgt?'<span style="font-weight:700;color:#92400e">'+m.tgt.toLocaleString()+'</span>':'<span style="color:#94a3b8">\u2014</span>';
+    h+='<tr>'
+      +'<td style="color:#94a3b8;text-align:center;padding:5px 8px">'+(i+1)+'</td>'
+      +'<td style="padding:5px 8px"><strong>'+esc(m.name)+'</strong></td>'
+      +'<td style="text-align:right;padding:5px 8px">'+sd+'</td>'
+      +'<td style="text-align:right;padding:5px 8px">'+td+'</td>'
+      +'</tr>';
+  });
+  document.getElementById('aggRefBody').innerHTML=h||'<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:12px">No data found.</td></tr>';
+}
+
+/* Ã¢â€¢ÂÃ¢â€¢Â CSV PARSER Ã¢â€¢ÂÃ¢â€¢Â */
+function parseCSV(text){
+  var lines=text.split(/\r?\n/).filter(function(l){ return l.trim(); });
+  if(!lines.length) return [];
+  var d=bestDelim(lines[0]);
+  var hdrs=splitL(lines[0],d).map(function(h){ return h.trim().replace(/^["']|["']$/g,'').toUpperCase(); });
+  var rows=[];
+  for(var i=1;i<lines.length;i++){
+    var cells=splitL(lines[i],d); var o={};
+    hdrs.forEach(function(h,idx){ o[h]=(cells[idx]||'').trim().replace(/^["']|["']$/g,''); });
+    rows.push(o);
+  }
+  return rows;
+}
+function bestDelim(l){
+  var c={',':0,'\t':0,'|':0,';':0};
+  for(var i=0;i<l.length;i++) if(c[l[i]]!==undefined) c[l[i]]++;
+  var b=',',bn=0; Object.keys(c).forEach(function(d){ if(c[d]>bn){bn=c[d];b=d;} }); return b;
+}
+function splitL(line,d){
+  if(!line.includes('"')) return line.split(d);
+  var r=[],cur='',inQ=false;
+  for(var i=0;i<line.length;i++){
+    var c=line[i];
+    if(c==='"'){inQ=!inQ;continue;}
+    if(c===d&&!inQ){r.push(cur);cur='';continue;}
+    cur+=c;
+  }
+  r.push(cur); return r;
+}
+function toNum(v){
+  if(v===null||v===undefined||v==='') return null;
+  var n=parseFloat(String(v).replace(/,/g,''));
+  return isNaN(n)?null:n;
+}
+
+/* Ã¢â€¢ÂÃ¢â€¢Â READY / STATUS / RESET Ã¢â€¢ÂÃ¢â€¢Â */
+function checkReady(){
+  document.getElementById('btnRun').disabled=!(refData&&refData.length);
+  document.getElementById('btnReset').disabled=!(refData||expData||impData);
+}
+function setStatus(msg,err){
+  var el=document.getElementById('statusMsg');
+  el.textContent=msg; el.className='status-msg'+(err?' err':'');
+}
+
+document.getElementById('btnReset').addEventListener('click',function(){
+  refData=expData=impData=null; _eiTableData=[]; _s1Data=[]; _s2Data=[];
+  _refTableCol=null; _refSrcCol=null; _refTgtCol=null;
+  ['fileRef','fileExp'].forEach(function(id){ document.getElementById(id).value=''; });
+  ['fbRef','fbExp','fbImp','csRef','csExp','csImp','aggRef','aggExp','aggImp'].forEach(function(id){
+    document.getElementById(id).style.display='none';
+  });
+  document.getElementById('aggRefBody').innerHTML='';
+  ['expMatchedTables','expMatchedRec','impMatchedTables','impMatchedRec'].forEach(function(id){
+    document.getElementById(id).textContent='\u2014';
+  });
+  ['dzRef','dzExp'].forEach(function(id){ document.getElementById(id).style.display=''; });
+  document.getElementById('resultsSection').classList.add('hidden');
+  var _rf=document.getElementById('btnRefresh');if(_rf)_rf.style.display='none';
+  document.getElementById('drillBody').style.display='none';
+  document.getElementById('drillSelect').innerHTML='<option value="">-- Choose a table to inspect --</option>';
+  document.getElementById('runStamp').innerHTML='';
+  document.getElementById('reconFill').style.width='0%';
+  document.getElementById('reconFill').className='recon-fill';
+  document.getElementById('reconSub').textContent='Run analysis to see reconciliation status';
+  document.getElementById('kPct').textContent='0%';
+  document.getElementById('btnRun').disabled=true;
+  document.getElementById('btnReset').disabled=true;
+  setStatus('');
+});
+
+/* Ã¢â€¢ÂÃ¢â€¢Â RUN ANALYSIS Ã¢â€¢ÂÃ¢â€¢Â */
+document.getElementById('btnRun').addEventListener('click',runAnalysis);
+
+function runAnalysis(){
+  var tblC=_refTableCol;
+  if(!tblC){ setStatus('Could not detect Table Name column in Reference file.',true); return; }
+  var overlay=document.getElementById('spinnerOverlay');
+  overlay.classList.add('active');
+  setTimeout(function(){ _doAnalysis(tblC,overlay); },60);
+}
+
+function _doAnalysis(tblC,overlay){
+  setStatus('Analysing\u2026');
+
+  /* 1. REF map */
+  var refMap={};
+  (refData||[]).forEach(function(r){
+    var k=(r[tblC]||'').trim().toUpperCase();
+    if(!k) return;
+    if(!refMap[k]) refMap[k]={name:r[tblC],src:null,tgt:null};
+    var s=toNum(_refSrcCol?r[_refSrcCol]:null);
+    var t=toNum(_refTgtCol?r[_refTgtCol]:null);
+    if(s!==null) refMap[k].src=(refMap[k].src||0)+s;
+    if(t!==null) refMap[k].tgt=(refMap[k].tgt||0)+t;
+  });
+
+  /* 2. EXP + IMP maps — same as DM1/DM2: TYPE='EXP' → expMap, TYPE='IMP' → impMap */
+  var eiHdrs=(expData&&expData.length)?Object.keys(expData[0]):[];
+  var eiTc=detectCol(eiHdrs,CANDS.table)||(eiHdrs[0]||'');
+  var expMap=aggregateByType(expData,'EXP',eiTc);
+  var impMap={};
+  if(impData&&impData.length){
+    var impHdrs=Object.keys(impData[0]);
+    var impTc=detectCol(impHdrs,CANDS.table)||(impHdrs[0]||'');
+    impMap=aggregateByType(impData,'IMP',impTc);
+  }
+
+  /* 3a. REF-ordered rows (Set 1) */
+  var eiSeen={};
+  _eiTableData=[];
+  Object.keys(refMap).forEach(function(k){
+    eiSeen[k]=true;
+    var ref=refMap[k];
+    var e=expMap[k]!==undefined?expMap[k]:null;
+    var im=impMap[k]!==undefined?impMap[k]:null;
+    var stD=(ref.src!==null&&ref.tgt!==null)?(ref.src-ref.tgt):null;
+    var eiD=(e!==null&&im!==null)?(e-im):null;
+    var stOk=stD!==null?(stD===0):null;
+    var eiOk=eiD!==null?(eiD===0):null;
+    _eiTableData.push({name:ref.name,key:k,src:ref.src,tgt:ref.tgt,stD:stD,stOk:stOk,
+                       exp:e,imp:im,eiD:eiD,eiOk:eiOk,overall:computeOverall(stOk,eiOk,e,im),inRef:true});
+  });
+
+  /* 3b. Non-REF rows (Set 2) */
+  unionKeys(expMap,impMap).sort().forEach(function(k){
+    if(eiSeen[k]) return;
+    var e=expMap[k]!==undefined?expMap[k]:null;
+    var im=impMap[k]!==undefined?impMap[k]:null;
+    var eiD=(e!==null&&im!==null)?(e-im):null;
+    var eiOk=eiD!==null?(eiD===0):null;
+    _eiTableData.push({name:k,key:k,src:null,tgt:null,stD:null,stOk:null,
+                       exp:e,imp:im,eiD:eiD,eiOk:eiOk,overall:computeOverall(null,eiOk,e,im),inRef:false});
+  });
+
+  /* 3c. Matched REF stats for EXP/IMP cards */
+  var expMK=Object.keys(expMap).filter(function(k){ return !!refMap[k]; });
+  var expMR=expMK.reduce(function(a,k){ return a+expMap[k]; },0);
+  var impMK=Object.keys(impMap).filter(function(k){ return !!refMap[k]; });
+  var impMR=impMK.reduce(function(a,k){ return a+impMap[k]; },0);
+  document.getElementById('expMatchedTables').textContent=expMK.length.toLocaleString();
+  document.getElementById('expMatchedRec').textContent=expMR.toLocaleString();
+  document.getElementById('impMatchedTables').textContent=impMK.length.toLocaleString();
+  document.getElementById('impMatchedRec').textContent=impMR.toLocaleString();
+
+  /* 4. KPIs */
+  var stOkN =_eiTableData.filter(function(r){ return r.stOk===true;  }).length;
+  var stFaN =_eiTableData.filter(function(r){ return r.stOk===false; }).length;
+  var eiOkN =_eiTableData.filter(function(r){ return r.eiOk===true;  }).length;
+  var eiFaN =_eiTableData.filter(function(r){ return r.eiOk===false; }).length;
+  var expOnlyN=_eiTableData.filter(function(r){ return r.overall==='EXP_ONLY'; }).length;
+  var impOnlyN=_eiTableData.filter(function(r){ return r.overall==='IMP_ONLY'; }).length;
+  /* REF tables matched in EXP, in IMP, and in both */
+  var refRows=_eiTableData.filter(function(r){ return r.inRef; });
+  var refTotal=refRows.length;
+  var nBase=refTotal||1;
+  var matchedInExp =refRows.filter(function(r){ return r.exp!==null; }).length;
+  var matchedInImp =refRows.filter(function(r){ return r.imp!==null; }).length;
+  var matchedInBoth=refRows.filter(function(r){ return r.exp!==null && r.imp!==null; }).length;
+  /* If IMP file not loaded, drive % from EXP match; if both loaded, drive from both */
+  var hasImp = impData && impData.length > 0;
+  var hasExp = expData && expData.length > 0;
+  var reconN = hasImp ? matchedInBoth : matchedInExp;
+  var pct = Math.round((reconN / nBase) * 100);
+  var n = nBase; /* keep n for status message */
+
+  document.getElementById('kTotal').textContent  =Object.keys(refMap).length;
+  document.getElementById('kExp').textContent    =Object.keys(expMap).length;
+  document.getElementById('kImp').textContent    =Object.keys(impMap).length;
+  document.getElementById('kSTok').textContent   =stOkN;
+  document.getElementById('kSTfail').textContent =stFaN;
+  document.getElementById('kEIok').textContent   =eiOkN;
+  document.getElementById('kEIfail').textContent =eiFaN;
+  document.getElementById('kExpOnly').textContent=expOnlyN;
+  document.getElementById('kImpOnly').textContent=impOnlyN;
+  /* DM3 is always REF-only — show Migration In Progress */
+  /* Both EXP and IMP must be present — either alone = 0% */
+  var hasExpImp = (expData&&expData.length>0)&&(impData&&impData.length>0);
+  if(!hasExpImp){
+    document.getElementById('kPct').textContent='—';
+    var _kp3=document.getElementById('kPct');if(_kp3){_kp3.style.color='#f59e0b';_kp3.className=_kp3.className.replace(/\bpct-\S+/g,'').trim();}
+    (function(){var rp=document.querySelector('.recon-bar-pct');if(rp)rp.style.color='#f59e0b';})();
+  } else {
+    document.getElementById('kPct').textContent=pct+'%';
+    applyPctColor('kPct',pct);
+    (function(){var el=document.getElementById('kPct');if(el){el.className=el.className.replace(/\bpct-\S+/g,'').trim();el.classList.add('rainbow-pct',pctClass(pct));}})();
+    (function(){var rp=document.querySelector('.recon-bar-pct');if(rp){rp.style.color=pct===100?'#15803d':pct>=80?'#16a34a':pct>=60?'#ca8a04':pct>=40?'#ea580c':'#dc2626';}})();
+  }
+
+  /* ── Summary Dashboard Block ① ── */
+  var refCount=Object.keys(refMap).length;
+  var expCount=Object.keys(expMap).length;
+  var impCount=Object.keys(impMap).length;
+  var expOnlyTables=Object.keys(expMap).filter(function(k){ return !refMap[k]; }).length;
+  var impOnlyTables=Object.keys(impMap).filter(function(k){ return !refMap[k]; }).length;
+  setText('s2-refCount', refCount);
+  setText('s2-expCount', expCount);
+  setText('s2-impCount', impCount);
+  setText('s2-expOnly',  expOnlyTables);
+  setText('s2-impOnly',  impOnlyTables);
+
+  /* ── Summary Dashboard Block ② ── */
+  /* Source Table vs Export */
+  var srcInExp    = Object.keys(refMap).filter(function(k){ return expMap[k]!==undefined; }).length;
+  var srcMissExp  = refCount - srcInExp;
+  var srcExpPct   = refCount>0 ? Math.round((srcInExp/refCount)*100)+'%' : '0%';
+  setText('s2-srcInExp',  srcInExp);
+  setText('s2-srcMissExp',srcMissExp);
+  setText('s2-srcExpPct', srcExpPct);
+
+  /* Source Table vs Import */
+  var srcInImp    = Object.keys(refMap).filter(function(k){ return impMap[k]!==undefined; }).length;
+  var srcMissImp  = refCount - srcInImp;
+  var srcImpPct   = refCount>0 ? Math.round((srcInImp/refCount)*100)+'%' : '0%';
+  setText('s2-srcInImp',  srcInImp);
+  setText('s2-srcMissImp',srcMissImp);
+  setText('s2-srcImpPct', srcImpPct);
+
+  /* Target Table vs Export (same ref list = source tables) */
+  setText('s2-tgtInExp',   srcInExp);
+  setText('s2-tgtMissExp', srcMissExp);
+  setText('s2-tgtExpPct',  srcExpPct);
+
+  /* Target Table vs Import */
+  setText('s2-tgtInImp',   srcInImp);
+  setText('s2-tgtMissImp', srcMissImp);
+  setText('s2-tgtImpPct',  srcImpPct);
+
+  /* Export vs Import */
+  var eiMatchedN = _eiTableData.filter(function(r){ return r.eiOk===true;  }).length;
+  var eiFailN    = _eiTableData.filter(function(r){ return r.eiOk===false; }).length;
+  var eiTot      = eiMatchedN + eiFailN;
+  setText('s2-eiOk',   eiMatchedN);
+  setText('s2-eiFail', eiFailN);
+  setText('s2-eiPct',  eiTot>0 ? Math.round((eiMatchedN/eiTot)*100)+'%' : '0%');
+
+  /* Source = Target */
+  setText('s2-stOk',   stOkN);
+  setText('s2-stFail', stFaN);
+  var stTot = stOkN + stFaN;
+  setText('s2-stPct',  stTot>0 ? Math.round((stOkN/stTot)*100)+'%' : '0%');
+
+  /* ── Summary Dashboard Block ③ ── */
+  /* Totals */
+  _srcTotalRec=Object.keys(refMap).reduce(function(a,k){return a+(refMap[k].src||0);},0);
+  _tgtTotalRec=Object.keys(refMap).reduce(function(a,k){return a+(refMap[k].tgt||0);},0);
+  _expTotalRec=Object.keys(expMap).reduce(function(a,k){return a+expMap[k];},0);
+  _impTotalRec=Object.keys(impMap).reduce(function(a,k){return a+impMap[k];},0);
+  setText('s2-srcTotal', _srcTotalRec.toLocaleString());
+  setText('s2-tgtTotal', _tgtTotalRec.toLocaleString());
+  setText('s2-expTotal', _expTotalRec.toLocaleString());
+  setText('s2-impTotal', _impTotalRec.toLocaleString());
+
+  /* Count comparison detail table */
+  var s1ForCnt=_eiTableData.filter(function(r){return r.inRef;});
+  var cntRows=[
+    buildCntRow('Source vs Target', s1ForCnt.filter(function(r){return r.stD!==null;}),
+      function(r){return r.stD===0;}),
+    buildCntRow('Export vs Import', _eiTableData.filter(function(r){return r.eiD!==null;}),
+      function(r){return r.eiD===0;}),
+    buildCntRow('Source vs Export', _eiTableData.filter(function(r){return r.src!==null&&r.exp!==null;}),
+      function(r){return r.src===r.exp;}),
+    buildCntRow('Target vs Import', _eiTableData.filter(function(r){return r.tgt!==null&&r.imp!==null;}),
+      function(r){return r.tgt===r.imp;})
+  ];
+  document.getElementById('cntTblBody').innerHTML=cntRows.join('');
+
+  /* Progress bar */
+  var fill=document.getElementById('reconFill');
+  if(!hasExpImp){
+    fill.style.width='0%';fill.className='recon-fill';
+    var _mip3='<div class="mip-banner"><div class="mip-dot"></div><div class="mip-body"><div class="mip-title">⏳ Migration In Progress</div><div class="mip-sub">Reference List loaded — DM3 has no Export/Import file. Migration is pending completion.</div><div class="mip-bar-wrap"><div class="mip-bar-fill"></div></div></div></div>';
+    var _rs3=document.getElementById('reconSub');if(_rs3)_rs3.innerHTML=_mip3;
+    var _rl3=document.querySelector('.recon-bar-lbl');if(_rl3)_rl3.textContent='⏳ Migration In Progress';
+  } else {
+    fill.style.width=pct+'%';
+    fill.className='recon-fill '+pctBarClass(pct);
+    var subTxt = hasImp
+      ? reconN.toLocaleString()+' of '+refTotal.toLocaleString()+' REF tables matched in both Export & Import'
+      : reconN.toLocaleString()+' of '+refTotal.toLocaleString()+' REF tables matched in Export'
+        +(hasExp ? ' (Import file not yet uploaded)' : '');
+    document.getElementById('reconSub').textContent = subTxt;
+  }
+
+  /* Breakdown chips */
+  var bd=document.getElementById('reconBreakdown');
+  bd.style.display='flex';
+  var chips =
+    '<span style="font-size:11px;font-weight:700;background:#dbeafe;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:6px;padding:4px 12px;">'
+      +'&#x1F5C2; REF: <strong>'+refTotal.toLocaleString()+'</strong></span>'
+    +'<span style="font-size:11px;font-weight:700;background:#ede9fe;color:#6d28d9;border:1px solid #ddd6fe;border-radius:6px;padding:4px 12px;">'
+      +'&#x2197; Matched EXP: <strong>'+matchedInExp.toLocaleString()+'</strong>'
+      +' <span style="font-size:12px;font-weight:800;">('+Math.round((matchedInExp/nBase)*100)+'%)</span></span>';
+  if(hasImp){
+    chips +=
+      '<span style="font-size:11px;font-weight:700;background:#d1fae5;color:#065f46;border:1px solid #6ee7b7;border-radius:6px;padding:4px 12px;">'
+        +'&#x2198; Matched IMP: <strong>'+matchedInImp.toLocaleString()+'</strong>'
+        +' <span style="font-size:12px;font-weight:800;">('+Math.round((matchedInImp/nBase)*100)+'%)</span></span>'
+      +'<span style="font-size:11px;font-weight:700;background:#dcfce7;color:#15803d;border:1px solid #86efac;border-radius:6px;padding:4px 12px;">'
+        +'&#x2705; Both EXP+IMP: <strong>'+matchedInBoth.toLocaleString()+'</strong>'
+        +' <span style="font-size:12px;font-weight:800;">('+pct+'%)</span></span>';
+  }
+  /* EXP vs IMP count match % */
+  var expImpTotal = _eiTableData.filter(function(r){return r.eiD!==null;}).length;
+  var expImpMatch = _eiTableData.filter(function(r){return r.eiOk===true;}).length;
+  var expImpPct   = expImpTotal>0 ? Math.round((expImpMatch/expImpTotal)*100) : 0;
+  chips +=
+    '<span style="font-size:11px;font-weight:700;background:#fef9c3;color:#92400e;border:1px solid #fde047;border-radius:6px;padding:4px 12px;">'
+      +'&#x21C4; EXP=IMP Count: <strong>'+expImpMatch.toLocaleString()+'/'+expImpTotal.toLocaleString()+'</strong>'
+      +' <span style="font-size:12px;font-weight:800;">('+expImpPct+'%)</span></span>';
+  /* Source vs Target count match % */
+  var stTotal = _eiTableData.filter(function(r){return r.stD!==null;}).length;
+  var stMatch  = _eiTableData.filter(function(r){return r.stOk===true;}).length;
+  var stPct    = stTotal>0 ? Math.round((stMatch/stTotal)*100) : 0;
+  chips +=
+    '<span style="font-size:11px;font-weight:700;background:#f0fdf4;color:#15803d;border:1px solid #86efac;border-radius:6px;padding:4px 12px;">'
+      +'&#x2194; Src=Tgt Count: <strong>'+stMatch.toLocaleString()+'/'+stTotal.toLocaleString()+'</strong>'
+      +' <span style="font-size:12px;font-weight:800;">('+stPct+'%)</span></span>';
+  bd.innerHTML = chips;
+
+  /* Timestamp */
+  var now=new Date();
+  document.getElementById('runStamp').innerHTML='Last run: <strong>'+now.toLocaleDateString()+' '+now.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+'</strong>';
+
+  /* 5. Drill-down & sets */
+  populateDrill(_eiTableData);
+  renderEITable(_eiTableData);
+  document.getElementById('resultsSection').classList.remove('hidden');
+  var _rf=document.getElementById('btnRefresh');if(_rf)_rf.style.display='inline-flex';
+  bindFilters();
+  overlay.classList.remove('active');
+  setStatus('Done \u2014 '+n.toLocaleString()+' tables analysed.');
+
+  /* Promote cv accumulators to module-level so saveKPI() stores correct values */
+  var _cv_seTot=0,_cv_seOk=0,_cv_tiTot=0,_cv_tiOk=0;
+  _eiTableData.forEach(function(r){
+    if(r.src!==null&&r.exp!==null){_cv_seTot++;if(r.src===r.exp)_cv_seOk++;}
+    if(r.tgt!==null&&r.imp!==null){_cv_tiTot++;if(r.tgt===r.imp)_cv_tiOk++;}
+  });
+  _cvSeOk=_cv_seOk;_cvSeTot=_cv_seTot;_cvTiOk=_cv_tiOk;_cvTiTot=_cv_tiTot;
+
+  setTimeout(saveSession,150);
+}
+
+function computeOverall(stOk,eiOk,e,im){
+  /* Zero record count = not fully migrated */
+  if(e!==null&&e===0) eiOk=false;
+  if(im!==null&&im===0) eiOk=false;
+  if(stOk===true  &&eiOk===true)  return 'ALL_OK';
+  if(stOk===false &&eiOk===false) return 'BOTH_DIFF';
+  if(stOk===false) return 'SRC_TGT_DIFF';
+  if(eiOk===false) return 'EXP_IMP_DIFF';
+  if(eiOk===true)  return stOk===null?'EI_OK':'ALL_OK';
+  if(e!==null&&im===null) return 'EXP_ONLY';
+  if(e===null&&im!==null) return 'IMP_ONLY';
+  return 'PARTIAL';
+}
+function unionKeys(){
+  var s={};
+  for(var i=0;i<arguments.length;i++) Object.keys(arguments[i]).forEach(function(k){s[k]=true;});
+  return Object.keys(s);
+}
+
+/* Ã¢â€¢ÂÃ¢â€¢Â DRILL-DOWN Ã¢â€¢ÂÃ¢â€¢Â */
+function populateDrill(rows){
+  var sel=document.getElementById('drillSelect');
+  sel.innerHTML='<option value="">-- Choose a table to inspect --</option>';
+  rows.forEach(function(r){
+    var opt=document.createElement('option');
+    opt.value=r.key;
+    opt.textContent=r.name+(r.inRef?'':' (not in REF)');
+    sel.appendChild(opt);
+  });
+}
+
+document.getElementById('drillSelect').addEventListener('change',function(){
+  var key=this.value;
+  var body=document.getElementById('drillBody');
+  if(!key){ body.style.display='none'; return; }
+  var row=null;
+  for(var i=0;i<_eiTableData.length;i++) if(_eiTableData[i].key===key){ row=_eiTableData[i]; break; }
+  if(!row){ body.style.display='none'; return; }
+
+  var metrics=[
+    {lbl:'Source Count',         val:row.src, sub:'From Reference List'},
+    {lbl:'Target Count',         val:row.tgt, sub:'From Reference List'},
+    {lbl:'Src \u2212 Tgt Diff',  val:row.stD, sub:'Source minus Target', isDiff:true},
+    {lbl:'Export Count',         val:row.exp, sub:'EXP rows (TYPE=EXP)'},
+    {lbl:'Import Count',         val:row.imp, sub:'IMP rows (TYPE=IMP)'},
+    {lbl:'Exp \u2212 Imp Diff',  val:row.eiD, sub:'Export minus Import', isDiff:true}
+  ];
+  var mh='';
+  metrics.forEach(function(m){
+    var dv=m.val!==null?fmt(m.val):'\u2014';
+    var cls='dm-val';
+    if(m.isDiff&&m.val!==null){
+      cls+=m.val>0?' dm-pos':m.val<0?' dm-neg':' dm-zero';
+      if(m.val>0) dv='+'+fmt(m.val);
+    }
+    mh+='<div class="drill-metric"><div class="dm-lbl">'+esc(m.lbl)+'</div><div class="'+cls+'">'+dv+'</div><div class="dm-sub">'+m.sub+'</div></div>';
+  });
+  document.getElementById('drillMetrics').innerHTML=mh;
+
+  var sb='<span style="font-size:12px;font-weight:600;color:#475569;margin-right:4px">Overall Status:</span>'+overallBadge(row.overall);
+  sb+=row.inRef?' <span class="badge b-ok" style="font-size:10px">&#x2714; In Reference List</span>'
+              :' <span class="badge b-na" style="font-size:10px">Not in Reference List</span>';
+  document.getElementById('drillStatus').innerHTML=sb;
+
+  var bc=(row.overall==='ALL_OK'||row.overall==='EI_OK')?'status-ok'
+        :(row.overall==='PARTIAL'||row.overall==='EXP_ONLY'||row.overall==='IMP_ONLY')?'status-part'
+        :'status-fail';
+  body.className='drill-body '+bc;
+  body.style.display='block';
+});
+
+/* Ã¢â€¢ÂÃ¢â€¢Â SET RENDERING Ã¢â€¢ÂÃ¢â€¢Â */
+function diffCell(d){
+  if(d===null) return '<td class="cc"><span style="color:#94a3b8">\u2014</span></td>';
+  if(d===0)    return '<td class="cc"><span class="d-zero">0</span></td>';
+  return '<td class="cc"><span class="'+(d>0?'d-pos':'d-neg')+'">'+(d>0?'+':'')+fmt(d)+'</span></td>';
+}
+function overallBadge(o){
+  if(o==='ALL_OK')       return '<span class="badge b-ok">\u2714 Reconciled</span>';
+  if(o==='EI_OK')        return '<span class="badge b-ok">\u2714 EXP = IMP</span>';
+  if(o==='BOTH_DIFF')    return '<span class="badge b-fail">\u2718 Both Differ</span>';
+  if(o==='SRC_TGT_DIFF') return '<span class="badge b-fail">Src \u2260 Tgt</span>';
+  if(o==='EXP_IMP_DIFF') return '<span class="badge b-fail">Exp \u2260 Imp</span>';
+  if(o==='EXP_ONLY')     return '<span class="badge b-exp-only">EXP Only</span>';
+  if(o==='IMP_ONLY')     return '<span class="badge b-imp-only">IMP Only</span>';
+  return '<span class="badge b-partial">Partial</span>';
+}
+function numCell(v){ return v!==null?fmt(v):'<span style="color:#94a3b8">\u2014</span>'; }
+function rowClass(o){
+  if(o==='ALL_OK'||o==='EI_OK') return ' class="row-ok"';
+  if(o==='BOTH_DIFF'||o==='SRC_TGT_DIFF'||o==='EXP_IMP_DIFF') return ' class="row-fail"';
+  return '';
+}
+function buildSetRows(rows){
+  /* PERF: array+join instead of string += */
+  var parts=[];
+  rows.forEach(function(r,i){
+    parts.push('<tr'+rowClass(r.overall)+'>'
+      +'<td class="cn">'+(i+1)+'</td>'
+      +'<td><strong>'+esc(r.name)+'</strong></td>'
+      +'<td class="cc">'+numCell(r.src)+'</td>'
+      +'<td class="cc">'+numCell(r.tgt)+'</td>'
+      +diffCell(r.stD)
+      +'<td class="cc">'+numCell(r.exp)+'</td>'
+      +'<td class="cc">'+numCell(r.imp)+'</td>'
+      +diffCell(r.eiD)
+      +'<td class="cc">'+overallBadge(r.overall)+'</td>'
+      +'</tr>');
+  });
+  var h=parts.join('');
+  return h||'<tr><td colspan="9" style="text-align:center;color:#94a3b8;padding:16px;font-size:12px">No tables match this filter.</td></tr>';
+}
+function setPills(pfx,rows){
+  /* PERF: single-pass counter instead of 5 separate .filter() calls */
+  var matched=0,diffN=0,expOnly=0,impOnly=0,partial=0;
+  for(var _pi=0;_pi<rows.length;_pi++){var _o=rows[_pi].overall;if(_o==='ALL_OK'||_o==='EI_OK')matched++;else if(_o==='BOTH_DIFF'||_o==='SRC_TGT_DIFF'||_o==='EXP_IMP_DIFF')diffN++;else if(_o==='EXP_ONLY')expOnly++;else if(_o==='IMP_ONLY')impOnly++;else if(_o==='PARTIAL')partial++;}
+  document.getElementById(pfx+'Count').textContent  =rows.length+' table'+(rows.length!==1?'s':'');
+  document.getElementById(pfx+'Matched').textContent=matched+' Reconciled';
+  document.getElementById(pfx+'Diff').textContent   =diffN+' Differences';
+  document.getElementById(pfx+'ExpOnly').textContent=expOnly+' EXP Only';
+  document.getElementById(pfx+'ImpOnly').textContent=impOnly+' IMP Only';
+  document.getElementById(pfx+'Partial').textContent=partial+' Partial';
+}
+function renderEITable(allRows){
+  _s1Data=allRows.filter(function(r){ return  r.inRef; });
+  _s2Data=allRows.filter(function(r){ return !r.inRef; });
+  setPills('s1',_s1Data); setPills('s2',_s2Data);
+  renderSet('s1',_s1Data); renderSet('s2',_s2Data);
+  /* All combined */
+  var n=allRows.length;
+  document.getElementById('sAllCount').textContent =n+' table'+(n!==1?'s':'');
+  document.getElementById('sAllCount2').textContent=n+' table'+(n!==1?'s':'');
+  setPillsAll(allRows);
+  renderSetAll(allRows);
+}
+function setPillsAll(rows){
+  /* PERF: single-pass counter */
+  var matched=0,diffN=0,expOnly=0,impOnly=0,partial=0;
+  for(var _pi=0;_pi<rows.length;_pi++){var _o=rows[_pi].overall;if(_o==='ALL_OK'||_o==='EI_OK')matched++;else if(_o==='BOTH_DIFF'||_o==='SRC_TGT_DIFF'||_o==='EXP_IMP_DIFF')diffN++;else if(_o==='EXP_ONLY')expOnly++;else if(_o==='IMP_ONLY')impOnly++;else if(_o==='PARTIAL')partial++;}
+  document.getElementById('sAllMatched').textContent=matched+' Reconciled';
+  document.getElementById('sAllDiff').textContent   =diffN+' Differences';
+  document.getElementById('sAllExpOnly').textContent=expOnly+' EXP Only';
+  document.getElementById('sAllImpOnly').textContent=impOnly+' IMP Only';
+  document.getElementById('sAllPartial').textContent=partial+' Partial';
+}
+function filterSetAll(data,filterId,searchId){
+  var f=document.getElementById(filterId).value;
+  var s=document.getElementById(searchId).value.trim().toLowerCase();
+  return data.filter(function(r){
+    if(f==='MATCHED'    &&r.overall!=='ALL_OK'&&r.overall!=='EI_OK') return false;
+    if(f==='DIFF'       &&r.overall!=='BOTH_DIFF'&&r.overall!=='SRC_TGT_DIFF'&&r.overall!=='EXP_IMP_DIFF') return false;
+    if(f==='EXP_ONLY'   &&r.overall!=='EXP_ONLY') return false;
+    if(f==='IMP_ONLY'   &&r.overall!=='IMP_ONLY') return false;
+    if(f==='PARTIAL'    &&r.overall!=='PARTIAL')  return false;
+    if(f==='IN_REF'     &&!r.inRef)  return false;
+    if(f==='NOT_IN_REF' && r.inRef)  return false;
+    if(s&&r.name.toLowerCase().indexOf(s)===-1) return false;
+    return true;
+  });
+}
+function buildAllRows(rows){
+  /* PERF: array+join */
+  var parts=[];
+  rows.forEach(function(r,i){
+    var inRefBadge=r.inRef
+      ?'<span class="badge b-ok" style="font-size:9px">&#x2714; REF</span>'
+      :'<span class="badge b-na" style="font-size:9px">&#x2014;</span>';
+    parts.push('<tr'+rowClass(r.overall)+'>'
+      +'<td class="cn">'+(i+1)+'</td>'
+      +'<td><strong>'+esc(r.name)+'</strong></td>'
+      +'<td class="cc">'+inRefBadge+'</td>'
+      +'<td class="cc">'+numCell(r.src)+'</td>'
+      +'<td class="cc">'+numCell(r.tgt)+'</td>'
+      +diffCell(r.stD)
+      +'<td class="cc">'+numCell(r.exp)+'</td>'
+      +'<td class="cc">'+numCell(r.imp)+'</td>'
+      +diffCell(r.eiD)
+      +'<td class="cc">'+overallBadge(r.overall)+'</td>'
+      +'</tr>');
+  });
+  var h=parts.join('');
+  return h||'<tr><td colspan="10" style="text-align:center;color:#94a3b8;padding:16px;font-size:12px">No tables match this filter.</td></tr>';
+}
+function renderSetAll(rows){
+  document.getElementById('sAllRc').textContent=rows.length+' table(s)';
+  document.getElementById('sAllBody').innerHTML=buildAllRows(rows);
+}
+function filterSet(data,filterId,searchId){
+  var f=document.getElementById(filterId).value;
+  var s=document.getElementById(searchId).value.trim().toLowerCase();
+  return data.filter(function(r){
+    if(f==='MATCHED' &&r.overall!=='ALL_OK'&&r.overall!=='EI_OK') return false;
+    if(f==='DIFF'    &&r.overall!=='BOTH_DIFF'&&r.overall!=='SRC_TGT_DIFF'&&r.overall!=='EXP_IMP_DIFF') return false;
+    if(f==='EXP_ONLY'&&r.overall!=='EXP_ONLY') return false;
+    if(f==='IMP_ONLY'&&r.overall!=='IMP_ONLY') return false;
+    if(f==='PARTIAL' &&r.overall!=='PARTIAL')  return false;
+    if(s&&r.name.toLowerCase().indexOf(s)===-1) return false;
+    return true;
+  });
+}
+function renderSet(pfx,rows){
+  document.getElementById(pfx+'Rc').textContent=rows.length+' table(s)';
+  document.getElementById(pfx+'Body').innerHTML=buildSetRows(rows);
+}
+function bindFilters(){
+  ['s1Filter','s1Search'].forEach(function(id){
+    var el=document.getElementById(id);
+    el.removeEventListener('input',onS1F); el.removeEventListener('change',onS1F);
+    el.addEventListener('input',onS1F);    el.addEventListener('change',onS1F);
+  });
+  ['s2Filter','s2Search'].forEach(function(id){
+    var el=document.getElementById(id);
+    el.removeEventListener('input',onS2F); el.removeEventListener('change',onS2F);
+    el.addEventListener('input',onS2F);    el.addEventListener('change',onS2F);
+  });
+  ['sAllFilter','sAllSearch'].forEach(function(id){
+    var el=document.getElementById(id);
+    el.removeEventListener('input',onSAllF); el.removeEventListener('change',onSAllF);
+    el.addEventListener('input',onSAllF);    el.addEventListener('change',onSAllF);
+  });
+  ['dlWrap1','dlWrap2','dlWrapAll'].forEach(function(id){
+    var el=document.getElementById(id);
+    /* remove any old listener by replacing button clone */
+    var btn=el.querySelector('.dl-btn');
+    var nb=btn.cloneNode(true); btn.parentNode.replaceChild(nb,btn);
+    nb.addEventListener('click',function(e){
+      e.stopPropagation(); el.classList.toggle('open');
+    });
+  });
+  document.addEventListener('click',function(){
+    ['dlWrap1','dlWrap2','dlWrapAll'].forEach(function(id){ document.getElementById(id).classList.remove('open'); });
+  });
+}
+function onS1F(){ renderSet('s1',filterSet(_s1Data,'s1Filter','s1Search')); }
+function onS2F(){ renderSet('s2',filterSet(_s2Data,'s2Filter','s2Search')); }
+function onSAllF(){ renderSetAll(filterSetAll(_eiTableData,'sAllFilter','sAllSearch')); }
+
+function setText(id,val){ var el=document.getElementById(id); if(el) el.textContent=val; }
+function buildCntRow(label,rows,matchFn){
+  var tot=rows.length;
+  var matchN=rows.filter(matchFn).length;
+  var diffN=tot-matchN;
+  var p=tot>0?Math.round((matchN/tot)*100):0;
+  var pc=pctClass(p);
+  var pctBadge='<span class="rainbow-pct '+pc+'" style="font-size:12px;border:1px solid;border-radius:5px;padding:2px 8px">'+p+'%</span>';
+  return '<tr>'
+    +'<td class="ctl">'+esc(label)+'</td>'
+    +'<td>'+tot+'</td>'
+    +'<td class="cmt-ok">'+matchN+'</td>'
+    +'<td class="cmt-fail">'+diffN+'</td>'
+    +'<td style="text-align:center">'+pctBadge+'</td>'
+    +'</tr>';
+}
+
+function fmt(n){ return n===null?'\u2014':n.toLocaleString(); }
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* ── RAINBOW HELPERS ── */
+function pctClass(p){ return p===100?'pct-100':p>=80?'pct-hi':p>=60?'pct-mid':p>=40?'pct-lo':'pct-bad'; }
+function pctBarClass(p){ return p===100?'pct-100-bar':p>=80?'pct-hi-bar':p>=60?'pct-mid-bar':p>=40?'pct-lo-bar':'pct-bad-bar'; }
+function applyPctColor(id,p){
+  var el=document.getElementById(id);if(!el)return;
+  el.classList.remove('pct-100','pct-hi','pct-mid','pct-lo','pct-bad');
+  el.classList.add(pctClass(p));
+}
+
+/* Ã¢â€¢ÂÃ¢â€¢Â EXPORT Ã¢â€¢ÂÃ¢â€¢Â */
+var EI_HDRS=['#','Table Name','Source Count','Target Count','Src-Tgt Diff','Export Count','Import Count','Exp-Imp Diff','Overall Status'];
+function rowsToCols(rows){
+  return rows.map(function(r,i){
+    return [i+1,r.name,r.src!==null?r.src:'',r.tgt!==null?r.tgt:'',r.stD!==null?r.stD:'',
+            r.exp!==null?r.exp:'',r.imp!==null?r.imp:'',r.eiD!==null?r.eiD:'',r.overall];
+  });
+}
+function exportCSV(rows,filename){
+  var lines=[EI_HDRS.map(function(h){ return '"'+h+'"'; }).join(',')];
+  rowsToCols(rows).forEach(function(c){
+    lines.push(c.map(function(v){ return '"'+String(v===null||v===undefined?'':v).replace(/"/g,'""')+'"'; }).join(','));
+  });
+  dlBlob(lines.join('\r\n'),'text/csv',filename);
+}
+function exportXLS(rows,sheetName,filename){
+  var wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([EI_HDRS].concat(rowsToCols(rows))),sheetName);
+  XLSX.writeFile(wb,filename);
+}
+document.getElementById('btnS1CSV').addEventListener('click',function(){ exportCSV(filterSet(_s1Data,'s1Filter','s1Search'),'dm3_set1_in_ref.csv'); });
+document.getElementById('btnS1XLS').addEventListener('click',function(){ exportXLS(filterSet(_s1Data,'s1Filter','s1Search'),'Set1-InRef','dm3_set1_in_ref.xlsx'); });
+document.getElementById('btnS2CSV').addEventListener('click',function(){ exportCSV(filterSet(_s2Data,'s2Filter','s2Search'),'dm3_set2_not_in_ref.csv'); });
+document.getElementById('btnS2XLS').addEventListener('click',function(){ exportXLS(filterSet(_s2Data,'s2Filter','s2Search'),'Set2-NotInRef','dm3_set2_not_in_ref.xlsx'); });
+document.getElementById('btnAllCSV').addEventListener('click',function(){ exportAllCSV(filterSetAll(_eiTableData,'sAllFilter','sAllSearch'),'dm3_all_tables.csv'); });
+document.getElementById('btnAllXLS').addEventListener('click',function(){ exportAllXLS(filterSetAll(_eiTableData,'sAllFilter','sAllSearch'),'All-Tables','dm3_all_tables.xlsx'); });
+
+/* All-tables toggle */
+document.getElementById('allToggleBar').addEventListener('click',function(){
+  var wrap=document.getElementById('allPanelWrap');
+  var caret=document.getElementById('allCaret');
+  var open=!wrap.classList.contains('hidden');
+  wrap.classList.toggle('hidden',open);
+  caret.classList.toggle('open',!open);
+});
+
+/* Reset: close all panel */
+var _origReset=document.getElementById('btnReset')._resetFn;
+document.getElementById('btnReset').addEventListener('click',function(){
+  document.getElementById('allPanelWrap').classList.add('hidden');
+  document.getElementById('allCaret').classList.remove('open');
+  document.getElementById('sAllCount').textContent='0 tables';
+  document.getElementById('sAllCount2').textContent='0 tables';
+});
+
+var ALL_HDRS=['#','Table Name','In REF','Source Count','Target Count','Src-Tgt Diff','Export Count','Import Count','Exp-Imp Diff','Overall Status'];
+function rowsToColsAll(rows){
+  return rows.map(function(r,i){
+    return [i+1,r.name,r.inRef?'Yes':'No',
+            r.src!==null?r.src:'',r.tgt!==null?r.tgt:'',r.stD!==null?r.stD:'',
+            r.exp!==null?r.exp:'',r.imp!==null?r.imp:'',r.eiD!==null?r.eiD:'',r.overall];
+  });
+}
+function exportAllCSV(rows,filename){
+  var lines=[ALL_HDRS.map(function(h){ return '"'+h+'"'; }).join(',')];
+  rowsToColsAll(rows).forEach(function(c){
+    lines.push(c.map(function(v){ return '"'+String(v===null||v===undefined?'':v).replace(/"/g,'""')+'"'; }).join(','));
+  });
+  dlBlob(lines.join('\r\n'),'text/csv',filename);
+}
+function exportAllXLS(rows,sheetName,filename){
+  var wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([ALL_HDRS].concat(rowsToColsAll(rows))),sheetName);
+  XLSX.writeFile(wb,filename);
+}
+function dlBlob(content,mime,filename){
+  var blob=new Blob([content],{type:mime});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob); a.download=filename;
+  document.body.appendChild(a); a.click();
+  document.body.removeChild(a); URL.revokeObjectURL(a.href);
+}
+
+/* â•â• SESSION STORAGE â€” persist results across nav â•â• */
+var _SESSION_KEY = 'MSA_DM3_Dashboard';
+var _KPI_KEY     = 'MSA_DM3_Dashboard_kpi';
+var _FIXED_KEY   = 'msa_cycle_DM3';
+var _TABLE_KEY   = 'msa_DM3_tableData'; /* separate key — never blocks KPI save */
+
+function saveKPI(){
+  /* 1. KPI text — tiny, always fits */
+  try{
+    var kpi={
+      kTotal:   document.getElementById('kTotal').textContent,
+      kExp:     document.getElementById('kExp').textContent,
+      kImp:     document.getElementById('kImp').textContent,
+      kSTok:    document.getElementById('kSTok').textContent,
+      kSTfail:  document.getElementById('kSTfail').textContent,
+      kEIok:    document.getElementById('kEIok').textContent,
+      kEIfail:  document.getElementById('kEIfail').textContent,
+      kExpOnly: document.getElementById('kExpOnly').textContent,
+      kImpOnly: document.getElementById('kImpOnly').textContent,
+      kPct:     document.getElementById('kPct').textContent,
+      srcTotalRec:_srcTotalRec, tgtTotalRec:_tgtTotalRec,
+      expTotalRec:_expTotalRec, impTotalRec:_impTotalRec,
+      reconSub:   document.getElementById('reconSub').textContent,
+      reconWidth: document.getElementById('reconFill').style.width,
+      reconClass: document.getElementById('reconFill').className,
+      runStamp:   document.getElementById('runStamp').innerHTML,
+      refTables:  document.getElementById('refTables').textContent,
+      expTables:  document.getElementById('expTables').textContent,
+      impTables:  document.getElementById('impTables').textContent,
+      expMatchedTables:document.getElementById('expMatchedTables').textContent,
+      expMatchedRec:   document.getElementById('expMatchedRec').textContent,
+      impMatchedTables:document.getElementById('impMatchedTables').textContent,
+      impMatchedRec:   document.getElementById('impMatchedRec').textContent,
+      s1Count:  document.getElementById('s1Count').textContent,
+      s2Count:  document.getElementById('s2Count').textContent,
+      s1Matched:document.getElementById('s1Matched').textContent,
+      s1Diff:   document.getElementById('s1Diff').textContent,
+      fnRef:    document.getElementById('fnRef').textContent,
+      fnExp:    document.getElementById('fnExp').textContent,
+      fnImp:    document.getElementById('fnImp').textContent,
+      refTableCol:_refTableCol, refSrcCol:_refSrcCol, refTgtCol:_refTgtCol,
+      csRefVisible:document.getElementById('csRef').style.display,
+      csExpVisible:document.getElementById('csExp').style.display,
+      csImpVisible:document.getElementById('csImp').style.display,
+      cvSeOk:_cvSeOk, cvSeTot:_cvSeTot,
+      cvTiOk:_cvTiOk, cvTiTot:_cvTiTot,
+      _savedAt: Date.now(),
+      _cycle: 'DM3'
+    };
+    localStorage.setItem(_KPI_KEY, JSON.stringify(kpi));
+    localStorage.setItem(_SESSION_KEY, JSON.stringify(kpi));
+    localStorage.setItem(_FIXED_KEY, JSON.stringify(kpi));
+  }catch(ex){}
+  /* 2. tableData — compact array, own key, own try/catch */
+  try{
+    var compact=_eiTableData.map(function(r){return[r.name,r.key,r.src,r.tgt,r.exp,r.imp,r.inRef?1:0];});
+    localStorage.setItem(_TABLE_KEY, JSON.stringify(compact));
+  }catch(ex){try{localStorage.removeItem(_TABLE_KEY);}catch(e){}}
+}
+
+function saveSession(){
+  saveKPI(); /* always succeeds */
+  /* Extra UI state — no tableData here */
+  try{
+    var snap={
+      refTableCol: _refTableCol, refSrcCol: _refSrcCol, refTgtCol: _refTgtCol,
+      kTotal: document.getElementById('kTotal').textContent,
+      kExp:   document.getElementById('kExp').textContent,
+      kImp:   document.getElementById('kImp').textContent,
+      kSTok:  document.getElementById('kSTok').textContent,
+      kSTfail:document.getElementById('kSTfail').textContent,
+      kEIok:  document.getElementById('kEIok').textContent,
+      kEIfail:document.getElementById('kEIfail').textContent,
+      kExpOnly:document.getElementById('kExpOnly').textContent,
+      kImpOnly:document.getElementById('kImpOnly').textContent,
+      kPct:   document.getElementById('kPct').textContent,
+      srcTotalRec: _srcTotalRec,
+      tgtTotalRec: _tgtTotalRec,
+      expTotalRec: _expTotalRec,
+      impTotalRec: _impTotalRec,
+      reconWidth: document.getElementById('reconFill').style.width,
+      reconClass: document.getElementById('reconFill').className,
+      reconSub: document.getElementById('reconSub').textContent,
+      runStamp: document.getElementById('runStamp').innerHTML,
+      fnRef: document.getElementById('fnRef').textContent,
+      fnExp: document.getElementById('fnExp').textContent,
+      fnImp: document.getElementById('fnImp').textContent,
+      fbRefVisible: document.getElementById('fbRef').style.display,
+      fbExpVisible: document.getElementById('fbExp').style.display,
+      fbImpVisible: document.getElementById('fbImp').style.display,
+      dzRefHidden:  document.getElementById('dzRef').style.display,
+      dzExpHidden:  document.getElementById('dzExp').style.display,
+      dzImpHidden:  document.getElementById('dzImp').style.display,
+      csRefVisible: document.getElementById('csRef').style.display,
+      csExpVisible: document.getElementById('csExp').style.display,
+      csImpVisible: document.getElementById('csImp').style.display,
+      refTables: document.getElementById('refTables').textContent,
+      refRows:   document.getElementById('refRows').textContent,
+      expTables: document.getElementById('expTables').textContent,
+      expRows:   document.getElementById('expRows').textContent,
+      impTables: document.getElementById('impTables').textContent,
+      impRows:   document.getElementById('impRows').textContent,
+      expMatchedTables: document.getElementById('expMatchedTables').textContent,
+      expMatchedRec:    document.getElementById('expMatchedRec').textContent,
+      impMatchedTables: document.getElementById('impMatchedTables').textContent,
+      impMatchedRec:    document.getElementById('impMatchedRec').textContent,
+      aggRefVisible: document.getElementById('aggRef').style.display,
+      aggExpVisible: document.getElementById('aggExp').style.display,
+      aggImpVisible: document.getElementById('aggImp').style.display,
+      aggRefCount: document.getElementById('aggRefCount').textContent,
+      aggExpCount: document.getElementById('aggExpCount').textContent,
+      aggImpCount: document.getElementById('aggImpCount').textContent,
+      aggRefBody: document.getElementById('aggRefBody').innerHTML,
+      aggExpBody: document.getElementById('aggExpBody').innerHTML,
+      aggImpBody: document.getElementById('aggImpBody').innerHTML,
+      s1Count:   document.getElementById('s1Count').textContent,
+      s2Count:   document.getElementById('s2Count').textContent,
+      s1Matched: document.getElementById('s1Matched').textContent,
+      s1Diff:    document.getElementById('s1Diff').textContent,
+      s1ExpOnly: document.getElementById('s1ExpOnly').textContent,
+      s1ImpOnly: document.getElementById('s1ImpOnly').textContent,
+      s1Partial: document.getElementById('s1Partial').textContent,
+      s2Matched: document.getElementById('s2Matched').textContent,
+      s2Diff:    document.getElementById('s2Diff').textContent,
+      s2ExpOnly: document.getElementById('s2ExpOnly').textContent,
+      s2ImpOnly: document.getElementById('s2ImpOnly').textContent,
+      s2Partial: document.getElementById('s2Partial').textContent,
+      s1Body:    document.getElementById('s1Body').innerHTML,
+      s2Body:    document.getElementById('s2Body').innerHTML,
+      s1Rc:      document.getElementById('s1Rc').textContent,
+      s2Rc:      document.getElementById('s2Rc').textContent,
+      sAllCount:   document.getElementById('sAllCount').textContent,
+      sAllCount2:  document.getElementById('sAllCount2').textContent,
+      sAllMatched: document.getElementById('sAllMatched').textContent,
+      sAllDiff:    document.getElementById('sAllDiff').textContent,
+      sAllExpOnly: document.getElementById('sAllExpOnly').textContent,
+      sAllImpOnly: document.getElementById('sAllImpOnly').textContent,
+      sAllPartial: document.getElementById('sAllPartial').textContent,
+      sAllBody:    document.getElementById('sAllBody').innerHTML,
+      sAllRc:      document.getElementById('sAllRc').textContent,
+      allPanelOpen: !document.getElementById('allPanelWrap').classList.contains('hidden'),
+      drillOptions: document.getElementById('drillSelect').innerHTML,
+      rb_refTotal:   document.getElementById('rb-refTotal').textContent,
+      rb_bothMatched:document.getElementById('rb-bothMatched').textContent,
+      rb_bothPct:    document.getElementById('rb-bothPct').textContent,
+      rb_expMatched: document.getElementById('rb-expMatched').textContent,
+      rb_expPct:     document.getElementById('rb-expPct').textContent,
+      rb_impMatched: document.getElementById('rb-impMatched').textContent,
+      rb_impPct:     document.getElementById('rb-impPct').textContent,
+      rb_mismatch:   document.getElementById('rb-mismatch').textContent,
+      rb_mismatchPct:document.getElementById('rb-mismatchPct').textContent,
+      rb_extraRec:   document.getElementById('rb-extraRec').textContent,
+      _cycle: 'DM3'
+    };
+    localStorage.setItem(_SESSION_KEY, JSON.stringify(snap));
+    localStorage.setItem(_FIXED_KEY, JSON.stringify(snap));
+  }catch(ex){
+    /* Full snapshot too large — KPI snapshot already saved above, Executive Dashboard is fine */
+  }
+}
+
+/* Save full state whenever user navigates away â€” covers both pre- and post-analysis */
+window.addEventListener('beforeunload', function(){
+  if(_eiTableData && _eiTableData.length){
+    saveSession(); /* post-analysis: save everything */
+  } else {
+    saveUploadState(); /* pre-analysis: save at least the file upload state */
+  }
+});
+
+function restoreSession(){
+  try{
+    var raw=localStorage.getItem(_SESSION_KEY);
+    if(!raw) return false;
+    var s=JSON.parse(raw);
+    _refTableCol=s.refTableCol||null;_refSrcCol=s.refSrcCol||null;_refTgtCol=s.refTgtCol||null;
+    var ids=['kTotal','kExp','kImp','kSTok','kSTfail','kEIok','kEIfail','kExpOnly','kImpOnly','kPct'];
+    ids.forEach(function(id){if(s[id]!==undefined)document.getElementById(id).textContent=s[id];});
+    document.getElementById('reconFill').style.width=s.reconWidth||'0%';
+    document.getElementById('reconFill').className=s.reconClass||'recon-fill';
+    document.getElementById('reconSub').textContent=s.reconSub||'';
+    document.getElementById('runStamp').innerHTML=s.runStamp||'';
+    if(s.fnRef&&s.fnRef.trim()){document.getElementById('fnRef').textContent=s.fnRef;document.getElementById('fbRef').style.display='flex';document.getElementById('dzRef').style.display='none';}
+    else{document.getElementById('fbRef').style.display='none';document.getElementById('dzRef').style.display='';}
+    if(s.fnExp&&s.fnExp.trim()){document.getElementById('fnExp').textContent=s.fnExp;document.getElementById('fbExp').style.display='flex';document.getElementById('dzExp').style.display='none';}
+    else{document.getElementById('fbExp').style.display='none';document.getElementById('dzExp').style.display='';}
+    if(s.fnImp&&s.fnImp.trim()){document.getElementById('fnImp').textContent=s.fnImp;document.getElementById('fbImp').style.display='flex';document.getElementById('dzImp').style.display='none';}
+    else{document.getElementById('fbImp').style.display='none';document.getElementById('dzImp').style.display='';}
+    document.getElementById('csRef').style.display=s.csRefVisible||'none';
+    document.getElementById('csExp').style.display=s.csExpVisible||'none';
+    document.getElementById('csImp').style.display=s.csImpVisible||'none';
+    ['refTables','refRows','expTables','expRows','impTables','impRows','expMatchedTables','expMatchedRec','impMatchedTables','impMatchedRec'].forEach(function(id){if(s[id]!==undefined)document.getElementById(id).textContent=s[id];});
+    /* Restore _eiTableData from compact key and re-render tables */
+    try{
+      var td=localStorage.getItem(_TABLE_KEY);
+      if(td){
+        var compact=JSON.parse(td);
+        _eiTableData=compact.map(function(c){
+          var src=c[2],tgt=c[3],exp=c[4],imp=c[5],inRef=c[6]===1;
+          var stD=(src!==null&&tgt!==null)?(src-tgt):null;
+          var eiD=(exp!==null&&imp!==null)?(exp-imp):null;
+          var stOk=stD!==null?(stD===0):null;
+          var eiOk=eiD!==null?(eiD===0):null;
+          return{name:c[0],key:c[1],src:src,tgt:tgt,stD:stD,stOk:stOk,exp:exp,imp:imp,eiD:eiD,eiOk:eiOk,overall:computeOverall(stOk,eiOk,exp,imp),inRef:inRef};
+        });
+      }
+    }catch(e){_eiTableData=[];}
+    if(_eiTableData.length){
+      renderEITable(_eiTableData);
+      populateDrill(_eiTableData);
+      recomputeCards(_eiTableData,s);
+    }
+    if(s.allPanelOpen){document.getElementById('allPanelWrap').classList.remove('hidden');document.getElementById('allCaret').classList.add('open');}
+    /* Restore reconBreakdown */
+    if(s.rb_refTotal){
+      var rbIds=['rb-refTotal','rb-bothMatched','rb-bothPct','rb-expMatched','rb-expPct','rb-impMatched','rb-impPct','rb-mismatch','rb-mismatchPct','rb-extraRec'];
+      rbIds.forEach(function(id){var key=id.replace(/-/g,'_');if(s[key]!==undefined){var el=document.getElementById(id);if(el)el.textContent=s[key];}});
+      document.getElementById('reconBreakdown').style.display='block';
+    }
+    /* Show results only if analysis has been run */
+    if(_eiTableData.length||s.runStamp){
+      document.getElementById('resultsSection').classList.remove('hidden');
+    }
+    document.getElementById('btnRun').disabled=false;
+    document.getElementById('btnReset').disabled=false;
+    bindFilters();
+    return true;
+  }catch(ex){ return false; }
+}
+
+function recomputeCards(data){
+  function st(id,v){var el=document.getElementById(id);if(el)el.textContent=v;}
+  var stOkN=0,stFaN=0,eiOkN=0,eiFaN=0;
+  var matchedInExp=0,matchedInImp=0,bothN=0,mismatchN=0,extraN=0;
+  var srcTot=0,tgtTot=0,expTot=0,impTot=0;
+  var cv_stTot=0,cv_stOk=0,cv_stSrc=0,cv_stTgt=0;
+  var cv_eiTot=0,cv_eiOk=0,cv_eiExp=0,cv_eiImp=0;
+  var cv_seTot=0,cv_seOk=0,cv_seSrc=0,cv_seExp=0;
+  var cv_tiTot=0,cv_tiOk=0,cv_tiTgt=0,cv_tiImp=0;
+  var n=data.length,rklen=0;
+  for(var i=0;i<n;i++){
+    var r=data[i];
+    if(r.stOk===true)stOkN++;else if(r.stOk===false)stFaN++;
+    if(r.eiOk===true)eiOkN++;else if(r.eiOk===false)eiFaN++;
+    if(r.inRef){
+      rklen++;
+      srcTot+=r.src||0;tgtTot+=r.tgt||0;
+      if(r.exp!==null){matchedInExp++;expTot+=r.exp;}
+      if(r.imp!==null){matchedInImp++;impTot+=r.imp;}
+      if(r.exp!==null&&r.imp!==null)bothN++;
+      if(r.eiOk===false||r.stOk===false)mismatchN++;
+      if(r.stD!==null){cv_stTot++;if(r.stD===0)cv_stOk++;cv_stSrc+=r.src||0;cv_stTgt+=r.tgt||0;}
+      if(r.eiD!==null){cv_eiTot++;if(r.eiD===0)cv_eiOk++;cv_eiExp+=r.exp||0;cv_eiImp+=r.imp||0;}
+      if(r.src!==null&&r.exp!==null){cv_seTot++;if(r.src===r.exp)cv_seOk++;cv_seSrc+=r.src||0;cv_seExp+=r.exp||0;}
+      if(r.tgt!==null&&r.imp!==null){cv_tiTot++;if(r.tgt===r.imp)cv_tiOk++;cv_tiTgt+=r.tgt||0;cv_tiImp+=r.imp||0;}
+    }else{extraN++;}
+  }
+  _srcTotalRec=srcTot;_tgtTotalRec=tgtTot;_expTotalRec=expTot;_impTotalRec=impTot;
+  _cvSeOk=cv_seOk;_cvSeTot=cv_seTot;_cvTiOk=cv_tiOk;_cvTiTot=cv_tiTot;
+  var nBase=rklen||1;
+  st('r-srcInExp',matchedInExp);st('r-srcMissExp',rklen-matchedInExp);st('r-srcExpPct',Math.round((matchedInExp/nBase)*100)+'%');
+  st('r-srcInImp',matchedInImp);st('r-srcMissImp',rklen-matchedInImp);st('r-srcImpPct',Math.round((matchedInImp/nBase)*100)+'%');
+  st('r-tgtInExp',matchedInExp);st('r-tgtMissExp',rklen-matchedInExp);st('r-tgtExpPct',Math.round((matchedInExp/nBase)*100)+'%');
+  st('r-tgtInImp',matchedInImp);st('r-tgtMissImp',rklen-matchedInImp);st('r-tgtImpPct',Math.round((matchedInImp/nBase)*100)+'%');
+  var eiTot=eiOkN+eiFaN;st('r-eiOk',eiOkN);st('r-eiFail',eiFaN);st('r-eiPct',eiTot>0?Math.round((eiOkN/eiTot)*100)+'%':'0%');
+  var stTot=stOkN+stFaN;st('r-stOk',stOkN);st('r-stFail',stFaN);st('r-stPct',stTot>0?Math.round((stOkN/stTot)*100)+'%':'0%');
+  st('cv-srcTotal',srcTot.toLocaleString());st('cv-expTotal',expTot.toLocaleString());
+  st('cv-tgtTotal',tgtTot.toLocaleString());st('cv-impTotal',impTot.toLocaleString());
+  var svVar=srcTot-expTot,tvVar=tgtTot-impTot;
+  var svEl=document.getElementById('cv-srcExpVar');if(svEl){svEl.textContent=(svVar===0?'0':(svVar>0?'+':'')+svVar.toLocaleString());svEl.style.color=svVar===0?'#059669':svVar>0?'#d97706':'#c2410c';}
+  var tvEl=document.getElementById('cv-tgtImpVar');if(tvEl){tvEl.textContent=(tvVar===0?'0':(tvVar>0?'+':'')+tvVar.toLocaleString());tvEl.style.color=tvVar===0?'#059669':tvVar>0?'#d97706':'#c2410c';}
+  function cntRow(label,tot,ok,rSum,oSum){var diff=tot-ok;var v=rSum-oSum;var p=tot>0?Math.round((ok/tot)*100):0;var pc=pctClass(p);var vs=v===0?'<span class="cmt-zero">0</span>':v>0?'<span class="cmt-diff-pos">+'+v.toLocaleString()+'</span>':'<span class="cmt-diff-neg">'+v.toLocaleString()+'</span>';var pctBadge='<span class="rainbow-pct '+pc+'" style="font-size:12px;border:1px solid;border-radius:5px;padding:2px 8px">'+p+'%</span>';return'<tr><td class="ctl">'+label+'</td><td>'+tot+'</td><td class="cmt-ok">'+ok+'</td><td class="cmt-fail">'+diff+'</td><td>'+rSum.toLocaleString()+'</td><td>'+oSum.toLocaleString()+'</td><td>'+vs+'</td><td style="text-align:center">'+pctBadge+'</td></tr>';}
+  var ctb=document.getElementById('cntTblBody');
+  if(ctb)ctb.innerHTML=cntRow('Source vs Target',cv_stTot,cv_stOk,cv_stSrc,cv_stTgt)+cntRow('Export vs Import',cv_eiTot,cv_eiOk,cv_eiExp,cv_eiImp)+cntRow('Source vs Export',cv_seTot,cv_seOk,cv_seSrc,cv_seExp)+cntRow('Target vs Import',cv_tiTot,cv_tiOk,cv_tiTgt,cv_tiImp);
+}
+
+
+
+/* Clear session on Reset — wipe DM3 results only, never touch other cycles */
+document.getElementById('btnReset').addEventListener('click', function(){
+  try{localStorage.removeItem(_TABLE_KEY);}catch(e){}
+  try{
+    var raw=localStorage.getItem(_SESSION_KEY);
+    var existing=raw?JSON.parse(raw):{};
+    /* keep file badge info, wipe result fields */
+    var keep={fnRef:existing.fnRef,fnExp:existing.fnExp,fnImp:existing.fnImp,fbRefVisible:existing.fbRefVisible,fbExpVisible:existing.fbExpVisible,fbImpVisible:existing.fbImpVisible,dzRefHidden:existing.dzRefHidden,dzExpHidden:existing.dzExpHidden,dzImpHidden:existing.dzImpHidden,csRefVisible:existing.csRefVisible,csExpVisible:existing.csExpVisible,csImpVisible:existing.csImpVisible,refTables:existing.refTables,refRows:existing.refRows,expTables:existing.expTables,expRows:existing.expRows,impTables:existing.impTables,impRows:existing.impRows,aggRefVisible:existing.aggRefVisible,aggExpVisible:existing.aggExpVisible,aggImpVisible:existing.aggImpVisible,aggRefCount:existing.aggRefCount,aggExpCount:existing.aggExpCount,aggImpCount:existing.aggImpCount,aggRefBody:existing.aggRefBody,aggExpBody:existing.aggExpBody,aggImpBody:existing.aggImpBody};
+    localStorage.setItem(_SESSION_KEY,JSON.stringify(keep));
+  }catch(ex){ localStorage.removeItem(_SESSION_KEY); }
+});
+
+/* â”€â”€ Navigate to Overview passing KPIs in URL hash â”€â”€ */
+function goToOverview(e){
+  e.preventDefault();
+  var cycle='DM3';
+  var kpis={
+    ref:    document.getElementById('kTotal').textContent,
+    exp:    document.getElementById('kExp').textContent,
+    imp:    document.getElementById('kImp').textContent,
+    stok:   document.getElementById('kSTok').textContent,
+    stfail: document.getElementById('kSTfail').textContent,
+    eiok:   document.getElementById('kEIok').textContent,
+    eifail: document.getElementById('kEIfail').textContent,
+    exponly:document.getElementById('kExpOnly').textContent,
+    imponly:document.getElementById('kImpOnly').textContent,
+    stamp:  document.getElementById('runStamp').innerHTML.replace(/<[^>]+>/g,'').replace('Last run:','').trim()
+  };
+  var base=document.getElementById('navOverviewLink').href.split('#')[0];
+  var hash='dm='+encodeURIComponent(JSON.stringify({cycle:cycle,kpis:kpis}));
+  window.location.href=base+'#'+hash;
+}
+
+/* Restore on page load */
+restoreSession();
+
+/* ════════════════════════════════════════════════════════
+   AUTO-LOAD — File Watcher Bridge (http://localhost:5002)
+   ════════════════════════════════════════════════════════ */
+var _AL_BRIDGE = 'http://localhost:5002';
+var _AL_CYCLE  = 'DM3';
+var _AL_CFG_KEY = 'al_paths_DM3';
+
+(function(){
+  try{
+    var saved = JSON.parse(localStorage.getItem(_AL_CFG_KEY)||'{}');
+    if(saved.ref_path) document.getElementById('alRefPath').value = saved.ref_path;
+    if(saved.exp_path) document.getElementById('alExpPath').value = saved.exp_path;
+    if(saved.ref_pattern) document.getElementById('alRefPat').value = saved.ref_pattern;
+    if(saved.exp_pattern) document.getElementById('alExpPat').value = saved.exp_pattern;
+  }catch(e){}
+  setTimeout(alPingBridge, 1200);
+})();
+
+function alTogglePanel(){
+  var p = document.getElementById('alPanel');
+  var vis = p.style.display === 'none' || p.style.display === '';
+  p.style.display = vis ? '' : 'none';
+  if(vis) alPingBridge();
+}
+function alPingBridge(){
+  var dot = document.getElementById('alBridgeDot');
+  var txt = document.getElementById('alBridgeTxt');
+  fetch(_AL_BRIDGE+'/ping',{signal:AbortSignal.timeout(3000)})
+    .then(function(r){ return r.json(); })
+    .then(function(){ if(dot) dot.style.background='#22c55e'; if(txt) txt.textContent='Bridge online ✔'; })
+    .catch(function(){ if(dot) dot.style.background='#ef4444'; if(txt) txt.textContent='Bridge offline — run: python automation/file_watcher_bridge.py'; });
+}
+function alSavePaths(){
+  var cfg = { ref_path:document.getElementById('alRefPath').value.trim(), exp_path:document.getElementById('alExpPath').value.trim(), ref_pattern:document.getElementById('alRefPat').value.trim()||'*.xlsx', exp_pattern:document.getElementById('alExpPat').value.trim()||'*.xlsx' };
+  try{ localStorage.setItem(_AL_CFG_KEY, JSON.stringify(cfg)); }catch(e){}
+  var body={}; body[_AL_CYCLE]=cfg;
+  fetch(_AL_BRIDGE+'/config',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)})
+    .then(function(r){return r.json();}).then(function(){ alSetStatus('✔ Paths saved. Click "Scan" to preview latest files.','#78350f'); })
+    .catch(function(){ alSetStatus('⚠ Paths saved locally. Bridge offline — start bridge to sync.','#d97706'); });
+}
+function alScan(){
+  alSetStatus('🔍 Scanning…','#b45309');
+  alSavePaths();
+  setTimeout(function(){
+    fetch(_AL_BRIDGE+'/scan?cycle='+_AL_CYCLE)
+      .then(function(r){ if(!r.ok) return r.json().then(function(d){throw new Error(d.error||r.statusText);}); return r.json(); })
+      .then(function(data){
+        document.getElementById('alScanResults').style.display='';
+        if(data.ref){ document.getElementById('alRefFile').textContent=data.ref.filename; document.getElementById('alRefMeta').textContent=data.ref.size_kb+' KB  |  '+data.ref.modified; document.getElementById('alRefInfo').style.borderColor='#fcd34d'; }
+        else{ document.getElementById('alRefFile').textContent='⚠ No file found'; document.getElementById('alRefMeta').textContent='Check folder path and pattern'; document.getElementById('alRefInfo').style.borderColor='#fca5a5'; }
+        if(data.exp){ document.getElementById('alExpFile').textContent=data.exp.filename; document.getElementById('alExpMeta').textContent=data.exp.size_kb+' KB  |  '+data.exp.modified; document.getElementById('alExpInfo').style.borderColor='#fcd34d'; }
+        else{ document.getElementById('alExpFile').textContent='⚠ No file found'; document.getElementById('alExpMeta').textContent='Check folder path and pattern'; document.getElementById('alExpInfo').style.borderColor='#fca5a5'; }
+        document.getElementById('alLoadBtn').style.display=data.ref?'inline-block':'none';
+        alSetStatus((data.ref?'✔ Ref: '+data.ref.filename:'✘ Ref: not found')+'   '+(data.exp?'✔ SNP: '+data.exp.filename:'✘ SNP: not found'),data.ref?'#78350f':'#b91c1c');
+      })
+      .catch(function(err){ alSetStatus('✘ Scan failed: '+err.message,'#b91c1c'); });
+  },300);
+}
+/* ── Promise-based file fetch helper ── */
+function alFetchFile(type,onSuccess,onError){
+  fetch(_AL_BRIDGE+'/file?cycle='+_AL_CYCLE+'&type='+type)
+    .then(function(r){ if(!r.ok) return r.json().then(function(d){throw new Error(d.error||r.statusText);}); var fname=''; var cd=r.headers.get('Content-Disposition'); if(cd){var m=cd.match(/filename[^;=\n]*=([^;\n]*)/i);if(m) fname=m[1].replace(/['"]/g,'').trim();} return r.blob().then(function(blob){return{blob:blob,name:fname};}); })
+    .then(function(d){ onSuccess(d.blob,d.name||(type==='ref'?'ref_file.xlsx':'exp_file.xlsx')); })
+    .catch(function(err){ onError(err.message||String(err)); });
+}
+
+/* ── Inject a Blob as a File into readFile() and return a Promise that
+      resolves once onLoaded() has fully processed that file. ── */
+function alInjectFileAsync(blob,filename,kind){
+  return new Promise(function(resolve,reject){
+    try{
+      window._alOnLoadedCallback=function(loadedKind){ if(loadedKind===kind) resolve(loadedKind); };
+      var file=new File([blob],filename,{type:blob.type||'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+      readFile(file,kind);
+    }catch(err){ window._alOnLoadedCallback=null; reject(err); }
+  });
+}
+
+/* ── alInjectFile (legacy sync wrapper — kept for manual button use) ── */
+function alInjectFile(blob,filename,kind){
+  try{ var file=new File([blob],filename,{type:blob.type||'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}); if(typeof readFile==='function') readFile(file,kind); }
+  catch(err){ alSetStatus('✘ Inject error: '+err.message,'#b91c1c'); }
+}
+
+/* ── alLoadBoth: fully sequential, promise-based — no race conditions ── */
+function alLoadBoth(){
+  alSetStatus('⏳ Connecting to bridge…','#b45309');
+  var loadBtn=document.getElementById('alLoadBtn');
+  if(loadBtn) loadBtn.disabled=true;
+
+  /* Step 0: ping bridge first */
+  fetch(_AL_BRIDGE+'/ping',{signal:AbortSignal.timeout(4000)})
+  .then(function(r){ return r.json(); })
+  .then(function(){
+    alSetStatus('✔ Bridge online. Fetching REF file…','#78350f');
+    return new Promise(function(resolve,reject){ alFetchFile('ref',function(blob,name){resolve({blob:blob,name:name});},reject); });
+  })
+  .then(function(d){
+    alSetStatus('📖 Reference file received — parsing…','#78350f');
+    return alInjectFileAsync(d.blob,d.name||'ref_file.xlsx','ref');
+  })
+  .then(function(){
+    /* DM3: try to fetch EXP/IMP file — if not found, falls back to REF-only */
+    alSetStatus('✔ Reference parsed. Checking for EXP/IMP file…','#78350f');
+    return new Promise(function(resolve,reject){ alFetchFile('exp',function(blob,name){resolve({blob:blob,name:name});},reject); });
+  })
+  .then(function(d){
+    alSetStatus('📖 SNP Export/Import file received — parsing…','#78350f');
+    return alInjectFileAsync(d.blob,d.name||'exp_file.xlsx','exp');
+  })
+  .then(function(){
+    alSetStatus('🔄 Both files parsed. Running analysis…','#78350f');
+    return new Promise(function(resolve){ setTimeout(function(){ if(typeof runAnalysis==='function') runAnalysis(); resolve(); },200); });
+  })
+  .then(function(){
+    alSetStatus('✅ Auto-load complete — all files read and analysis finished!','#78350f');
+    if(loadBtn) loadBtn.disabled=false;
+  })
+  .catch(function(err){
+    var msg=(err&&(err.message||String(err)))||'unknown error';
+    var isOffline=msg.indexOf('fetch')!==-1||msg.indexOf('network')!==-1||msg.indexOf('Failed to fetch')!==-1||msg.indexOf('timeout')!==-1;
+    if(isOffline&&!(refData&&refData.length)){
+      alSetStatus('✘ Bridge offline — run: python automation/file_watcher_bridge.py','#b91c1c');
+    } else if(refData&&refData.length){
+      /* EXP/IMP not available — run REF-only analysis (same fallback as DM1/DM2) */
+      alSetStatus('⚠ EXP/IMP file not found. Running analysis with REF only…','#78350f');
+      setTimeout(function(){
+        if(typeof runAnalysis==='function') runAnalysis();
+        alSetStatus('✔ DM3 analysis complete — Reference List only (no EXP/IMP).','#78350f');
+      },200);
+    } else {
+      alSetStatus('✘ Auto-load failed: '+msg,'#b91c1c');
+    }
+    if(loadBtn) loadBtn.disabled=false;
+  });
+}
+function alSetStatus(msg,color){ var el=document.getElementById('alStatus'); if(el){el.textContent=msg;el.style.color=color||'#78350f';} }
+
+/* ════ GLOBAL LOGIN SYSTEM — shared session key 'gbl_dm_session' ════ */
+var _GBL_USERS=[
+  {user:'admin',      passHash:_h('Admin'), role:'admin',   display:'Platform Admin'},
+  {user:'msa_mgr', passHash:_h('Admin'), role:'manager', display:'MSA Manager'},
+  {user:'analyst1',   passHash:_h('Admin'), role:'analyst', display:'Migration Analyst'},
+  {user:'viewer',     passHash:_h('Admin'), role:'viewer',  display:'Read-Only Viewer'},
+  {user:'dm1_team',   passHash:_h('Admin'), role:'analyst', display:'DM1 Team'},
+  {user:'dm2_team',   passHash:_h('Admin'), role:'analyst', display:'DM2 Team'},
+  {user:'dm3_team',   passHash:_h('Admin'), role:'analyst', display:'DM3 Team'}
+];
+function _h(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h)+s.charCodeAt(i);return(h>>>0).toString(36);}
+var _gblRole='admin'; var _GBL_SESSION_KEY='gbl_dm_session';
+function gblSelectRole(r){ _gblRole=r; document.querySelectorAll('.gbl-role-btn').forEach(function(b){b.classList.remove('selected');}); var btn=document.getElementById('role-'+r); if(btn) btn.classList.add('selected'); }
+function gblLogin(){
+  var u=document.getElementById('gblUser').value.trim().toLowerCase(), p=document.getElementById('gblPass').value;
+  var err=document.getElementById('gblError'); err.classList.remove('visible');
+  if(!u||!p){err.textContent='Please enter username and password.';err.classList.add('visible');return;}
+  var match=_GBL_USERS.filter(function(x){return x.user===u&&x.passHash===_h(p);});
+  if(!match.length){err.textContent='Invalid username or password.';err.classList.add('visible');return;}
+  var usr=match[0];
+  try{sessionStorage.setItem(_GBL_SESSION_KEY,JSON.stringify({user:usr.user,role:usr.role,display:usr.display,ts:Date.now()}));}catch(e){}
+  gblApplySession(usr.display,usr.role);
+}
+function gblApplySession(display,role){
+  document.getElementById('gbl-login-overlay').classList.add('hidden');
+  document.getElementById('gblBadgeName').textContent=display;
+  var rb=document.getElementById('gblBadgeRole');
+  rb.textContent={admin:'🔴 Admin',manager:'🟡 Manager',analyst:'🔵 Analyst',viewer:'⚪ Viewer'}[role]||role;
+  rb.className='gbl-badge-role '+role;
+  document.getElementById('gbl-user-badge').classList.add('visible');
+  document.body.className=document.body.className.replace(/role-\w+/g,'').trim()+' role-'+role;
+}
+function gblLogout(){
+  try{sessionStorage.removeItem(_GBL_SESSION_KEY);}catch(e){}
+  document.body.className=document.body.className.replace(/role-\w+/g,'').trim();
+  document.getElementById('gbl-user-badge').classList.remove('visible');
+  document.getElementById('gblUser').value=''; document.getElementById('gblPass').value='';
+  document.getElementById('gblError').classList.remove('visible');
+  gblSelectRole('admin'); document.getElementById('gbl-login-overlay').classList.remove('hidden');
+}
+(function(){
+  try{ var s=sessionStorage.getItem(_GBL_SESSION_KEY); if(s){ var d=JSON.parse(s); if(d&&d.ts&&(Date.now()-d.ts)<8*60*60*1000){ gblApplySession(d.display,d.role); } } }catch(e){}
+
+  if (window.location.search.indexOf('auto=true') !== -1) {
+    gblApplySession('Platform Admin', 'admin');
+  } else {
+    try {
+      if(!sessionStorage.getItem(_GBL_SESSION_KEY)) {
+        document.getElementById('gbl-login-overlay').classList.remove('hidden');
+        setTimeout(function(){document.getElementById('gblUser').focus();},100);
+      }
+    } catch(e){}
+  }
+})();
+
+/* ── 3-CYCLE FULL AUTOMATION ORCHESTRATION ── */
+(function(){
+  if (window.location.search.indexOf('auto=true') !== -1) {
+    /* Full-screen loading overlay */
+    var overlay = document.createElement('div');
+    overlay.id = 'gblAutoOverlay';
+    overlay.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(15,23,42,.96);z-index:999999;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:-apple-system,"Segoe UI",sans-serif';
+
+    var h1 = document.createElement('h1');
+    h1.innerHTML = '⚡ Global 3-Cycle Automation Running';
+    h1.style.cssText = 'font-size:24px;font-weight:800;margin-bottom:10px;background:linear-gradient(135deg,#fcd34d,#fb923c);-webkit-background-clip:text;-webkit-text-fill-color:transparent';
+
+    var p = document.createElement('p');
+    p.textContent = 'Connecting to bridge, reading and analyzing ' + _AL_CYCLE + ' files...';
+    p.style.cssText = 'font-size:14px;color:#94a3b8;margin-bottom:30px';
+
+    var loader = document.createElement('div');
+    loader.style.cssText = 'width:50px;height:50px;border:4px solid #1e293b;border-top:4px solid #fcd34d;border-radius:50%';
+    var animStyle = document.createElement('style');
+    animStyle.innerHTML = '@keyframes autoSpin{0%{transform:rotate(0deg)}100%{transform:rotate(360deg)}}';
+    document.head.appendChild(animStyle);
+    loader.style.animation = 'autoSpin 1s linear infinite';
+
+    overlay.appendChild(h1); overlay.appendChild(p); overlay.appendChild(loader);
+    document.body.appendChild(overlay);
+
+    /* Mirror alStatus into the overlay paragraph */
+    setInterval(function(){
+      var statusEl = document.getElementById('alStatus');
+      if (statusEl && statusEl.textContent) {
+        var txt = statusEl.textContent;
+        p.textContent = 'Status: ' + txt;
+        if (txt.indexOf('✘') !== -1 || txt.indexOf('Failed') !== -1) {
+          p.style.color = '#f87171';
+          loader.style.display = 'none';
+          if (!document.getElementById('autoSkipBtn')) {
+            var btn = document.createElement('button');
+            btn.id = 'autoSkipBtn';
+            btn.textContent = 'Skip to Summary ➔';
+            btn.style.cssText = 'margin-top:24px;padding:10px 22px;background:#e11d48;color:#fff;border:none;border-radius:8px;cursor:pointer;font-weight:700;font-size:13px';
+            btn.onclick = function(){ window.location.href = 'MSA_CrossCycle_Summary.html?auto_done=true'; };
+            overlay.appendChild(btn);
+          }
+        }
+      }
+    }, 500);
+
+    /* Navigate to Cross-Cycle Summary once DM3 analysis is fully saved */
+    window._dm3AutoDone = false;
+    var _checkDone = setInterval(function(){
+      /* statusMsg is set to "Done — N tables analysed." by _doAnalysis once complete */
+      var statusEl = document.getElementById('statusMsg');
+      if (statusEl && /^Done/i.test(statusEl.textContent) && !window._dm3AutoDone) {
+        window._dm3AutoDone = true;
+        clearInterval(_checkDone);
+        /* Save before navigating */
+        if(typeof saveSession === 'function') saveSession();
+        setTimeout(function(){ window.location.href = 'MSA_CrossCycle_Summary.html?auto_done=true'; }, 1500);
+      }
+    }, 600);
+
+    /* Wait 1.5 seconds for everything to settle, then run */
+    setTimeout(function() {
+      if (typeof alLoadBoth === 'function') {
+        alLoadBoth();
+      } else {
+        p.textContent = 'Error: alLoadBoth() not found!';
+      }
+    }, 1500);
+  }
+})();
+</script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
