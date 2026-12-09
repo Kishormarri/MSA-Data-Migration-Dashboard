@@ -7,91 +7,91 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: -apple-system,"Segoe UI",system-ui,sans-serif; font-size:14px; line-height:1.6; background:#f0f2f5; color:#1f2328; }
+body { font-family: -apple-system,"Segoe UI",system-ui,sans-serif; font-size:14px; line-height:1.6; background:#f2f2f3; color:#222425; }
 .wrap { max-width:1360px; margin:0 auto; padding:24px 16px 60px; }
 
 /* Header */
-.page-header { background:linear-gradient(135deg,#0f766e 0%,#0891b2 100%); border-radius:12px; padding:24px 30px; margin-bottom:24px; color:#fff; }
+.page-header { background:linear-gradient(135deg,#790c1e 0%,#a9112a 100%); border-radius:12px; padding:24px 30px; margin-bottom:24px; color:#fff; }
 .page-header h1 { font-size:20px; font-weight:700; letter-spacing:-.01em; }
 .page-header p  { font-size:13px; margin-top:5px; opacity:.82; max-width:700px; }
 .header-tags { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
 .htag { font-size:10px; font-weight:700; border-radius:20px; padding:2px 10px; background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.25); color:#fff; }
 
 /* Section label */
-.sec-label { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:#64748b; margin-bottom:10px; display:flex; align-items:center; gap:8px; }
-.sec-label .sec-line { flex:1; height:1px; background:#e2e8f0; }
+.sec-label { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:#73787c; margin-bottom:10px; display:flex; align-items:center; gap:8px; }
+.sec-label .sec-line { flex:1; height:1px; background:#e7e9eb; }
 
 /* Upload grid */
 .upload-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:16px; margin-bottom:20px; }
 @media(max-width:900px){ .upload-grid{ grid-template-columns:1fr 1fr; } }
 @media(max-width:580px){ .upload-grid{ grid-template-columns:1fr; } }
 
-.upload-card { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:10px; box-shadow:0 1px 3px rgba(0,0,0,.04); }
+.upload-card { background:#fff; border:1px solid #e7e9eb; border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:10px; box-shadow:0 1px 3px rgba(0,0,0,.04); }
 .uc-head { display:flex; align-items:center; gap:8px; }
 .uc-num  { width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; flex-shrink:0; }
-.uc-num-ref { background:#dbeafe; color:#1d4ed8; }
-.uc-num-exp { background:#ede9fe; color:#6d28d9; }
+.uc-num-ref { background:#ebecee; color:#cc1433; }
+.uc-num-exp { background:#f3f3f4; color:#cc1433; }
 .uc-num-imp { background:#d1fae5; color:#065f46; }
-.uc-title { font-size:13px; font-weight:700; color:#1e293b; }
+.uc-title { font-size:13px; font-weight:700; color:#31282a; }
 .uc-badge { display:inline-block; font-size:10px; font-weight:700; border-radius:20px; padding:1px 8px; margin-left:4px; }
-.ub-ref { background:#dbeafe; color:#1d4ed8; border:1px solid #bfdbfe; }
-.ub-exp { background:#ede9fe; color:#6d28d9; border:1px solid #ddd6fe; }
+.ub-ref { background:#ebecee; color:#cc1433; border:1px solid #dcdee1; }
+.ub-exp { background:#f3f3f4; color:#cc1433; border:1px solid #e8eaec; }
 .ub-imp { background:#d1fae5; color:#065f46; border:1px solid #6ee7b7; }
 
-.drop-zone { border:2px dashed #cbd5e1; border-radius:8px; padding:22px 12px; text-align:center; cursor:pointer; transition:all .2s; position:relative; background:#f8fafc; }
-.drop-zone:hover,.drop-zone.over { border-color:#0891b2; background:#ecfeff; }
+.drop-zone { border:2px dashed #d4d6d8; border-radius:8px; padding:22px 12px; text-align:center; cursor:pointer; transition:all .2s; position:relative; background:#fafafa; }
+.drop-zone:hover,.drop-zone.over { border-color:#a9112a; background:#f5f6f6; }
 .drop-zone input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; }
 .dz-icon { font-size:28px; margin-bottom:4px; }
-.dz-main { font-size:12px; font-weight:700; color:#374151; }
-.dz-sub  { font-size:11px; color:#6b7280; margin-top:2px; }
+.dz-main { font-size:12px; font-weight:700; color:#414447; }
+.dz-sub  { font-size:11px; color:#71767a; margin-top:2px; }
 .dz-sub code { background:#f0f0f0; border-radius:3px; padding:0 4px; font-size:10px; }
 
 .file-badge { display:none; align-items:center; gap:8px; background:#f0fdf4; border:1px solid #86efac; border-radius:6px; padding:8px 10px; }
 .fb-icon { font-size:16px; }
 .fb-name { font-size:11px; font-weight:700; color:#15803d; flex:1; word-break:break-all; }
-.fb-change { font-size:10px; color:#0f766e; text-decoration:underline; cursor:pointer; white-space:nowrap; flex-shrink:0; }
+.fb-change { font-size:10px; color:#790c1e; text-decoration:underline; cursor:pointer; white-space:nowrap; flex-shrink:0; }
 
-.card-stats { display:none; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; overflow:hidden; }
-.cs-head { background:#f1f5f9; padding:6px 12px; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#64748b; border-bottom:1px solid #e2e8f0; }
-.cs-item { display:flex; align-items:center; justify-content:space-between; padding:7px 12px; border-bottom:1px solid #f1f5f9; }
+.card-stats { display:none; background:#fafafa; border:1px solid #e7e9eb; border-radius:8px; overflow:hidden; }
+.cs-head { background:#f4f5f6; padding:6px 12px; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#73787c; border-bottom:1px solid #e7e9eb; }
+.cs-item { display:flex; align-items:center; justify-content:space-between; padding:7px 12px; border-bottom:1px solid #f4f5f6; }
 .cs-item:last-child { border-bottom:none; }
-.cs-lbl { font-size:12px; color:#475569; display:flex; align-items:center; gap:5px; }
+.cs-lbl { font-size:12px; color:#54585c; display:flex; align-items:center; gap:5px; }
 .cs-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
-.dot-blue   { background:#2563eb; }
-.dot-purple { background:#6d28d9; }
+.dot-blue   { background:#cc1433; }
+.dot-purple { background:#cc1433; }
 .dot-green  { background:#059669; }
-.dot-dark   { background:#475569; }
+.dot-dark   { background:#54585c; }
 .cs-val { font-size:14px; font-weight:800; border-radius:5px; padding:1px 10px; min-width:44px; text-align:center; }
-.cv-blue   { color:#1d4ed8; background:#dbeafe; }
-.cv-purple { color:#6d28d9; background:#ede9fe; }
+.cv-blue   { color:#cc1433; background:#ebecee; }
+.cv-purple { color:#cc1433; background:#f3f3f4; }
 .cv-green  { color:#065f46; background:#d1fae5; }
-.cv-dark   { color:#374151; background:#f1f5f9; }
+.cv-dark   { color:#414447; background:#f4f5f6; }
 
 /* Aggregated preview */
-.agg-wrap { display:none; border:1px solid #ddd6fe; border-radius:8px; overflow:hidden; }
-.agg-head { background:#f5f3ff; padding:6px 12px; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#6d28d9; border-bottom:1px solid #ddd6fe; display:flex; justify-content:space-between; align-items:center; }
-.agg-badge { font-size:11px; font-weight:700; color:#6d28d9; background:#ede9fe; border-radius:4px; padding:1px 7px; }
+.agg-wrap { display:none; border:1px solid #e8eaec; border-radius:8px; overflow:hidden; }
+.agg-head { background:#f9f9f9; padding:6px 12px; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#cc1433; border-bottom:1px solid #e8eaec; display:flex; justify-content:space-between; align-items:center; }
+.agg-badge { font-size:11px; font-weight:700; color:#cc1433; background:#f3f3f4; border-radius:4px; padding:1px 7px; }
 .agg-scroll { overflow-x:auto; max-height:180px; overflow-y:auto; }
 .agg-scroll table { min-width:220px; width:100%; border-collapse:collapse; }
-.agg-scroll thead th { background:#f5f3ff; font-size:10px; font-weight:700; text-transform:uppercase; color:#6d28d9; padding:6px 10px; border-bottom:1px solid #ddd6fe; white-space:nowrap; position:sticky; top:0; }
-.agg-scroll tbody td { padding:5px 10px; font-size:12px; border-bottom:1px solid #f0ecff; }
+.agg-scroll thead th { background:#f9f9f9; font-size:10px; font-weight:700; text-transform:uppercase; color:#cc1433; padding:6px 10px; border-bottom:1px solid #e8eaec; white-space:nowrap; position:sticky; top:0; }
+.agg-scroll tbody td { padding:5px 10px; font-size:12px; border-bottom:1px solid #f5f6f6; }
 .agg-scroll tbody tr:last-child td { border-bottom:none; }
-.agg-scroll tbody tr:hover td { background:#faf5ff; }
-.agg-num { text-align:right; font-variant-numeric:tabular-nums; font-weight:700; color:#374151; }
+.agg-scroll tbody tr:hover td { background:#fafafa; }
+.agg-num { text-align:right; font-variant-numeric:tabular-nums; font-weight:700; color:#414447; }
 
 /* Action Bar */
 .action-bar { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:24px; }
 .btn { padding:10px 26px; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; border:none; transition:all .15s; }
 .btn:disabled { opacity:.35; cursor:not-allowed; }
-.btn-run   { background:#0f766e; color:#fff; }
-.btn-run:not(:disabled):hover { background:#0891b2; }
+.btn-run   { background:#790c1e; color:#fff; }
+.btn-run:not(:disabled):hover { background:#a9112a; }
 .btn-reset { background:#fff; color:#c2410c; border:1px solid #fdba74; }
 .btn-reset:not(:disabled):hover { background:#fffbeb; }
-.status-msg { font-size:12px; color:#64748b; }
+.status-msg { font-size:12px; color:#73787c; }
 .status-msg.err { color:#c2410c; font-weight:700; }
 
 /* Spinner */
-.spinner-overlay { display:none; position:fixed; inset:0; background:rgba(15,23,42,.45); z-index:9999; align-items:center; justify-content:center; flex-direction:column; gap:14px; }
+.spinner-overlay { display:none; position:fixed; inset:0; background:rgba(31,26,27,.45); z-index:9999; align-items:center; justify-content:center; flex-direction:column; gap:14px; }
 .spinner-overlay.active { display:flex; }
 .spinner { width:44px; height:44px; border:4px solid rgba(255,255,255,.25); border-top-color:#fff; border-radius:50%; animation:spin .7s linear infinite; }
 @keyframes spin { to { transform:rotate(360deg); } }
@@ -99,24 +99,24 @@ body { font-family: -apple-system,"Segoe UI",system-ui,sans-serif; font-size:14p
 
 /* KPI Grid */
 .kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(148px,1fr)); gap:12px; margin-bottom:24px; }
-.kpi-card { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:14px 18px; box-shadow:0 1px 3px rgba(0,0,0,.04); }
-.kpi-lbl { font-size:10px; text-transform:uppercase; letter-spacing:.05em; color:#64748b; font-weight:600; }
+.kpi-card { background:#fff; border:1px solid #e7e9eb; border-radius:12px; padding:14px 18px; box-shadow:0 1px 3px rgba(0,0,0,.04); }
+.kpi-lbl { font-size:10px; text-transform:uppercase; letter-spacing:.05em; color:#73787c; font-weight:600; }
 .kpi-val { font-size:28px; font-weight:800; margin-top:2px; }
-.kv-blue   { color:#1d4ed8; }
+.kv-blue   { color:#cc1433; }
 .kv-green  { color:#059669; }
 .kv-red    { color:#c2410c; }
-.kv-purple { color:#6d28d9; }
+.kv-purple { color:#cc1433; }
 
 /* Reconciliation progress bar */
-.recon-bar-wrap { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:14px 18px; box-shadow:0 1px 3px rgba(0,0,0,.04); margin-bottom:24px; }
+.recon-bar-wrap { background:#fff; border:1px solid #e7e9eb; border-radius:12px; padding:14px 18px; box-shadow:0 1px 3px rgba(0,0,0,.04); margin-bottom:24px; }
 .recon-bar-top  { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; }
-.recon-bar-lbl  { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#64748b; }
-.recon-bar-pct  { font-size:26px; font-weight:800; color:#0f766e; }
-.recon-track    { height:12px; background:#e2e8f0; border-radius:99px; overflow:hidden; }
+.recon-bar-lbl  { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#73787c; }
+.recon-bar-pct  { font-size:26px; font-weight:800; color:#790c1e; }
+.recon-track    { height:12px; background:#e7e9eb; border-radius:99px; overflow:hidden; }
 .recon-fill     { height:100%; border-radius:99px; transition:width .6s ease; background:linear-gradient(90deg,#059669,#34d399); }
 .recon-fill.warn { background:linear-gradient(90deg,#f59e0b,#fcd34d); }
 .recon-fill.bad  { background:linear-gradient(90deg,#c2410c,#fb923c); }
-.recon-sub      { font-size:11px; color:#94a3b8; margin-top:5px; }
+.recon-sub      { font-size:11px; color:#a2a6aa; margin-top:5px; }
 @keyframes mip-pulse{0%,100%{opacity:1}50%{opacity:.45}}
 @keyframes mip-slide{0%{background-position:200% center}100%{background-position:-200% center}}
 .mip-banner{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#fffbeb,#fef3c7);border:1.5px solid #fcd34d;border-radius:10px;padding:12px 16px;margin-top:8px}
@@ -128,49 +128,49 @@ body { font-family: -apple-system,"Segoe UI",system-ui,sans-serif; font-size:14p
 .mip-bar-fill{height:100%;width:40%;border-radius:99px;background:linear-gradient(90deg,#f59e0b,#fbbf24,#f59e0b);background-size:200% auto;animation:mip-slide 2s linear infinite}
 
 /* Run timestamp */
-.run-stamp { font-size:11px; color:#94a3b8; }
-.run-stamp strong { color:#475569; }
+.run-stamp { font-size:11px; color:#a2a6aa; }
+.run-stamp strong { color:#54585c; }
 
 /* Drill-down */
-.drill-section { background:#fff; border:1px solid #e2e8f0; border-radius:12px; margin-bottom:24px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,.04); }
-.drill-head { background:#f8fafc; border-bottom:1px solid #e2e8f0; padding:12px 16px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
-.drill-head-title { font-size:13px; font-weight:700; color:#1e293b; white-space:nowrap; }
+.drill-section { background:#fff; border:1px solid #e7e9eb; border-radius:12px; margin-bottom:24px; overflow:hidden; box-shadow:0 1px 3px rgba(0,0,0,.04); }
+.drill-head { background:#fafafa; border-bottom:1px solid #e7e9eb; padding:12px 16px; display:flex; align-items:center; gap:12px; flex-wrap:wrap; }
+.drill-head-title { font-size:13px; font-weight:700; color:#31282a; white-space:nowrap; }
 .drill-select-wrap { display:flex; align-items:center; gap:8px; flex:1; min-width:200px; }
-.drill-select-wrap label { font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; white-space:nowrap; }
-.drill-select-wrap select { flex:1; border:1px solid #cbd5e1; border-radius:6px; padding:6px 10px; font-size:13px; color:#1e293b; background:#fff; max-width:400px; }
+.drill-select-wrap label { font-size:11px; font-weight:700; color:#73787c; text-transform:uppercase; white-space:nowrap; }
+.drill-select-wrap select { flex:1; border:1px solid #d4d6d8; border-radius:6px; padding:6px 10px; font-size:13px; color:#31282a; background:#fff; max-width:400px; }
 .drill-body { padding:16px; display:none; }
 .drill-body.status-ok   { border-top:3px solid #059669; }
 .drill-body.status-fail { border-top:3px solid #c2410c; }
 .drill-body.status-part { border-top:3px solid #f59e0b; }
 .drill-card-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; margin-bottom:16px; }
-.drill-metric { background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:14px 16px; }
-.dm-lbl { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#64748b; margin-bottom:4px; }
-.dm-val { font-size:26px; font-weight:800; color:#1e293b; }
+.drill-metric { background:#fafafa; border:1px solid #e7e9eb; border-radius:10px; padding:14px 16px; }
+.dm-lbl { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#73787c; margin-bottom:4px; }
+.dm-val { font-size:26px; font-weight:800; color:#31282a; }
 .dm-val.dm-pos  { color:#059669; }
 .dm-val.dm-neg  { color:#c2410c; }
-.dm-val.dm-zero { color:#64748b; }
-.dm-sub { font-size:11px; color:#94a3b8; margin-top:2px; }
+.dm-val.dm-zero { color:#73787c; }
+.dm-sub { font-size:11px; color:#a2a6aa; margin-top:2px; }
 .drill-status-row { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
 
 /* Sets grid */
 .sets-grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
 @media(max-width:960px){ .sets-grid{ grid-template-columns:1fr; } }
-.set-panel { background:#fff; border:1px solid #e2e8f0; border-radius:12px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 1px 3px rgba(0,0,0,.04); }
-.set-head  { padding:10px 14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; border-bottom:2px solid #e2e8f0; }
-.set-head-1 { background:#ccfbf1; border-color:#5eead4; }
+.set-panel { background:#fff; border:1px solid #e7e9eb; border-radius:12px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 1px 3px rgba(0,0,0,.04); }
+.set-head  { padding:10px 14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; border-bottom:2px solid #e7e9eb; }
+.set-head-1 { background:#e1e3e6; border-color:#9ea4aa; }
 .set-head-2 { background:#fefce8; border-color:#fde047; }
 .set-head-all { background:#f0fdf4; border-color:#6ee7b7; }
 .set-title  { font-size:12px; font-weight:800; display:flex; align-items:center; gap:7px; }
-.set-title-1   { color:#0f766e; }
+.set-title-1   { color:#790c1e; }
 .set-title-2   { color:#92400e; }
 .set-title-all { color:#065f46; }
 .set-count-badge { font-size:11px; font-weight:700; border-radius:4px; padding:2px 8px; }
-.scb-1   { background:#ccfbf1; color:#0f766e; border:1px solid #5eead4; }
+.scb-1   { background:#e1e3e6; color:#790c1e; border:1px solid #9ea4aa; }
 .scb-2   { background:#fef9c3; color:#92400e; border:1px solid #fde047; }
 .scb-all { background:#d1fae5; color:#065f46; border:1px solid #6ee7b7; }
 
 /* All-tables toggle bar */
-.all-toggle-bar { display:flex; align-items:center; justify-content:space-between; background:#fff; border:1px solid #e2e8f0; border-radius:10px; padding:10px 16px; margin-bottom:12px; cursor:pointer; box-shadow:0 1px 3px rgba(0,0,0,.04); user-select:none; }
+.all-toggle-bar { display:flex; align-items:center; justify-content:space-between; background:#fff; border:1px solid #e7e9eb; border-radius:10px; padding:10px 16px; margin-bottom:12px; cursor:pointer; box-shadow:0 1px 3px rgba(0,0,0,.04); user-select:none; }
 .all-toggle-bar:hover { background:#f0fdf4; border-color:#6ee7b7; }
 .atb-left { display:flex; align-items:center; gap:10px; font-size:13px; font-weight:700; color:#065f46; }
 .atb-caret { font-size:16px; transition:transform .25s; }
@@ -180,41 +180,41 @@ body { font-family: -apple-system,"Segoe UI",system-ui,sans-serif; font-size:14p
 .set-pills { display:flex; gap:6px; flex-wrap:wrap; padding:8px 14px; border-bottom:1px solid #f0f0f0; background:#fafafa; align-items:center; }
 .sp-ok   { font-size:10px; font-weight:700; background:#dcfce7; color:#15803d; border:1px solid #86efac; border-radius:4px; padding:2px 7px; }
 .sp-fail { font-size:10px; font-weight:700; background:#fff7ed; color:#c2410c; border:1px solid #fdba74; border-radius:4px; padding:2px 7px; }
-.sp-exp  { font-size:10px; font-weight:700; background:#ede9fe; color:#6d28d9; border:1px solid #ddd6fe; border-radius:4px; padding:2px 7px; }
+.sp-exp  { font-size:10px; font-weight:700; background:#f3f3f4; color:#cc1433; border:1px solid #e8eaec; border-radius:4px; padding:2px 7px; }
 .sp-imp  { font-size:10px; font-weight:700; background:#d1fae5; color:#065f46; border:1px solid #6ee7b7; border-radius:4px; padding:2px 7px; }
 .sp-partial { font-size:10px; font-weight:700; background:#fef9c3; color:#92400e; border:1px solid #fde047; border-radius:4px; padding:2px 7px; }
 
 .set-filter { display:flex; align-items:center; gap:7px; flex-wrap:wrap; padding:7px 12px; border-bottom:1px solid #f0f0f0; background:#fafafa; }
-.set-filter label { font-size:10px; font-weight:700; color:#64748b; text-transform:uppercase; }
-.set-filter select,.set-filter input[type=text] { border:1px solid #cbd5e1; border-radius:5px; padding:4px 7px; font-size:11px; color:#1e293b; background:#fff; }
+.set-filter label { font-size:10px; font-weight:700; color:#73787c; text-transform:uppercase; }
+.set-filter select,.set-filter input[type=text] { border:1px solid #d4d6d8; border-radius:5px; padding:4px 7px; font-size:11px; color:#31282a; background:#fff; }
 .set-filter input[type=text] { min-width:100px; flex:1; }
-.set-rc { font-size:10px; color:#64748b; white-space:nowrap; }
+.set-rc { font-size:10px; color:#73787c; white-space:nowrap; }
 
 /* Download dropdown */
 .dl-wrap { position:relative; display:inline-block; }
-.dl-btn  { padding:4px 10px; font-size:11px; font-weight:700; border-radius:5px; cursor:pointer; border:1px solid #cbd5e1; background:#fff; color:#1e293b; display:flex; align-items:center; gap:4px; }
-.dl-btn:hover { background:#ccfbf1; border-color:#5eead4; }
-.dl-menu { display:none; position:absolute; right:0; top:calc(100% + 4px); background:#fff; border:1px solid #cbd5e1; border-radius:8px; box-shadow:0 4px 16px rgba(0,0,0,.10); min-width:150px; z-index:200; overflow:hidden; }
+.dl-btn  { padding:4px 10px; font-size:11px; font-weight:700; border-radius:5px; cursor:pointer; border:1px solid #d4d6d8; background:#fff; color:#31282a; display:flex; align-items:center; gap:4px; }
+.dl-btn:hover { background:#e1e3e6; border-color:#9ea4aa; }
+.dl-menu { display:none; position:absolute; right:0; top:calc(100% + 4px); background:#fff; border:1px solid #d4d6d8; border-radius:8px; box-shadow:0 4px 16px rgba(0,0,0,.10); min-width:150px; z-index:200; overflow:hidden; }
 .dl-wrap.open .dl-menu { display:block; }
-.dl-item { display:block; padding:8px 14px; font-size:12px; font-weight:600; color:#1e293b; cursor:pointer; white-space:nowrap; border-bottom:1px solid #f1f5f9; }
+.dl-item { display:block; padding:8px 14px; font-size:12px; font-weight:600; color:#31282a; cursor:pointer; white-space:nowrap; border-bottom:1px solid #f4f5f6; }
 .dl-item:last-child { border-bottom:none; }
-.dl-item:hover { background:#ccfbf1; color:#0f766e; }
+.dl-item:hover { background:#e1e3e6; color:#790c1e; }
 
 /* Set table */
 .set-tscroll { overflow-x:auto; flex:1; max-height:480px; overflow-y:auto; }
 .set-tscroll table { min-width:700px; width:100%; border-collapse:collapse; }
-.set-tscroll thead th { background:#f1f5f9; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:#64748b; padding:8px 10px; border-bottom:2px solid #e2e8f0; text-align:left; white-space:nowrap; }
+.set-tscroll thead th { background:#f4f5f6; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:#73787c; padding:8px 10px; border-bottom:2px solid #e7e9eb; text-align:left; white-space:nowrap; }
 .set-tscroll thead th.cc { text-align:center; }
-.set-tscroll tbody tr { border-bottom:1px solid #f1f5f9; }
+.set-tscroll tbody tr { border-bottom:1px solid #f4f5f6; }
 .set-tscroll tbody tr:last-child { border-bottom:none; }
-.set-tscroll tbody tr:hover { background:#f8fafc; }
+.set-tscroll tbody tr:hover { background:#fafafa; }
 .set-tscroll tbody td { padding:7px 10px; font-size:12px; vertical-align:middle; }
 .set-tscroll tbody tr.row-ok   td { background:#f0fdf4; }
 .set-tscroll tbody tr.row-fail td { background:#fff7ed; }
 .set-tscroll tbody tr.row-ok:hover   td { background:#dcfce7; }
 .set-tscroll tbody tr.row-fail:hover td { background:#fff7ed; }
 
-.cn { width:36px; text-align:center; color:#94a3b8; }
+.cn { width:36px; text-align:center; color:#a2a6aa; }
 .cc { text-align:center; }
 .cw80  { width:80px; }
 .cw115 { width:115px; }
@@ -223,18 +223,18 @@ body { font-family: -apple-system,"Segoe UI",system-ui,sans-serif; font-size:14p
 .badge { display:inline-block; font-size:10px; font-weight:700; border-radius:4px; padding:2px 8px; white-space:nowrap; }
 .b-ok       { background:#dcfce7; color:#15803d; border:1px solid #86efac; }
 .b-fail     { background:#fff7ed; color:#c2410c; border:1px solid #fdba74; }
-.b-na       { background:#f1f5f9; color:#64748b; border:1px solid #cbd5e1; }
-.b-exp-only { background:#ede9fe; color:#6d28d9; border:1px solid #ddd6fe; }
+.b-na       { background:#f4f5f6; color:#73787c; border:1px solid #d4d6d8; }
+.b-exp-only { background:#f3f3f4; color:#cc1433; border:1px solid #e8eaec; }
 .b-imp-only { background:#d1fae5; color:#065f46; border:1px solid #6ee7b7; }
 .b-partial  { background:#fef9c3; color:#92400e; border:1px solid #fde047; }
 
 .d-pos  { color:#059669; font-weight:700; }
 .d-neg  { color:#c2410c; font-weight:700; }
-.d-zero { color:#64748b; }
+.d-zero { color:#73787c; }
 
-.empty-state { text-align:center; padding:40px; color:#94a3b8; font-size:13px; }
+.empty-state { text-align:center; padding:40px; color:#a2a6aa; font-size:13px; }
 .hidden { display:none !important; }
-footer { margin-top:44px; padding-top:14px; border-top:1px solid #e2e8f0; text-align:center; font-size:12px; color:#94a3b8; }
+footer { margin-top:44px; padding-top:14px; border-top:1px solid #e7e9eb; text-align:center; font-size:12px; color:#a2a6aa; }
 
 /* ── RAINBOW PCT COLOURS ── */
 /* Green = matched/good, Red = not matched/bad, gradient in between */
@@ -258,112 +258,112 @@ footer { margin-top:44px; padding-top:14px; border-top:1px solid #e2e8f0; text-a
 .rv-pct { border-radius:5px; padding:1px 9px; font-weight:800; font-size:13px; }
 
 /* ── STEP 2 ENHANCED BLOCKS ── */
-.sum-block { background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:18px 20px; margin-bottom:18px; box-shadow:0 1px 3px rgba(0,0,0,.04); }
-.sum-block-title { font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.07em; color:#64748b; margin-bottom:14px; display:flex; align-items:center; gap:8px; }
-.sum-block-title::after { content:''; flex:1; height:1px; background:#e2e8f0; }
+.sum-block { background:#fff; border:1px solid #e7e9eb; border-radius:12px; padding:18px 20px; margin-bottom:18px; box-shadow:0 1px 3px rgba(0,0,0,.04); }
+.sum-block-title { font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.07em; color:#73787c; margin-bottom:14px; display:flex; align-items:center; gap:8px; }
+.sum-block-title::after { content:''; flex:1; height:1px; background:#e7e9eb; }
 
 /* Ref total banner */
-.ref-total-banner { display:flex; align-items:center; gap:16px; background:linear-gradient(90deg,#eff6ff,#f0fdf4); border:1.5px solid #bfdbfe; border-radius:10px; padding:14px 20px; margin-bottom:16px; flex-wrap:wrap; }
-.rtb-num { font-size:40px; font-weight:800; color:#1d4ed8; line-height:1; }
-.rtb-lbl { font-size:13px; font-weight:700; color:#1e293b; }
-.rtb-sub { font-size:11px; color:#64748b; margin-top:2px; }
+.ref-total-banner { display:flex; align-items:center; gap:16px; background:linear-gradient(90deg,#f6f7f8,#f0fdf4); border:1.5px solid #dcdee1; border-radius:10px; padding:14px 20px; margin-bottom:16px; flex-wrap:wrap; }
+.rtb-num { font-size:40px; font-weight:800; color:#cc1433; line-height:1; }
+.rtb-lbl { font-size:13px; font-weight:700; color:#31282a; }
+.rtb-sub { font-size:11px; color:#73787c; margin-top:2px; }
 
 /* KPI mini row */
 .kpi-mini-row { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:10px; }
-.kpi-mini { flex:1; min-width:110px; background:#f8fafc; border:1.5px solid #e2e8f0; border-radius:10px; padding:12px 14px; text-align:center; }
+.kpi-mini { flex:1; min-width:110px; background:#fafafa; border:1.5px solid #e7e9eb; border-radius:10px; padding:12px 14px; text-align:center; }
 .kmi-val { font-size:26px; font-weight:800; margin-bottom:2px; }
-.kmi-lbl { font-size:10px; font-weight:700; color:#475569; text-transform:uppercase; letter-spacing:.04em; }
-.kmi-sub { font-size:10px; color:#94a3b8; margin-top:2px; }
+.kmi-lbl { font-size:10px; font-weight:700; color:#54585c; text-transform:uppercase; letter-spacing:.04em; }
+.kmi-sub { font-size:10px; color:#a2a6aa; margin-top:2px; }
 
 /* Recon cards grid */
 .recon-cards-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px; margin-bottom:14px; }
-.recon-card { border:1px solid #e2e8f0; border-radius:10px; overflow:hidden; }
+.recon-card { border:1px solid #e7e9eb; border-radius:10px; overflow:hidden; }
 .rc-head { padding:9px 13px; font-size:11px; font-weight:800; border-bottom:1.5px solid; }
 .rc-body { padding:10px 13px; }
-.rc-row { display:flex; align-items:center; justify-content:space-between; padding:4px 0; border-bottom:1px solid #f8fafc; }
+.rc-row { display:flex; align-items:center; justify-content:space-between; padding:4px 0; border-bottom:1px solid #fafafa; }
 .rc-row:last-child { border-bottom:none; }
-.rc-pct-row { border-top:1px solid #e2e8f0; margin-top:4px; padding-top:6px; }
-.rc-lbl { font-size:11px; color:#475569; flex:1; }
+.rc-pct-row { border-top:1px solid #e7e9eb; margin-top:4px; padding-top:6px; }
+.rc-lbl { font-size:11px; color:#54585c; flex:1; }
 .rc-val { font-size:13px; font-weight:800; border-radius:4px; padding:1px 9px; min-width:44px; text-align:center; }
 .rv-ok   { background:#dcfce7; color:#15803d; }
 .rv-fail { background:#fff7ed; color:#c2410c; }
-.rv-pct  { background:#f1f5f9; color:#475569; }
+.rv-pct  { background:#f4f5f6; color:#54585c; }
 
 /* Count validation table */
 .cnt-scroll { overflow-x:auto; }
 table.cnt-tbl { width:100%; border-collapse:collapse; min-width:500px; }
-table.cnt-tbl thead th { background:#f1f5f9; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:#64748b; padding:8px 10px; border-bottom:2px solid #e2e8f0; text-align:center; white-space:nowrap; }
+table.cnt-tbl thead th { background:#f4f5f6; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:#73787c; padding:8px 10px; border-bottom:2px solid #e7e9eb; text-align:center; white-space:nowrap; }
 table.cnt-tbl thead th.ctl { text-align:left; }
-table.cnt-tbl tbody tr { border-bottom:1px solid #f1f5f9; }
+table.cnt-tbl tbody tr { border-bottom:1px solid #f4f5f6; }
 table.cnt-tbl tbody tr:last-child { border-bottom:none; }
-table.cnt-tbl tbody tr:hover td { background:#f8fafc; }
+table.cnt-tbl tbody tr:hover td { background:#fafafa; }
 table.cnt-tbl tbody td { padding:8px 10px; font-size:12px; text-align:center; vertical-align:middle; }
-table.cnt-tbl tbody td.ctl { text-align:left; font-weight:600; color:#475569; }
+table.cnt-tbl tbody td.ctl { text-align:left; font-weight:600; color:#54585c; }
 .cmt-ok { color:#059669; font-weight:800; } .cmt-fail { color:#c2410c; font-weight:800; }
-.cmt-diff-pos { color:#059669; font-weight:700; } .cmt-diff-neg { color:#c2410c; font-weight:700; } .cmt-zero { color:#64748b; }
+.cmt-diff-pos { color:#059669; font-weight:700; } .cmt-diff-neg { color:#c2410c; font-weight:700; } .cmt-zero { color:#73787c; }
 
 /* Var banners */
 .var-banners { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px; }
 .var-item { flex:1; min-width:120px; border:1.5px solid; border-radius:10px; padding:10px 14px; text-align:center; }
 .var-num { font-size:22px; font-weight:800; margin-bottom:2px; }
-.var-lbl { font-size:10px; color:#64748b; font-weight:600; }
+.var-lbl { font-size:10px; color:#73787c; font-weight:600; }
 
 /* Download buttons */
-.dl-btn-sm { padding:5px 12px; font-size:11px; font-weight:700; border-radius:5px; cursor:pointer; border:1px solid #cbd5e1; background:#fff; color:#1e293b; display:inline-flex; align-items:center; gap:4px; }
-.dl-btn-sm:hover { background:#ccfbf1; border-color:#5eead4; color:#0f766e; }
-.dl-btn-sm.primary { background:#0f766e; color:#fff; border-color:#0f766e; }
-.dl-btn-sm.primary:hover { background:#0891b2; border-color:#0891b2; }
+.dl-btn-sm { padding:5px 12px; font-size:11px; font-weight:700; border-radius:5px; cursor:pointer; border:1px solid #d4d6d8; background:#fff; color:#31282a; display:inline-flex; align-items:center; gap:4px; }
+.dl-btn-sm:hover { background:#e1e3e6; border-color:#9ea4aa; color:#790c1e; }
+.dl-btn-sm.primary { background:#790c1e; color:#fff; border-color:#790c1e; }
+.dl-btn-sm.primary:hover { background:#a9112a; border-color:#a9112a; }
 
 /* â”€â”€ NAV BAR â”€â”€ */
 .dash-nav { display:flex; align-items:center; gap:8px; background:#111; border:1px solid #2a2a2a; border-radius:12px; padding:10px 16px; margin-bottom:18px; flex-wrap:wrap; box-shadow:0 2px 8px rgba(0,0,0,.6); }
-.dash-nav-label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:#64748b; margin-right:6px; white-space:nowrap; }
+.dash-nav-label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:#73787c; margin-right:6px; white-space:nowrap; }
 .dash-nav a { text-decoration:none; font-size:12px; font-weight:800; border-radius:8px; padding:6px 16px; border:2px solid transparent; transition:all .18s; white-space:nowrap; letter-spacing:.02em; box-shadow:0 2px 6px rgba(0,0,0,.4); }
-.dash-nav a.nav-cm  { background:#7c3aed; color:#fff; border-color:#6d28d9; }
-.dash-nav a.nav-cm:hover  { background:#6d28d9; transform:translateY(-1px); box-shadow:0 4px 12px rgba(124,58,237,.5); }
-.dash-nav a.nav-dm1 { background:#3b5bdb; color:#fff; border-color:#364fc7; }
-.dash-nav a.nav-dm1:hover { background:#364fc7; transform:translateY(-1px); box-shadow:0 4px 12px rgba(59,91,219,.5); }
-.dash-nav a.nav-dm2 { background:#7c3aed; color:#fff; border-color:#6d28d9; }
-.dash-nav a.nav-dm2:hover { background:#6d28d9; transform:translateY(-1px); box-shadow:0 4px 12px rgba(124,58,237,.5); }
+.dash-nav a.nav-cm  { background:#cc1433; color:#fff; border-color:#cc1433; }
+.dash-nav a.nav-cm:hover  { background:#cc1433; transform:translateY(-1px); box-shadow:0 4px 12px rgba(204,20,51,.5); }
+.dash-nav a.nav-dm1 { background:#cc1433; color:#fff; border-color:#cc1433; }
+.dash-nav a.nav-dm1:hover { background:#cc1433; transform:translateY(-1px); box-shadow:0 4px 12px rgba(204,20,51,.5); }
+.dash-nav a.nav-dm2 { background:#cc1433; color:#fff; border-color:#cc1433; }
+.dash-nav a.nav-dm2:hover { background:#cc1433; transform:translateY(-1px); box-shadow:0 4px 12px rgba(204,20,51,.5); }
 .dash-nav a.nav-dm3 { background:#2f9e44; color:#fff; border-color:#2b8a3e; }
 .dash-nav a.nav-dm3:hover { background:#2b8a3e; transform:translateY(-1px); box-shadow:0 4px 12px rgba(47,158,68,.5); }
-.dash-nav a.nav-cross { background:#495057; color:#fff; border-color:#343a40; }
-.dash-nav a.nav-cross:hover { background:#343a40; transform:translateY(-1px); box-shadow:0 4px 12px rgba(73,80,87,.5); }
+.dash-nav a.nav-cross { background:#4d5053; color:#fff; border-color:#383a3c; }
+.dash-nav a.nav-cross:hover { background:#383a3c; transform:translateY(-1px); box-shadow:0 4px 12px rgba(77,80,83,.5); }
 .dash-nav a.nav-active { outline:3px solid #fff; outline-offset:2px; box-shadow:0 0 0 5px rgba(255,255,255,.15) !important; }
 
 /* ── GLOBAL LOGIN OVERLAY ── */
-#gbl-login-overlay{position:fixed;inset:0;z-index:99999;background:linear-gradient(135deg,#020617 0%,#0f172a 50%,#1e1b4b 100%);display:flex;align-items:center;justify-content:center;padding:16px}
+#gbl-login-overlay{position:fixed;inset:0;z-index:99999;background:linear-gradient(135deg,#0e0b0c 0%,#1f1a1b 50%,#6f0b1c 100%);display:flex;align-items:center;justify-content:center;padding:16px}
 #gbl-login-overlay.hidden{display:none}
-.gbl-login-card{width:100%;max-width:440px;background:#111827;border:1px solid #1e3a5f;border-radius:20px;padding:40px 36px;box-shadow:0 25px 60px rgba(0,0,0,.6),0 0 0 1px rgba(56,189,248,.08)}
+.gbl-login-card{width:100%;max-width:440px;background:#1f191a;border:1px solid #720b1c;border-radius:20px;padding:40px 36px;box-shadow:0 25px 60px rgba(0,0,0,.6),0 0 0 1px rgba(145,152,159,.08)}
 .gbl-login-logo{text-align:center;margin-bottom:28px}
 .gbl-login-logo-icon{font-size:40px;display:block;margin-bottom:8px}
-.gbl-login-logo-title{font-size:22px;font-weight:900;color:#f8fafc;letter-spacing:-.02em}
-.gbl-login-logo-sub{font-size:12px;color:#64748b;margin-top:4px;font-weight:500}
-.gbl-login-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.25);border-radius:20px;padding:3px 12px;font-size:10px;font-weight:700;color:#38bdf8;letter-spacing:.04em;margin-top:8px}
-.gbl-login-divider{height:1px;background:linear-gradient(90deg,transparent,#1e3a5f,transparent);margin:24px 0}
+.gbl-login-logo-title{font-size:22px;font-weight:900;color:#fafafa;letter-spacing:-.02em}
+.gbl-login-logo-sub{font-size:12px;color:#73787c;margin-top:4px;font-weight:500}
+.gbl-login-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(145,152,159,.1);border:1px solid rgba(145,152,159,.25);border-radius:20px;padding:3px 12px;font-size:10px;font-weight:700;color:#91989f;letter-spacing:.04em;margin-top:8px}
+.gbl-login-divider{height:1px;background:linear-gradient(90deg,transparent,#720b1c,transparent);margin:24px 0}
 .gbl-login-field{margin-bottom:16px}
-.gbl-login-label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
-.gbl-login-input{width:100%;padding:11px 14px;background:#1e293b;border:1px solid #334155;border-radius:8px;font-size:13px;color:#f1f5f9;outline:none;transition:border-color .15s,box-shadow .15s;font-family:inherit}
-.gbl-login-input:focus{border-color:#38bdf8;box-shadow:0 0 0 3px rgba(56,189,248,.12)}
-.gbl-login-input::placeholder{color:#475569}
+.gbl-login-label{display:block;font-size:11px;font-weight:700;color:#a2a6aa;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.gbl-login-input{width:100%;padding:11px 14px;background:#31282a;border:1px solid #414447;border-radius:8px;font-size:13px;color:#f4f5f6;outline:none;transition:border-color .15s,box-shadow .15s;font-family:inherit}
+.gbl-login-input:focus{border-color:#91989f;box-shadow:0 0 0 3px rgba(145,152,159,.12)}
+.gbl-login-input::placeholder{color:#54585c}
 .gbl-login-role-wrap{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px}
-.gbl-role-btn{padding:9px 8px;border-radius:8px;border:2px solid #1e293b;background:#1a1a1a;color:#64748b;font-size:11px;font-weight:700;cursor:pointer;text-align:center;transition:all .15s}
-.gbl-role-btn:hover{border-color:#334155;color:#94a3b8}
-.gbl-role-btn.selected{border-color:#38bdf8;background:#0c1a2e;color:#38bdf8}
-.gbl-login-btn{width:100%;padding:13px;background:linear-gradient(135deg,#1d4ed8,#0369a1);border:none;border-radius:10px;color:#fff;font-size:14px;font-weight:800;cursor:pointer;letter-spacing:.02em;transition:all .2s;box-shadow:0 4px 14px rgba(29,78,216,.4)}
-.gbl-login-btn:hover{background:linear-gradient(135deg,#2563eb,#0284c7);transform:translateY(-1px);box-shadow:0 6px 20px rgba(29,78,216,.5)}
+.gbl-role-btn{padding:9px 8px;border-radius:8px;border:2px solid #31282a;background:#1a1a1a;color:#73787c;font-size:11px;font-weight:700;cursor:pointer;text-align:center;transition:all .15s}
+.gbl-role-btn:hover{border-color:#414447;color:#a2a6aa}
+.gbl-role-btn.selected{border-color:#91989f;background:#201a1b;color:#91989f}
+.gbl-login-btn{width:100%;padding:13px;background:linear-gradient(135deg,#cc1433,#950f25);border:none;border-radius:10px;color:#fff;font-size:14px;font-weight:800;cursor:pointer;letter-spacing:.02em;transition:all .2s;box-shadow:0 4px 14px rgba(204,20,51,.4)}
+.gbl-login-btn:hover{background:linear-gradient(135deg,#cc1433,#b7122e);transform:translateY(-1px);box-shadow:0 6px 20px rgba(204,20,51,.5)}
 .gbl-login-error{background:#1c0a00;border:1px solid #7c2d12;border-radius:8px;padding:10px 14px;font-size:12px;color:#fb923c;margin-bottom:14px;display:none;text-align:center}
 .gbl-login-error.visible{display:block}
-.gbl-login-footer{text-align:center;margin-top:20px;font-size:10px;color:#334155}
-#gbl-user-badge{position:fixed;top:12px;right:16px;z-index:9999;display:none;align-items:center;gap:8px;background:#111827;border:1px solid #1e3a5f;border-radius:20px;padding:5px 14px 5px 10px;box-shadow:0 2px 12px rgba(0,0,0,.4)}
+.gbl-login-footer{text-align:center;margin-top:20px;font-size:10px;color:#414447}
+#gbl-user-badge{position:fixed;top:12px;right:16px;z-index:9999;display:none;align-items:center;gap:8px;background:#1f191a;border:1px solid #720b1c;border-radius:20px;padding:5px 14px 5px 10px;box-shadow:0 2px 12px rgba(0,0,0,.4)}
 #gbl-user-badge.visible{display:flex}
 .gbl-badge-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;flex-shrink:0}
-.gbl-badge-name{font-size:11px;font-weight:700;color:#e2e8f0}
+.gbl-badge-name{font-size:11px;font-weight:700;color:#e7e9eb}
 .gbl-badge-role{font-size:9px;font-weight:700;border-radius:10px;padding:1px 7px;margin-left:4px}
 .gbl-badge-role.admin{background:rgba(239,68,68,.2);color:#f87171;border:1px solid rgba(239,68,68,.3)}
 .gbl-badge-role.manager{background:rgba(234,179,8,.2);color:#facc15;border:1px solid rgba(234,179,8,.3)}
-.gbl-badge-role.analyst{background:rgba(56,189,248,.2);color:#38bdf8;border:1px solid rgba(56,189,248,.3)}
-.gbl-badge-role.viewer{background:rgba(148,163,184,.2);color:#94a3b8;border:1px solid rgba(148,163,184,.3)}
-.gbl-logout-btn{font-size:10px;font-weight:700;color:#475569;background:none;border:none;cursor:pointer;padding:0;margin-left:6px;transition:color .15s}
+.gbl-badge-role.analyst{background:rgba(145,152,159,.2);color:#91989f;border:1px solid rgba(145,152,159,.3)}
+.gbl-badge-role.viewer{background:rgba(162,166,170,.2);color:#a2a6aa;border:1px solid rgba(162,166,170,.3)}
+.gbl-logout-btn{font-size:10px;font-weight:700;color:#54585c;background:none;border:none;cursor:pointer;padding:0;margin-left:6px;transition:color .15s}
 .gbl-logout-btn:hover{color:#fb923c}
 </style>
 </head>
@@ -446,13 +446,13 @@ table.cnt-tbl tbody td.ctl { text-align:left; font-weight:600; color:#475569; }
       <span style="font-size:18px">&#x26A1;</span>
       <div>
         <div style="font-size:13px;font-weight:800;color:#065f46">Auto-Load Files from Shared Path</div>
-        <div style="font-size:11px;color:#6b7280">Bridge reads files from network/shared folders — no manual upload needed</div>
+        <div style="font-size:11px;color:#71767a">Bridge reads files from network/shared folders — no manual upload needed</div>
       </div>
     </div>
     <div style="display:flex;align-items:center;gap:6px">
       <span id="alBridgeDot" style="width:8px;height:8px;border-radius:50%;background:#ef4444;display:inline-block"></span>
-      <span id="alBridgeTxt" style="font-size:10px;color:#6b7280">Bridge offline</span>
-      <button onclick="document.getElementById('alPanel').style.display='none'" style="background:none;border:none;color:#9ca3af;cursor:pointer;font-size:16px;padding:0 4px;line-height:1">&#x2715;</button>
+      <span id="alBridgeTxt" style="font-size:10px;color:#71767a">Bridge offline</span>
+      <button onclick="document.getElementById('alPanel').style.display='none'" style="background:none;border:none;color:#a2a6a9;cursor:pointer;font-size:16px;padding:0 4px;line-height:1">&#x2715;</button>
     </div>
   </div>
 
@@ -460,26 +460,26 @@ table.cnt-tbl tbody td.ctl { text-align:left; font-weight:600; color:#475569; }
   <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
     <div>
       <label style="display:block;font-size:10px;font-weight:700;color:#065f46;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">&#x1F4CB; Reference List — Folder Path</label>
-      <input id="alRefPath" type="text" placeholder="e.g. \\server\share\DM1\RefList  or  C:\Files\DM1" style="width:100%;padding:7px 10px;border:1px solid #6ee7b7;border-radius:6px;font-size:12px;color:#1f2328;background:#fff;outline:none"/>
+      <input id="alRefPath" type="text" placeholder="e.g. \\server\share\DM1\RefList  or  C:\Files\DM1" style="width:100%;padding:7px 10px;border:1px solid #6ee7b7;border-radius:6px;font-size:12px;color:#222425;background:#fff;outline:none"/>
     </div>
     <div>
       <label style="display:block;font-size:10px;font-weight:700;color:#065f46;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">&#x1F4E4; SNP Export/Import — Folder Path</label>
-      <input id="alExpPath" type="text" placeholder="e.g. \\server\share\DM1\SNP  or  C:\Files\DM1\SNP" style="width:100%;padding:7px 10px;border:1px solid #6ee7b7;border-radius:6px;font-size:12px;color:#1f2328;background:#fff;outline:none"/>
+      <input id="alExpPath" type="text" placeholder="e.g. \\server\share\DM1\SNP  or  C:\Files\DM1\SNP" style="width:100%;padding:7px 10px;border:1px solid #6ee7b7;border-radius:6px;font-size:12px;color:#222425;background:#fff;outline:none"/>
     </div>
     <div>
       <label style="display:block;font-size:10px;font-weight:700;color:#065f46;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">Ref File Pattern</label>
-      <input id="alRefPat" type="text" placeholder="*.xlsx" value="*.xlsx" style="width:100%;padding:7px 10px;border:1px solid #6ee7b7;border-radius:6px;font-size:12px;color:#1f2328;background:#fff;outline:none"/>
+      <input id="alRefPat" type="text" placeholder="*.xlsx" value="*.xlsx" style="width:100%;padding:7px 10px;border:1px solid #6ee7b7;border-radius:6px;font-size:12px;color:#222425;background:#fff;outline:none"/>
     </div>
     <div>
       <label style="display:block;font-size:10px;font-weight:700;color:#065f46;text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px">SNP File Pattern</label>
-      <input id="alExpPat" type="text" placeholder="*.xlsx" value="*.xlsx" style="width:100%;padding:7px 10px;border:1px solid #6ee7b7;border-radius:6px;font-size:12px;color:#1f2328;background:#fff;outline:none"/>
+      <input id="alExpPat" type="text" placeholder="*.xlsx" value="*.xlsx" style="width:100%;padding:7px 10px;border:1px solid #6ee7b7;border-radius:6px;font-size:12px;color:#222425;background:#fff;outline:none"/>
     </div>
   </div>
 
   <!-- Save + Scan buttons -->
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
     <button onclick="alSavePaths()" style="padding:7px 16px;background:#065f46;color:#fff;border:none;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer">&#x1F4BE; Save Paths</button>
-    <button onclick="alScan()" style="padding:7px 16px;background:#0f766e;color:#fff;border:none;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer">&#x1F50D; Scan for Latest Files</button>
+    <button onclick="alScan()" style="padding:7px 16px;background:#790c1e;color:#fff;border:none;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer">&#x1F50D; Scan for Latest Files</button>
     <button id="alLoadBtn" onclick="alLoadBoth()" style="padding:7px 16px;background:#059669;color:#fff;border:none;border-radius:7px;font-size:12px;font-weight:800;cursor:pointer;display:none">&#x26A1; Load Both Files Now</button>
   </div>
 
@@ -489,13 +489,13 @@ table.cnt-tbl tbody td.ctl { text-align:left; font-weight:600; color:#475569; }
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
       <div id="alRefInfo" style="background:#f0fdf4;border:1px solid #6ee7b7;border-radius:6px;padding:8px 10px">
         <div style="font-size:10px;font-weight:700;color:#065f46;margin-bottom:3px">&#x1F4CB; REFERENCE LIST</div>
-        <div id="alRefFile" style="font-size:12px;font-weight:700;color:#1f2328">—</div>
-        <div id="alRefMeta" style="font-size:10px;color:#6b7280;margin-top:2px">—</div>
+        <div id="alRefFile" style="font-size:12px;font-weight:700;color:#222425">—</div>
+        <div id="alRefMeta" style="font-size:10px;color:#71767a;margin-top:2px">—</div>
       </div>
       <div id="alExpInfo" style="background:#f0fdf4;border:1px solid #6ee7b7;border-radius:6px;padding:8px 10px">
         <div style="font-size:10px;font-weight:700;color:#065f46;margin-bottom:3px">&#x1F4E4; SNP EXPORT/IMPORT</div>
-        <div id="alExpFile" style="font-size:12px;font-weight:700;color:#1f2328">—</div>
-        <div id="alExpMeta" style="font-size:10px;color:#6b7280;margin-top:2px">—</div>
+        <div id="alExpFile" style="font-size:12px;font-weight:700;color:#222425">—</div>
+        <div id="alExpMeta" style="font-size:10px;color:#71767a;margin-top:2px">—</div>
       </div>
     </div>
   </div>
@@ -539,16 +539,16 @@ table.cnt-tbl tbody td.ctl { text-align:left; font-weight:600; color:#475569; }
         <span class="cs-val cv-dark" id="refRows">0</span>
       </div>
     </div>
-    <div class="agg-wrap" id="aggRef" style="border-color:#bfdbfe;">
-      <div class="agg-head" style="background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8;">
+    <div class="agg-wrap" id="aggRef" style="border-color:#dcdee1;">
+      <div class="agg-head" style="background:#f6f7f8;border-color:#dcdee1;color:#cc1433;">
         &#x1F4CA; REF &mdash; Tables with Source &amp; Target Counts
-        <span class="agg-badge" id="aggRefCount" style="background:#dbeafe;color:#1d4ed8;border:1px solid #bfdbfe;">0 tables</span>
+        <span class="agg-badge" id="aggRefCount" style="background:#ebecee;color:#cc1433;border:1px solid #dcdee1;">0 tables</span>
       </div>
       <div class="agg-scroll">
         <table>
-          <thead><tr style="background:#eff6ff;">
-            <th style="color:#1d4ed8">#</th>
-            <th style="color:#1d4ed8">Table Name</th>
+          <thead><tr style="background:#f6f7f8;">
+            <th style="color:#cc1433">#</th>
+            <th style="color:#cc1433">Table Name</th>
             <th style="text-align:right;color:#059669">Source Count</th>
             <th style="text-align:right;color:#92400e">Target Count</th>
           </tr></thead>
@@ -663,7 +663,7 @@ table.cnt-tbl tbody td.ctl { text-align:left; font-weight:600; color:#475569; }
 <div class="action-bar">
   <button class="btn btn-run"   id="btnRun"   disabled>&#9654;&nbsp; Run Mock 0 Analysis</button>
   <button class="btn btn-reset" id="btnReset" disabled>&#10005;&nbsp; Reset Mock 0</button>
-  <button class="btn btn-reset" id="btnRefresh" onclick="if(refData&&refData.length)runAnalysis()" style="background:#0f766e;border-color:#0f766e;color:#fff;display:none">&#x21BB;&nbsp; Refresh Analysis</button>
+  <button class="btn btn-reset" id="btnRefresh" onclick="if(refData&&refData.length)runAnalysis()" style="background:#790c1e;border-color:#790c1e;color:#fff;display:none">&#x21BB;&nbsp; Refresh Analysis</button>
   <span class="status-msg" id="statusMsg"></span>
 </div>
 
@@ -700,20 +700,20 @@ table.cnt-tbl tbody td.ctl { text-align:left; font-weight:600; color:#475569; }
       </div>
       <div style="margin-left:auto;display:flex;gap:16px;flex-wrap:wrap">
         <div style="text-align:center">
-          <div style="font-size:22px;font-weight:800;color:#7c3aed" id="kExp">0</div>
-          <div style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase">EXP Tables</div>
+          <div style="font-size:22px;font-weight:800;color:#cc1433" id="kExp">0</div>
+          <div style="font-size:10px;font-weight:700;color:#73787c;text-transform:uppercase">EXP Tables</div>
         </div>
         <div style="text-align:center">
           <div style="font-size:22px;font-weight:800;color:#059669" id="kImp">0</div>
-          <div style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase">IMP Tables</div>
+          <div style="font-size:10px;font-weight:700;color:#73787c;text-transform:uppercase">IMP Tables</div>
         </div>
         <div style="text-align:center">
           <div style="font-size:22px;font-weight:800;color:#c2410c" id="kExpOnly">0</div>
-          <div style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase">EXP Only</div>
+          <div style="font-size:10px;font-weight:700;color:#73787c;text-transform:uppercase">EXP Only</div>
         </div>
         <div style="text-align:center">
           <div style="font-size:22px;font-weight:800;color:#d97706" id="kImpOnly">0</div>
-          <div style="font-size:10px;font-weight:700;color:#64748b;text-transform:uppercase">IMP Only</div>
+          <div style="font-size:10px;font-weight:700;color:#73787c;text-transform:uppercase">IMP Only</div>
         </div>
       </div>
     </div>
@@ -735,40 +735,40 @@ table.cnt-tbl tbody td.ctl { text-align:left; font-weight:600; color:#475569; }
     <div id="reconBreakdown" style="display:none;margin-top:14px">
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px">
         <!-- REF Total -->
-        <div style="border:1px solid #bfdbfe;border-radius:10px;padding:12px 14px;background:#eff6ff;text-align:center">
-          <div style="font-size:22px;font-weight:800;color:#1d4ed8;line-height:1.1" id="rb-refTotal">—</div>
-          <div style="font-size:11px;font-weight:700;color:#1d4ed8;margin-top:3px">REF Total</div>
-          <div style="font-size:10px;color:#6b7280;margin-top:2px">Reference tables</div>
+        <div style="border:1px solid #dcdee1;border-radius:10px;padding:12px 14px;background:#f6f7f8;text-align:center">
+          <div style="font-size:22px;font-weight:800;color:#cc1433;line-height:1.1" id="rb-refTotal">—</div>
+          <div style="font-size:11px;font-weight:700;color:#cc1433;margin-top:3px">REF Total</div>
+          <div style="font-size:10px;color:#71767a;margin-top:2px">Reference tables</div>
         </div>
         <!-- Matched in Both -->
         <div style="border:1px solid #86efac;border-radius:10px;padding:12px 14px;background:#f0fdf4;text-align:center">
           <div style="font-size:22px;font-weight:800;color:#15803d;line-height:1.1" id="rb-bothMatched">—</div>
           <div style="font-size:11px;font-weight:700;color:#15803d;margin-top:3px">✅ Matched in Both</div>
-          <div style="font-size:10px;color:#6b7280;margin-top:2px">In REF + EXP + IMP &nbsp;<span id="rb-bothPct" style="font-weight:700">(0%)</span></div>
+          <div style="font-size:10px;color:#71767a;margin-top:2px">In REF + EXP + IMP &nbsp;<span id="rb-bothPct" style="font-weight:700">(0%)</span></div>
         </div>
         <!-- Matched Export only -->
-        <div style="border:1px solid #ddd6fe;border-radius:10px;padding:12px 14px;background:#faf5ff;text-align:center">
-          <div style="font-size:22px;font-weight:800;color:#6d28d9;line-height:1.1" id="rb-expMatched">—</div>
-          <div style="font-size:11px;font-weight:700;color:#6d28d9;margin-top:3px">↗ Matched in Export</div>
-          <div style="font-size:10px;color:#6b7280;margin-top:2px">REF found in EXP &nbsp;<span id="rb-expPct" style="font-weight:700">(0%)</span></div>
+        <div style="border:1px solid #e8eaec;border-radius:10px;padding:12px 14px;background:#fafafa;text-align:center">
+          <div style="font-size:22px;font-weight:800;color:#cc1433;line-height:1.1" id="rb-expMatched">—</div>
+          <div style="font-size:11px;font-weight:700;color:#cc1433;margin-top:3px">↗ Matched in Export</div>
+          <div style="font-size:10px;color:#71767a;margin-top:2px">REF found in EXP &nbsp;<span id="rb-expPct" style="font-weight:700">(0%)</span></div>
         </div>
         <!-- Matched Import only -->
         <div style="border:1px solid #6ee7b7;border-radius:10px;padding:12px 14px;background:#ecfdf5;text-align:center">
           <div style="font-size:22px;font-weight:800;color:#065f46;line-height:1.1" id="rb-impMatched">—</div>
           <div style="font-size:11px;font-weight:700;color:#065f46;margin-top:3px">↘ Matched in Import</div>
-          <div style="font-size:10px;color:#6b7280;margin-top:2px">REF found in IMP &nbsp;<span id="rb-impPct" style="font-weight:700">(0%)</span></div>
+          <div style="font-size:10px;color:#71767a;margin-top:2px">REF found in IMP &nbsp;<span id="rb-impPct" style="font-weight:700">(0%)</span></div>
         </div>
         <!-- Mismatch (in REF but count differs) -->
         <div style="border:1px solid #fdba74;border-radius:10px;padding:12px 14px;background:#fff1f2;text-align:center">
           <div style="font-size:22px;font-weight:800;color:#c2410c;line-height:1.1" id="rb-mismatch">—</div>
           <div style="font-size:11px;font-weight:700;color:#c2410c;margin-top:3px">⚠ Count Mismatch</div>
-          <div style="font-size:10px;color:#6b7280;margin-top:2px">EXP ≠ IMP &nbsp;<span id="rb-mismatchPct" style="font-weight:700">(0%)</span></div>
+          <div style="font-size:10px;color:#71767a;margin-top:2px">EXP ≠ IMP &nbsp;<span id="rb-mismatchPct" style="font-weight:700">(0%)</span></div>
         </div>
         <!-- Not in REF (extra records) -->
         <div style="border:1px solid #fed7aa;border-radius:10px;padding:12px 14px;background:#fff7ed;text-align:center">
           <div style="font-size:22px;font-weight:800;color:#c2410c;line-height:1.1" id="rb-extraRec">—</div>
           <div style="font-size:11px;font-weight:700;color:#c2410c;margin-top:3px">➕ Extra Records</div>
-          <div style="font-size:10px;color:#6b7280;margin-top:2px">In EXP/IMP, not in REF</div>
+          <div style="font-size:10px;color:#71767a;margin-top:2px">In EXP/IMP, not in REF</div>
         </div>
       </div>
     </div>
@@ -778,8 +778,8 @@ table.cnt-tbl tbody td.ctl { text-align:left; font-weight:600; color:#475569; }
   <div class="sum-block">
     <div class="sum-block-title">&#x1F504; ② Source Table — Match &amp; Mismatch with Export &amp; Import</div>
     <div class="kpi-mini-row">
-      <div class="kpi-mini" style="border-color:#bfdbfe">
-        <div class="kmi-val" style="color:#1d4ed8" id="kSTok">0</div>
+      <div class="kpi-mini" style="border-color:#dcdee1">
+        <div class="kmi-val" style="color:#cc1433" id="kSTok">0</div>
         <div class="kmi-lbl">Src = Tgt &#x2714;</div>
         <div class="kmi-sub">Source equals Target</div>
       </div>
@@ -788,8 +788,8 @@ table.cnt-tbl tbody td.ctl { text-align:left; font-weight:600; color:#475569; }
         <div class="kmi-lbl">Src &ne; Tgt &#x2718;</div>
         <div class="kmi-sub">Source differs from Target</div>
       </div>
-      <div class="kpi-mini" style="border-color:#a5f3fc">
-        <div class="kmi-val" style="color:#0891b2" id="kEIok">0</div>
+      <div class="kpi-mini" style="border-color:#cdd0d4">
+        <div class="kmi-val" style="color:#a9112a" id="kEIok">0</div>
         <div class="kmi-lbl">EXP = IMP &#x2714;</div>
         <div class="kmi-sub">Export equals Import</div>
       </div>
@@ -801,7 +801,7 @@ table.cnt-tbl tbody td.ctl { text-align:left; font-weight:600; color:#475569; }
     </div>
     <div class="recon-cards-grid">
       <div class="recon-card">
-        <div class="rc-head" style="background:#eff6ff;border-color:#bfdbfe;color:#1d4ed8">REF Source vs Export</div>
+        <div class="rc-head" style="background:#f6f7f8;border-color:#dcdee1;color:#cc1433">REF Source vs Export</div>
         <div class="rc-body">
           <div class="rc-row"><span class="rc-lbl">&#x2714; Matched Tables</span><span class="rc-val rv-ok" id="r-srcInExp">—</span></div>
           <div class="rc-row"><span class="rc-lbl">&#x2718; Missing in Export</span><span class="rc-val rv-fail" id="r-srcMissExp">—</span></div>
@@ -817,7 +817,7 @@ table.cnt-tbl tbody td.ctl { text-align:left; font-weight:600; color:#475569; }
         </div>
       </div>
       <div class="recon-card">
-        <div class="rc-head" style="background:#faf5ff;border-color:#ddd6fe;color:#7c3aed">REF Target vs Export</div>
+        <div class="rc-head" style="background:#fafafa;border-color:#e8eaec;color:#cc1433">REF Target vs Export</div>
         <div class="rc-body">
           <div class="rc-row"><span class="rc-lbl">&#x2714; Matched Tables</span><span class="rc-val rv-ok" id="r-tgtInExp">—</span></div>
           <div class="rc-row"><span class="rc-lbl">&#x2718; Missing in Export</span><span class="rc-val rv-fail" id="r-tgtMissExp">—</span></div>
@@ -859,12 +859,12 @@ table.cnt-tbl tbody td.ctl { text-align:left; font-weight:600; color:#475569; }
   <div class="sum-block">
     <div class="sum-block-title">&#x1F522; ③ Count Validation — Source &amp; Target vs Export &amp; Import</div>
     <div class="var-banners">
-      <div class="var-item" style="border-color:#bfdbfe;background:#eff6ff">
-        <div class="var-num" style="color:#1d4ed8" id="cv-srcTotal">—</div>
+      <div class="var-item" style="border-color:#dcdee1;background:#f6f7f8">
+        <div class="var-num" style="color:#cc1433" id="cv-srcTotal">—</div>
         <div class="var-lbl">REF Source Total</div>
       </div>
-      <div class="var-item" style="border-color:#ddd6fe;background:#faf5ff">
-        <div class="var-num" style="color:#7c3aed" id="cv-expTotal">—</div>
+      <div class="var-item" style="border-color:#e8eaec;background:#fafafa">
+        <div class="var-num" style="color:#cc1433" id="cv-expTotal">—</div>
         <div class="var-lbl">Export Total</div>
       </div>
       <div class="var-item" style="border-color:#fed7aa;background:#fff7ed">
@@ -1244,7 +1244,7 @@ function onLoaded(rows,filename,kind){
     document.getElementById('expTables').textContent=Object.keys(aggExp).length;
     document.getElementById('expRows').textContent=rows.length;
     document.getElementById('csExp').style.display='block';
-    renderAggTable('aggExpBody','aggExpCount','aggExp',aggExp,'EXP','#6d28d9','#ede9fe');
+    renderAggTable('aggExpBody','aggExpCount','aggExp',aggExp,'EXP','#cc1433','#f3f3f4');
 
     var aggImp=aggregateByType(rows,'IMP',tc2);
     document.getElementById('impTables').textContent=Object.keys(aggImp).length;
@@ -1343,13 +1343,13 @@ function renderAggTable(bodyId,countId,wrapId,aggMap,typeLabel,color,bg){
   var h='';
   keys.forEach(function(k,i){
     h+='<tr>'
-      +'<td style="color:#94a3b8;text-align:center;padding:5px 8px">'+(i+1)+'</td>'
+      +'<td style="color:#a2a6aa;text-align:center;padding:5px 8px">'+(i+1)+'</td>'
       +'<td style="padding:5px 8px"><span style="font-size:10px;font-weight:700;background:'+bg+';color:'+color+';border-radius:3px;padding:1px 6px">'+typeLabel+'</span></td>'
       +'<td style="padding:5px 8px"><strong>'+esc(k)+'</strong></td>'
       +'<td class="agg-num" style="padding:5px 8px">'+aggMap[k].toLocaleString()+'</td>'
       +'</tr>';
   });
-  document.getElementById(bodyId).innerHTML=h||'<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:12px">No '+typeLabel+' rows found.</td></tr>';
+  document.getElementById(bodyId).innerHTML=h||'<tr><td colspan="4" style="text-align:center;color:#a2a6aa;padding:12px">No '+typeLabel+' rows found.</td></tr>';
 }
 
 function renderAggRef(rows,tableCol,srcCol,tgtCol){
@@ -1369,16 +1369,16 @@ function renderAggRef(rows,tableCol,srcCol,tgtCol){
   var h='';
   order.forEach(function(k,i){
     var m=map[k];
-    var sd=m.hasSrc?'<span style="font-weight:700;color:#065f46">'+m.src.toLocaleString()+'</span>':'<span style="color:#94a3b8">\u2014</span>';
-    var td=m.hasTgt?'<span style="font-weight:700;color:#92400e">'+m.tgt.toLocaleString()+'</span>':'<span style="color:#94a3b8">\u2014</span>';
+    var sd=m.hasSrc?'<span style="font-weight:700;color:#065f46">'+m.src.toLocaleString()+'</span>':'<span style="color:#a2a6aa">\u2014</span>';
+    var td=m.hasTgt?'<span style="font-weight:700;color:#92400e">'+m.tgt.toLocaleString()+'</span>':'<span style="color:#a2a6aa">\u2014</span>';
     h+='<tr>'
-      +'<td style="color:#94a3b8;text-align:center;padding:5px 8px">'+(i+1)+'</td>'
+      +'<td style="color:#a2a6aa;text-align:center;padding:5px 8px">'+(i+1)+'</td>'
       +'<td style="padding:5px 8px"><strong>'+esc(m.name)+'</strong></td>'
       +'<td style="text-align:right;padding:5px 8px">'+sd+'</td>'
       +'<td style="text-align:right;padding:5px 8px">'+td+'</td>'
       +'</tr>';
   });
-  document.getElementById('aggRefBody').innerHTML=h||'<tr><td colspan="4" style="text-align:center;color:#94a3b8;padding:12px">No data found.</td></tr>';
+  document.getElementById('aggRefBody').innerHTML=h||'<tr><td colspan="4" style="text-align:center;color:#a2a6aa;padding:12px">No data found.</td></tr>';
 }
 
 /* Ã¢â€¢ÂÃ¢â€¢Â CSV PARSER Ã¢â€¢ÂÃ¢â€¢Â */
@@ -1741,7 +1741,7 @@ document.getElementById('drillSelect').addEventListener('change',function(){
   });
   document.getElementById('drillMetrics').innerHTML=mh;
 
-  var sb='<span style="font-size:12px;font-weight:600;color:#475569;margin-right:4px">Overall Status:</span>'+overallBadge(row.overall);
+  var sb='<span style="font-size:12px;font-weight:600;color:#54585c;margin-right:4px">Overall Status:</span>'+overallBadge(row.overall);
   sb+=row.inRef?' <span class="badge b-ok" style="font-size:10px">&#x2714; In Reference List</span>'
               :' <span class="badge b-na" style="font-size:10px">Not in Reference List</span>';
   document.getElementById('drillStatus').innerHTML=sb;
@@ -1755,7 +1755,7 @@ document.getElementById('drillSelect').addEventListener('change',function(){
 
 /* Ã¢â€¢ÂÃ¢â€¢Â SET RENDERING Ã¢â€¢ÂÃ¢â€¢Â */
 function diffCell(d){
-  if(d===null) return '<td class="cc"><span style="color:#94a3b8">\u2014</span></td>';
+  if(d===null) return '<td class="cc"><span style="color:#a2a6aa">\u2014</span></td>';
   if(d===0)    return '<td class="cc"><span class="d-zero">0</span></td>';
   return '<td class="cc"><span class="'+(d>0?'d-pos':'d-neg')+'">'+(d>0?'+':'')+fmt(d)+'</span></td>';
 }
@@ -1769,7 +1769,7 @@ function overallBadge(o){
   if(o==='IMP_ONLY')     return '<span class="badge b-imp-only">IMP Only</span>';
   return '<span class="badge b-partial">Partial</span>';
 }
-function numCell(v){ return v!==null?fmt(v):'<span style="color:#94a3b8">\u2014</span>'; }
+function numCell(v){ return v!==null?fmt(v):'<span style="color:#a2a6aa">\u2014</span>'; }
 function rowClass(o){
   if(o==='ALL_OK'||o==='EI_OK') return ' class="row-ok"';
   if(o==='BOTH_DIFF'||o==='SRC_TGT_DIFF'||o==='EXP_IMP_DIFF') return ' class="row-fail"';
@@ -1782,9 +1782,9 @@ function buildSetRows(rows,limit){
   var parts=[];
   for(var i=0;i<cap;i++){var r=rows[i];parts.push('<tr'+rowClass(r.overall)+'><td class="cn">'+(i+1)+'</td><td><strong>'+esc(r.name)+'</strong></td><td class="cc">'+numCell(r.src)+'</td><td class="cc">'+numCell(r.tgt)+'</td>'+diffCell(r.stD)+'<td class="cc">'+numCell(r.exp)+'</td><td class="cc">'+numCell(r.imp)+'</td>'+diffCell(r.eiD)+'<td class="cc">'+overallBadge(r.overall)+'</td></tr>');}
   var h=parts.join('');
-  return h||'<tr><td colspan="9" style="text-align:center;color:#94a3b8;padding:16px;font-size:12px">No tables match this filter.</td></tr>';
+  return h||'<tr><td colspan="9" style="text-align:center;color:#a2a6aa;padding:16px;font-size:12px">No tables match this filter.</td></tr>';
 }
-function _moreBtn(id,shown,total){if(shown>=total)return'';return'<tr><td colspan="20" style="text-align:center;padding:10px"><button onclick="'+id+'()" style="font-size:12px;font-weight:700;border:1px solid #cbd5e1;border-radius:6px;padding:6px 18px;background:#f1f5f9;cursor:pointer;color:#334155">Load more ('+(total-shown)+' remaining)</button></td></tr>';}
+function _moreBtn(id,shown,total){if(shown>=total)return'';return'<tr><td colspan="20" style="text-align:center;padding:10px"><button onclick="'+id+'()" style="font-size:12px;font-weight:700;border:1px solid #d4d6d8;border-radius:6px;padding:6px 18px;background:#f4f5f6;cursor:pointer;color:#414447">Load more ('+(total-shown)+' remaining)</button></td></tr>';}
 function setPills(pfx,rows){
   var matched=0,diffN=0,expOnly=0,impOnly=0,partial=0;
   for(var i=0;i<rows.length;i++){var o=rows[i].overall;if(o==='ALL_OK'||o==='EI_OK')matched++;else if(o==='BOTH_DIFF'||o==='SRC_TGT_DIFF'||o==='EXP_IMP_DIFF')diffN++;else if(o==='EXP_ONLY')expOnly++;else if(o==='IMP_ONLY')impOnly++;else if(o==='PARTIAL')partial++;}
@@ -1841,7 +1841,7 @@ function buildAllRows(rows,limit){
   var parts=[];
   for(var i=0;i<cap;i++){var r=rows[i];var inRefBadge=r.inRef?'<span class="badge b-ok" style="font-size:9px">&#x2714; REF</span>':'<span class="badge b-na" style="font-size:9px">&#x2014;</span>';parts.push('<tr'+rowClass(r.overall)+'><td class="cn">'+(i+1)+'</td><td><strong>'+esc(r.name)+'</strong></td><td class="cc">'+inRefBadge+'</td><td class="cc">'+numCell(r.src)+'</td><td class="cc">'+numCell(r.tgt)+'</td>'+diffCell(r.stD)+'<td class="cc">'+numCell(r.exp)+'</td><td class="cc">'+numCell(r.imp)+'</td>'+diffCell(r.eiD)+'<td class="cc">'+overallBadge(r.overall)+'</td></tr>');}
   var h=parts.join('');
-  return h||'<tr><td colspan="10" style="text-align:center;color:#94a3b8;padding:16px;font-size:12px">No tables match this filter.</td></tr>';
+  return h||'<tr><td colspan="10" style="text-align:center;color:#a2a6aa;padding:16px;font-size:12px">No tables match this filter.</td></tr>';
 }
 function loadMoreS1(){_lmS1.shown=Math.min(_lmS1.data.length,_lmS1.shown+PAGE);document.getElementById('s1Body').innerHTML=buildSetRows(_lmS1.data,_lmS1.shown)+_moreBtn('loadMoreS1',_lmS1.shown,_lmS1.data.length);}
 function loadMoreS2(){_lmS2.shown=Math.min(_lmS2.data.length,_lmS2.shown+PAGE);document.getElementById('s2Body').innerHTML=buildSetRows(_lmS2.data,_lmS2.shown)+_moreBtn('loadMoreS2',_lmS2.shown,_lmS2.data.length);}
@@ -2534,7 +2534,7 @@ function alSavePaths(){
 }
 
 function alScan(){
-  alSetStatus('🔍 Scanning…','#0f766e');
+  alSetStatus('🔍 Scanning…','#790c1e');
   alSavePaths(); /* always push latest config first */
   setTimeout(function(){
     fetch(_AL_BRIDGE+'/scan?cycle='+_AL_CYCLE)
@@ -2620,7 +2620,7 @@ function alInjectFile(blob, filename, kind){
 
 /* ── alLoadBoth: fully sequential, promise-based — no race conditions ── */
 function alLoadBoth(){
-  alSetStatus('⏳ Connecting to bridge…','#0f766e');
+  alSetStatus('⏳ Connecting to bridge…','#790c1e');
   var loadBtn = document.getElementById('alLoadBtn');
   if(loadBtn) loadBtn.disabled = true;
 
@@ -2770,7 +2770,7 @@ function gblLogout(){
     overlay.style.left = '0';
     overlay.style.width = '100%';
     overlay.style.height = '100%';
-    overlay.style.background = 'rgba(15, 23, 42, 0.96)';
+    overlay.style.background = 'rgba(31,26,27, 0.96)';
     overlay.style.zIndex = '999999';
     overlay.style.display = 'flex';
     overlay.style.flexDirection = 'column';
@@ -2784,21 +2784,21 @@ function gblLogout(){
     h1.style.fontSize = '24px';
     h1.style.fontWeight = '800';
     h1.style.marginBottom = '10px';
-    h1.style.background = 'linear-gradient(135deg, #38bdf8, #818cf8)';
+    h1.style.background = 'linear-gradient(135deg, #91989f, #b8bcc1)';
     h1.style.webkitBackgroundClip = 'text';
     h1.style.webkitTextFillColor = 'transparent';
     
     var p = document.createElement('p');
     p.textContent = 'Connecting to bridge, reading and analyzing ' + _AL_CYCLE + ' files...';
     p.style.fontSize = '14px';
-    p.style.color = '#94a3b8';
+    p.style.color = '#a2a6aa';
     p.style.marginBottom = '30px';
     
     var loader = document.createElement('div');
     loader.style.width = '50px';
     loader.style.height = '50px';
-    loader.style.border = '4px solid #1e293b';
-    loader.style.borderTop = '4px solid #38bdf8';
+    loader.style.border = '4px solid #31282a';
+    loader.style.borderTop = '4px solid #91989f';
     loader.style.borderRadius = '50%';
     
     var animStyle = document.createElement('style');
