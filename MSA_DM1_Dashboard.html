@@ -11,7 +11,7 @@ body { font-family: -apple-system,"Segoe UI",system-ui,sans-serif; font-size:14p
 .wrap { max-width:1360px; margin:0 auto; padding:24px 16px 60px; }
 
 /* Header */
-.page-header { background:linear-gradient(135deg,#b3141f 0%,#d71920 100%); border-radius:12px; padding:24px 30px; margin-bottom:24px; color:#fff; }
+.page-header { background:linear-gradient(135deg,#0b1528 0%,#1e40af 50%,#2563eb 100%); border-radius:12px; padding:24px 30px; margin-bottom:24px; color:#fff; }
 .page-header h1 { font-size:20px; font-weight:700; letter-spacing:-.01em; }
 .page-header p  { font-size:13px; margin-top:5px; opacity:.82; max-width:700px; }
 .header-tags { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
@@ -29,17 +29,17 @@ body { font-family: -apple-system,"Segoe UI",system-ui,sans-serif; font-size:14p
 .upload-card { background:#0f0f0f; border:1px solid #1e2124; border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:10px; box-shadow:0 1px 3px rgba(0,0,0,.04); }
 .uc-head { display:flex; align-items:center; gap:8px; }
 .uc-num  { width:28px; height:28px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:12px; font-weight:800; flex-shrink:0; }
-.uc-num-ref { background:#1c1e21; color:#e31b23; }
-.uc-num-exp { background:#18181a; color:#e31b23; }
+.uc-num-ref { background:#0f172a; color:#2563eb; }
+.uc-num-exp { background:#0c192c; color:#38bdf8; }
 .uc-num-imp { background:#143424; color:#97d7c5; }
-.uc-title { font-size:13px; font-weight:700; color:#c3b5b8; }
+.uc-title { font-size:13px; font-weight:700; color:#e2e8f0; }
 .uc-badge { display:inline-block; font-size:10px; font-weight:700; border-radius:20px; padding:1px 8px; margin-left:4px; }
-.ub-ref { background:#1c1e21; color:#e31b23; border:1px solid #27292d; }
-.ub-exp { background:#18181a; color:#e31b23; border:1px solid #1d2124; }
+.ub-ref { background:#0f172a; color:#2563eb; border:1px solid #1e3a8a; }
+.ub-exp { background:#0c192c; color:#38bdf8; border:1px solid #1e3a8a; }
 .ub-imp { background:#143424; color:#97d7c5; border:1px solid #6ee7b7; }
 
 .drop-zone { border:2px dashed #2f3133; border-radius:8px; padding:22px 12px; text-align:center; cursor:pointer; transition:all .2s; position:relative; background:#131313; }
-.drop-zone:hover,.drop-zone.over { border-color:#d71920; background:#161818; }
+.drop-zone:hover,.drop-zone.over { border-color:#2563eb; background:#161818; }
 .drop-zone input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; }
 .dz-icon { font-size:28px; margin-bottom:4px; }
 .dz-main { font-size:12px; font-weight:700; color:#a5a9ac; }
@@ -49,7 +49,7 @@ body { font-family: -apple-system,"Segoe UI",system-ui,sans-serif; font-size:14p
 .file-badge { display:none; align-items:center; gap:8px; background:#0c2013; border:1px solid #28673f; border-radius:6px; padding:8px 10px; }
 .fb-icon { font-size:16px; }
 .fb-name { font-size:11px; font-weight:700; color:#7bcc99; flex:1; word-break:break-all; }
-.fb-change { font-size:10px; color:#b3141f; text-decoration:underline; cursor:pointer; white-space:nowrap; flex-shrink:0; }
+.fb-change { font-size:10px; color:#2563eb; text-decoration:underline; cursor:pointer; white-space:nowrap; flex-shrink:0; }
 
 .card-stats { display:none; background:#131313; border:1px solid #1e2124; border-radius:8px; overflow:hidden; }
 .cs-head { background:#15171a; padding:6px 12px; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#7a7f83; border-bottom:1px solid #1e2124; }
@@ -57,23 +57,23 @@ body { font-family: -apple-system,"Segoe UI",system-ui,sans-serif; font-size:14p
 .cs-item:last-child { border-bottom:none; }
 .cs-lbl { font-size:12px; color:#94989d; display:flex; align-items:center; gap:5px; }
 .cs-dot { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
-.dot-blue   { background:#e31b23; }
-.dot-purple { background:#e31b23; }
+.dot-blue   { background:#2563eb; }
+.dot-purple { background:#38bdf8; }
 .dot-green  { background:#059669; }
 .dot-dark   { background:#94989d; }
 .cs-val { font-size:14px; font-weight:800; border-radius:5px; padding:1px 10px; min-width:44px; text-align:center; }
-.cv-blue   { color:#e31b23; background:#1c1e21; }
-.cv-purple { color:#e31b23; background:#18181a; }
+.cv-blue   { color:#2563eb; background:#0f172a; }
+.cv-purple { color:#38bdf8; background:#0c192c; }
 .cv-green  { color:#97d7c5; background:#143424; }
 .cv-dark   { color:#a5a9ac; background:#15171a; }
 
 /* Aggregated preview */
 .agg-wrap { display:none; border:1px solid #1d2124; border-radius:8px; overflow:hidden; }
-.agg-head { background:#141414; padding:6px 12px; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#e31b23; border-bottom:1px solid #1d2124; display:flex; justify-content:space-between; align-items:center; }
-.agg-badge { font-size:11px; font-weight:700; color:#e31b23; background:#18181a; border-radius:4px; padding:1px 7px; }
+.agg-head { background:#141414; padding:6px 12px; font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#2563eb; border-bottom:1px solid #1d2124; display:flex; justify-content:space-between; align-items:center; }
+.agg-badge { font-size:11px; font-weight:700; color:#2563eb; background:#0f172a; border-radius:4px; padding:1px 7px; }
 .agg-scroll { overflow-x:auto; max-height:180px; overflow-y:auto; }
 .agg-scroll table { min-width:220px; width:100%; border-collapse:collapse; }
-.agg-scroll thead th { background:#141414; font-size:10px; font-weight:700; text-transform:uppercase; color:#e31b23; padding:6px 10px; border-bottom:1px solid #1d2124; white-space:nowrap; position:sticky; top:0; }
+.agg-scroll thead th { background:#141414; font-size:10px; font-weight:700; text-transform:uppercase; color:#2563eb; padding:6px 10px; border-bottom:1px solid #1d2124; white-space:nowrap; position:sticky; top:0; }
 .agg-scroll tbody td { padding:5px 10px; font-size:12px; border-bottom:1px solid #161818; }
 .agg-scroll tbody tr:last-child td { border-bottom:none; }
 .agg-scroll tbody tr:hover td { background:#131313; }
@@ -83,8 +83,8 @@ body { font-family: -apple-system,"Segoe UI",system-ui,sans-serif; font-size:14p
 .action-bar { display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:24px; }
 .btn { padding:10px 26px; border-radius:8px; font-size:13px; font-weight:700; cursor:pointer; border:none; transition:all .15s; }
 .btn:disabled { opacity:.35; cursor:not-allowed; }
-.btn-run   { background:#b3141f; color:#fff; }
-.btn-run:not(:disabled):hover { background:#d71920; }
+.btn-run   { background:#2563eb; color:#fff; }
+.btn-run:not(:disabled):hover { background:#1d4ed8; }
 .btn-reset { background:#0f0f0f; color:#c2410c; border:1px solid #694a29; }
 .btn-reset:not(:disabled):hover { background:#221e0d; }
 .status-msg { font-size:12px; color:#7a7f83; }
@@ -102,16 +102,16 @@ body { font-family: -apple-system,"Segoe UI",system-ui,sans-serif; font-size:14p
 .kpi-card { background:#0f0f0f; border:1px solid #1e2124; border-radius:12px; padding:14px 18px; box-shadow:0 1px 3px rgba(0,0,0,.04); }
 .kpi-lbl { font-size:10px; text-transform:uppercase; letter-spacing:.05em; color:#7a7f83; font-weight:600; }
 .kpi-val { font-size:28px; font-weight:800; margin-top:2px; }
-.kv-blue   { color:#e31b23; }
+.kv-blue   { color:#2563eb; }
 .kv-green  { color:#059669; }
 .kv-red    { color:#c2410c; }
-.kv-purple { color:#e31b23; }
+.kv-purple { color:#38bdf8; }
 
 /* Reconciliation progress bar */
 .recon-bar-wrap { background:#0f0f0f; border:1px solid #1e2124; border-radius:12px; padding:14px 18px; box-shadow:0 1px 3px rgba(0,0,0,.04); margin-bottom:24px; }
 .recon-bar-top  { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; }
 .recon-bar-lbl  { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:#7a7f83; }
-.recon-bar-pct  { font-size:26px; font-weight:800; color:#b3141f; }
+.recon-bar-pct  { font-size:26px; font-weight:800; color:#2563eb; }
 .recon-track    { height:12px; background:#1e2124; border-radius:99px; overflow:hidden; }
 .recon-fill     { height:100%; border-radius:99px; transition:width .6s ease; background:linear-gradient(90deg,#059669,#34d399); }
 .recon-fill.warn { background:linear-gradient(90deg,#f59e0b,#fcd34d); }
@@ -161,11 +161,11 @@ body { font-family: -apple-system,"Segoe UI",system-ui,sans-serif; font-size:14p
 .set-head-2 { background:#24220e; border-color:#fde047; }
 .set-head-all { background:#0c2013; border-color:#6ee7b7; }
 .set-title  { font-size:12px; font-weight:800; display:flex; align-items:center; gap:7px; }
-.set-title-1   { color:#b3141f; }
+.set-title-1   { color:#2563eb; }
 .set-title-2   { color:#92400e; }
 .set-title-all { color:#97d7c5; }
 .set-count-badge { font-size:11px; font-weight:700; border-radius:4px; padding:2px 8px; }
-.scb-1   { background:#222529; color:#b3141f; border:1px solid #545a60; }
+.scb-1   { background:#0f172a; color:#2563eb; border:1px solid #1e3a8a; }
 .scb-2   { background:#3a3717; color:#92400e; border:1px solid #fde047; }
 .scb-all { background:#143424; color:#97d7c5; border:1px solid #6ee7b7; }
 
@@ -180,7 +180,7 @@ body { font-family: -apple-system,"Segoe UI",system-ui,sans-serif; font-size:14p
 .set-pills { display:flex; gap:6px; flex-wrap:wrap; padding:8px 14px; border-bottom:1px solid #1c1c1c; background:#131313; align-items:center; }
 .sp-ok   { font-size:10px; font-weight:700; background:#112c1b; color:#7bcc99; border:1px solid #28673f; border-radius:4px; padding:2px 7px; }
 .sp-fail { font-size:10px; font-weight:700; background:#21180d; color:#c2410c; border:1px solid #694a29; border-radius:4px; padding:2px 7px; }
-.sp-exp  { font-size:10px; font-weight:700; background:#18181a; color:#e31b23; border:1px solid #1d2124; border-radius:4px; padding:2px 7px; }
+.sp-exp  { font-size:10px; font-weight:700; background:#0c192c; color:#38bdf8; border:1px solid #1e3a8a; border-radius:4px; padding:2px 7px; }
 .sp-imp  { font-size:10px; font-weight:700; background:#143424; color:#97d7c5; border:1px solid #6ee7b7; border-radius:4px; padding:2px 7px; }
 .sp-partial { font-size:10px; font-weight:700; background:#3a3717; color:#92400e; border:1px solid #fde047; border-radius:4px; padding:2px 7px; }
 
@@ -198,7 +198,7 @@ body { font-family: -apple-system,"Segoe UI",system-ui,sans-serif; font-size:14p
 .dl-wrap.open .dl-menu { display:block; }
 .dl-item { display:block; padding:8px 14px; font-size:12px; font-weight:600; color:#c3b5b8; cursor:pointer; white-space:nowrap; border-bottom:1px solid #15171a; }
 .dl-item:last-child { border-bottom:none; }
-.dl-item:hover { background:#222529; color:#b3141f; }
+.dl-item:hover { background:#0f172a; color:#2563eb; }
 
 /* Set table */
 .set-tscroll { overflow-x:auto; flex:1; max-height:480px; overflow-y:auto; }
@@ -224,7 +224,7 @@ body { font-family: -apple-system,"Segoe UI",system-ui,sans-serif; font-size:14p
 .b-ok       { background:#112c1b; color:#7bcc99; border:1px solid #28673f; }
 .b-fail     { background:#21180d; color:#c2410c; border:1px solid #694a29; }
 .b-na       { background:#15171a; color:#7a7f83; border:1px solid #2f3133; }
-.b-exp-only { background:#18181a; color:#e31b23; border:1px solid #1d2124; }
+.b-exp-only { background:#0c192c; color:#38bdf8; border:1px solid #1e3a8a; }
 .b-imp-only { background:#143424; color:#97d7c5; border:1px solid #6ee7b7; }
 .b-partial  { background:#3a3717; color:#92400e; border:1px solid #fde047; }
 
@@ -264,7 +264,7 @@ footer { margin-top:44px; padding-top:14px; border-top:1px solid #1e2124; text-a
 
 /* Ref total banner */
 .ref-total-banner { display:flex; align-items:center; gap:16px; background:linear-gradient(90deg,#131619,#0c2013); border:1.5px solid #27292d; border-radius:10px; padding:14px 20px; margin-bottom:16px; flex-wrap:wrap; }
-.rtb-num { font-size:40px; font-weight:800; color:#e31b23; line-height:1; }
+.rtb-num { font-size:40px; font-weight:800; color:#2563eb; line-height:1; }
 .rtb-lbl { font-size:13px; font-weight:700; color:#c3b5b8; }
 .rtb-sub { font-size:11px; color:#7a7f83; margin-top:2px; }
 
@@ -310,20 +310,20 @@ table.cnt-tbl tbody td.ctl { text-align:left; font-weight:600; color:#94989d; }
 
 /* Download buttons */
 .dl-btn-sm { padding:5px 12px; font-size:11px; font-weight:700; border-radius:5px; cursor:pointer; border:1px solid #2f3133; background:#0f0f0f; color:#c3b5b8; display:inline-flex; align-items:center; gap:4px; }
-.dl-btn-sm:hover { background:#222529; border-color:#545a60; color:#b3141f; }
-.dl-btn-sm.primary { background:#b3141f; color:#fff; border-color:#b3141f; }
-.dl-btn-sm.primary:hover { background:#d71920; border-color:#d71920; }
+.dl-btn-sm:hover { background:#0f172a; border-color:#1e3a8a; color:#2563eb; }
+.dl-btn-sm.primary { background:#2563eb; color:#fff; border-color:#2563eb; }
+.dl-btn-sm.primary:hover { background:#1d4ed8; border-color:#1d4ed8; }
 
-/* â”€â”€ NAV BAR â”€â”€ */
+/* ── NAV BAR ── */
 .dash-nav { display:flex; align-items:center; gap:8px; background:#141414; border:1px solid #2a2a2a; border-radius:12px; padding:10px 16px; margin-bottom:18px; flex-wrap:wrap; box-shadow:0 2px 8px rgba(0,0,0,.6); }
 .dash-nav-label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:#7a7f83; margin-right:6px; white-space:nowrap; }
 .dash-nav a { text-decoration:none; font-size:12px; font-weight:800; border-radius:8px; padding:6px 16px; border:2px solid transparent; transition:all .18s; white-space:nowrap; letter-spacing:.02em; box-shadow:0 2px 6px rgba(0,0,0,.4); }
-.dash-nav a.nav-cm  { background:#e31b23; color:#fff; border-color:#e31b23; }
-.dash-nav a.nav-cm:hover  { background:#e31b23; transform:translateY(-1px); box-shadow:0 4px 12px rgba(227,27,35,.5); }
-.dash-nav a.nav-dm1 { background:#e31b23; color:#fff; border-color:#e31b23; }
-.dash-nav a.nav-dm1:hover { background:#e31b23; transform:translateY(-1px); box-shadow:0 4px 12px rgba(227,27,35,.5); }
-.dash-nav a.nav-dm2 { background:#e31b23; color:#fff; border-color:#e31b23; }
-.dash-nav a.nav-dm2:hover { background:#e31b23; transform:translateY(-1px); box-shadow:0 4px 12px rgba(227,27,35,.5); }
+.dash-nav a.nav-cm  { background:#1e40af; color:#fff; border-color:#2563eb; }
+.dash-nav a.nav-cm:hover  { background:#2563eb; transform:translateY(-1px); box-shadow:0 4px 12px rgba(37,99,235,.5); }
+.dash-nav a.nav-dm1 { background:#2563eb; color:#fff; border-color:#3b82f6; }
+.dash-nav a.nav-dm1:hover { background:#1d4ed8; transform:translateY(-1px); box-shadow:0 4px 12px rgba(37,99,235,.5); }
+.dash-nav a.nav-dm2 { background:#1d4ed8; color:#fff; border-color:#2563eb; }
+.dash-nav a.nav-dm2:hover { background:#2563eb; transform:translateY(-1px); box-shadow:0 4px 12px rgba(37,99,235,.5); }
 .dash-nav a.nav-dm3 { background:#2f9e44; color:#fff; border-color:#2b8a3e; }
 .dash-nav a.nav-dm3:hover { background:#2b8a3e; transform:translateY(-1px); box-shadow:0 4px 12px rgba(47,158,68,.5); }
 .dash-nav a.nav-cross { background:#2a2a2a; color:#fff; border-color:#4a4d50; }
@@ -331,30 +331,30 @@ table.cnt-tbl tbody td.ctl { text-align:left; font-weight:600; color:#94989d; }
 .dash-nav a.nav-active { outline:3px solid #0f0f0f; outline-offset:2px; box-shadow:0 0 0 5px rgba(255,255,255,.15) !important; }
 
 /* ── GLOBAL LOGIN OVERLAY ── */
-#gbl-login-overlay{position:fixed;inset:0;z-index:99999;background:linear-gradient(135deg,#0e0b0c 0%,#1f1a1b 50%,#b3141f 100%);display:flex;align-items:center;justify-content:center;padding:16px}
+#gbl-login-overlay{position:fixed;inset:0;z-index:99999;background:linear-gradient(135deg,#020617 0%,#0f172a 45%,#1e3a8a 100%);display:flex;align-items:center;justify-content:center;padding:16px}
 #gbl-login-overlay.hidden{display:none}
-.gbl-login-card{width:100%;max-width:440px;background:#1f191a;border:1px solid #b3141f;border-radius:20px;padding:40px 36px;box-shadow:0 25px 60px rgba(0,0,0,.6),0 0 0 1px rgba(145,152,159,.08)}
+.gbl-login-card{width:100%;max-width:440px;background:#0f172a;border:1px solid #1e3a8a;border-radius:20px;padding:40px 36px;box-shadow:0 25px 60px rgba(0,0,0,.6),0 0 0 1px rgba(59,130,246,.15)}
 .gbl-login-logo{text-align:center;margin-bottom:28px}
 .gbl-login-logo-icon{font-size:40px;display:block;margin-bottom:8px}
 .gbl-login-logo-title{font-size:22px;font-weight:900;color:#fafafa;letter-spacing:-.02em}
-.gbl-login-logo-sub{font-size:12px;color:#73787c;margin-top:4px;font-weight:500}
-.gbl-login-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(145,152,159,.1);border:1px solid rgba(145,152,159,.25);border-radius:20px;padding:3px 12px;font-size:10px;font-weight:700;color:#91989f;letter-spacing:.04em;margin-top:8px}
-.gbl-login-divider{height:1px;background:linear-gradient(90deg,transparent,#b3141f,transparent);margin:24px 0}
+.gbl-login-logo-sub{font-size:12px;color:#94a3b8;margin-top:4px;font-weight:500}
+.gbl-login-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.3);border-radius:20px;padding:3px 12px;font-size:10px;font-weight:700;color:#60a5fa;letter-spacing:.04em;margin-top:8px}
+.gbl-login-divider{height:1px;background:linear-gradient(90deg,transparent,#1e3a8a,transparent);margin:24px 0}
 .gbl-login-field{margin-bottom:16px}
-.gbl-login-label{display:block;font-size:11px;font-weight:700;color:#a2a6aa;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
-.gbl-login-input{width:100%;padding:11px 14px;background:#31282a;border:1px solid #414447;border-radius:8px;font-size:13px;color:#f4f5f6;outline:none;transition:border-color .15s,box-shadow .15s;font-family:inherit}
-.gbl-login-input:focus{border-color:#91989f;box-shadow:0 0 0 3px rgba(145,152,159,.12)}
-.gbl-login-input::placeholder{color:#54585c}
+.gbl-login-label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.gbl-login-input{width:100%;padding:11px 14px;background:#1e293b;border:1px solid #334155;border-radius:8px;font-size:13px;color:#f4f5f6;outline:none;transition:border-color .15s,box-shadow .15s;font-family:inherit}
+.gbl-login-input:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.25)}
+.gbl-login-input::placeholder{color:#64748b}
 .gbl-login-role-wrap{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px}
-.gbl-role-btn{padding:9px 8px;border-radius:8px;border:2px solid #31282a;background:#1a1a1a;color:#73787c;font-size:11px;font-weight:700;cursor:pointer;text-align:center;transition:all .15s}
-.gbl-role-btn:hover{border-color:#414447;color:#a2a6aa}
-.gbl-role-btn.selected{border-color:#91989f;background:#201a1b;color:#91989f}
-.gbl-login-btn{width:100%;padding:13px;background:linear-gradient(135deg,#e31b23,#b3141f);border:none;border-radius:10px;color:#fff;font-size:14px;font-weight:800;cursor:pointer;letter-spacing:.02em;transition:all .2s;box-shadow:0 4px 14px rgba(227,27,35,.4)}
-.gbl-login-btn:hover{background:linear-gradient(135deg,#e31b23,#e31b23);transform:translateY(-1px);box-shadow:0 6px 20px rgba(227,27,35,.5)}
+.gbl-role-btn{padding:9px 8px;border-radius:8px;border:2px solid #1e293b;background:#090d16;color:#64748b;font-size:11px;font-weight:700;cursor:pointer;text-align:center;transition:all .15s}
+.gbl-role-btn:hover{border-color:#334155;color:#94a3b8}
+.gbl-role-btn.selected{border-color:#3b82f6;background:#172554;color:#60a5fa}
+.gbl-login-btn{width:100%;padding:13px;background:linear-gradient(135deg,#2563eb,#1d4ed8);border:none;border-radius:10px;color:#fff;font-size:14px;font-weight:800;cursor:pointer;letter-spacing:.02em;transition:all .2s;box-shadow:0 4px 14px rgba(37,99,235,.4)}
+.gbl-login-btn:hover{background:linear-gradient(135deg,#3b82f6,#2563eb);transform:translateY(-1px);box-shadow:0 6px 20px rgba(37,99,235,.5)}
 .gbl-login-error{background:#1c0a00;border:1px solid #7c2d12;border-radius:8px;padding:10px 14px;font-size:12px;color:#fb923c;margin-bottom:14px;display:none;text-align:center}
 .gbl-login-error.visible{display:block}
-.gbl-login-footer{text-align:center;margin-top:20px;font-size:10px;color:#414447}
-#gbl-user-badge{position:fixed;top:12px;right:16px;z-index:9999;display:none;align-items:center;gap:8px;background:#1f191a;border:1px solid #e31b23;border-radius:20px;padding:5px 14px 5px 10px;box-shadow:0 2px 12px rgba(0,0,0,.4)}
+.gbl-login-footer{text-align:center;margin-top:20px;font-size:10px;color:#64748b}
+#gbl-user-badge{position:fixed;top:12px;right:16px;z-index:9999;display:none;align-items:center;gap:8px;background:#0f172a;border:1px solid #2563eb;border-radius:20px;padding:5px 14px 5px 10px;box-shadow:0 2px 12px rgba(0,0,0,.4)}
 #gbl-user-badge.visible{display:flex}
 .gbl-badge-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;flex-shrink:0}
 .gbl-badge-name{font-size:11px;font-weight:700;color:#e7e9eb}
@@ -479,7 +479,7 @@ table.cnt-tbl tbody td.ctl { text-align:left; font-weight:600; color:#94989d; }
   <!-- Save + Scan buttons -->
   <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px">
     <button onclick="alSavePaths()" style="padding:7px 16px;background:#97d7c5;color:#fff;border:none;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer">&#x1F4BE; Save Paths</button>
-    <button onclick="alScan()" style="padding:7px 16px;background:#b3141f;color:#fff;border:none;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer">&#x1F50D; Scan for Latest Files</button>
+    <button onclick="alScan()" style="padding:7px 16px;background:#2563eb;color:#fff;border:none;border-radius:7px;font-size:11px;font-weight:700;cursor:pointer">&#x1F50D; Scan for Latest Files</button>
     <button id="alLoadBtn" onclick="alLoadBoth()" style="padding:7px 16px;background:#059669;color:#fff;border:none;border-radius:7px;font-size:12px;font-weight:800;cursor:pointer;display:none">&#x26A1; Load Both Files Now</button>
   </div>
 
@@ -540,15 +540,15 @@ table.cnt-tbl tbody td.ctl { text-align:left; font-weight:600; color:#94989d; }
       </div>
     </div>
     <div class="agg-wrap" id="aggRef" style="border-color:#27292d;">
-      <div class="agg-head" style="background:#131619;border-color:#27292d;color:#e31b23;">
+      <div class="agg-head" style="background:#0f172a;border-color:#1e3a8a;color:#2563eb;">
         &#x1F4CA; REF &mdash; Tables with Source &amp; Target Counts
-        <span class="agg-badge" id="aggRefCount" style="background:#1c1e21;color:#e31b23;border:1px solid #27292d;">0 tables</span>
+        <span class="agg-badge" id="aggRefCount" style="background:#0c192c;color:#2563eb;border:1px solid #1e3a8a;">0 tables</span>
       </div>
       <div class="agg-scroll">
         <table>
-          <thead><tr style="background:#131619;">
-            <th style="color:#e31b23">#</th>
-            <th style="color:#e31b23">Table Name</th>
+          <thead><tr style="background:#0f172a;">
+            <th style="color:#2563eb">#</th>
+            <th style="color:#2563eb">Table Name</th>
             <th style="text-align:right;color:#059669">Source Count</th>
             <th style="text-align:right;color:#92400e">Target Count</th>
           </tr></thead>
@@ -663,7 +663,7 @@ table.cnt-tbl tbody td.ctl { text-align:left; font-weight:600; color:#94989d; }
 <div class="action-bar">
   <button class="btn btn-run"   id="btnRun"   disabled>&#9654;&nbsp; Run Mock 0 Analysis</button>
   <button class="btn btn-reset" id="btnReset" disabled>&#10005;&nbsp; Reset Mock 0</button>
-  <button class="btn btn-reset" id="btnRefresh" onclick="if(refData&&refData.length)runAnalysis()" style="background:#b3141f;border-color:#b3141f;color:#fff;display:none">&#x21BB;&nbsp; Refresh Analysis</button>
+  <button class="btn btn-reset" id="btnRefresh" onclick="if(refData&&refData.length)runAnalysis()" style="background:#2563eb;border-color:#2563eb;color:#fff;display:none">&#x21BB;&nbsp; Refresh Analysis</button>
   <span class="status-msg" id="statusMsg"></span>
 </div>
 
@@ -700,7 +700,7 @@ table.cnt-tbl tbody td.ctl { text-align:left; font-weight:600; color:#94989d; }
       </div>
       <div style="margin-left:auto;display:flex;gap:16px;flex-wrap:wrap">
         <div style="text-align:center">
-          <div style="font-size:22px;font-weight:800;color:#e31b23" id="kExp">0</div>
+          <div style="font-size:22px;font-weight:800;color:#38bdf8" id="kExp">0</div>
           <div style="font-size:10px;font-weight:700;color:#7a7f83;text-transform:uppercase">EXP Tables</div>
         </div>
         <div style="text-align:center">
@@ -736,8 +736,8 @@ table.cnt-tbl tbody td.ctl { text-align:left; font-weight:600; color:#94989d; }
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px">
         <!-- REF Total -->
         <div style="border:1px solid #27292d;border-radius:10px;padding:12px 14px;background:#131619;text-align:center">
-          <div style="font-size:22px;font-weight:800;color:#e31b23;line-height:1.1" id="rb-refTotal">—</div>
-          <div style="font-size:11px;font-weight:700;color:#e31b23;margin-top:3px">REF Total</div>
+          <div style="font-size:22px;font-weight:800;color:#2563eb;line-height:1.1" id="rb-refTotal">—</div>
+          <div style="font-size:11px;font-weight:700;color:#2563eb;margin-top:3px">REF Total</div>
           <div style="font-size:10px;color:#7b8185;margin-top:2px">Reference tables</div>
         </div>
         <!-- Matched in Both -->
@@ -747,9 +747,9 @@ table.cnt-tbl tbody td.ctl { text-align:left; font-weight:600; color:#94989d; }
           <div style="font-size:10px;color:#7b8185;margin-top:2px">In REF + EXP + IMP &nbsp;<span id="rb-bothPct" style="font-weight:700">(0%)</span></div>
         </div>
         <!-- Matched Export only -->
-        <div style="border:1px solid #1d2124;border-radius:10px;padding:12px 14px;background:#131313;text-align:center">
-          <div style="font-size:22px;font-weight:800;color:#e31b23;line-height:1.1" id="rb-expMatched">—</div>
-          <div style="font-size:11px;font-weight:700;color:#e31b23;margin-top:3px">↗ Matched in Export</div>
+        <div style="border:1px solid #1e3a8a;border-radius:10px;padding:12px 14px;background:#0c192c;text-align:center">
+          <div style="font-size:22px;font-weight:800;color:#38bdf8;line-height:1.1" id="rb-expMatched">—</div>
+          <div style="font-size:11px;font-weight:700;color:#38bdf8;margin-top:3px">↗ Matched in Export</div>
           <div style="font-size:10px;color:#7b8185;margin-top:2px">REF found in EXP &nbsp;<span id="rb-expPct" style="font-weight:700">(0%)</span></div>
         </div>
         <!-- Matched Import only -->
@@ -779,7 +779,7 @@ table.cnt-tbl tbody td.ctl { text-align:left; font-weight:600; color:#94989d; }
     <div class="sum-block-title">&#x1F504; ② Source Table — Match &amp; Mismatch with Export &amp; Import</div>
     <div class="kpi-mini-row">
       <div class="kpi-mini" style="border-color:#27292d">
-        <div class="kmi-val" style="color:#e31b23" id="kSTok">0</div>
+        <div class="kmi-val" style="color:#2563eb" id="kSTok">0</div>
         <div class="kmi-lbl">Src = Tgt &#x2714;</div>
         <div class="kmi-sub">Source equals Target</div>
       </div>
@@ -788,8 +788,8 @@ table.cnt-tbl tbody td.ctl { text-align:left; font-weight:600; color:#94989d; }
         <div class="kmi-lbl">Src &ne; Tgt &#x2718;</div>
         <div class="kmi-sub">Source differs from Target</div>
       </div>
-      <div class="kpi-mini" style="border-color:#313539">
-        <div class="kmi-val" style="color:#d71920" id="kEIok">0</div>
+      <div class="kpi-mini" style="border-color:#1e3a8a">
+        <div class="kmi-val" style="color:#38bdf8" id="kEIok">0</div>
         <div class="kmi-lbl">EXP = IMP &#x2714;</div>
         <div class="kmi-sub">Export equals Import</div>
       </div>
@@ -801,7 +801,7 @@ table.cnt-tbl tbody td.ctl { text-align:left; font-weight:600; color:#94989d; }
     </div>
     <div class="recon-cards-grid">
       <div class="recon-card">
-        <div class="rc-head" style="background:#131619;border-color:#27292d;color:#e31b23">REF Source vs Export</div>
+        <div class="rc-head" style="background:#0f172a;border-color:#1e3a8a;color:#2563eb">REF Source vs Export</div>
         <div class="rc-body">
           <div class="rc-row"><span class="rc-lbl">&#x2714; Matched Tables</span><span class="rc-val rv-ok" id="r-srcInExp">—</span></div>
           <div class="rc-row"><span class="rc-lbl">&#x2718; Missing in Export</span><span class="rc-val rv-fail" id="r-srcMissExp">—</span></div>
@@ -817,7 +817,7 @@ table.cnt-tbl tbody td.ctl { text-align:left; font-weight:600; color:#94989d; }
         </div>
       </div>
       <div class="recon-card">
-        <div class="rc-head" style="background:#131313;border-color:#1d2124;color:#e31b23">REF Target vs Export</div>
+        <div class="rc-head" style="background:#0c192c;border-color:#1e3a8a;color:#38bdf8">REF Target vs Export</div>
         <div class="rc-body">
           <div class="rc-row"><span class="rc-lbl">&#x2714; Matched Tables</span><span class="rc-val rv-ok" id="r-tgtInExp">—</span></div>
           <div class="rc-row"><span class="rc-lbl">&#x2718; Missing in Export</span><span class="rc-val rv-fail" id="r-tgtMissExp">—</span></div>
@@ -860,11 +860,11 @@ table.cnt-tbl tbody td.ctl { text-align:left; font-weight:600; color:#94989d; }
     <div class="sum-block-title">&#x1F522; ③ Count Validation — Source &amp; Target vs Export &amp; Import</div>
     <div class="var-banners">
       <div class="var-item" style="border-color:#27292d;background:#131619">
-        <div class="var-num" style="color:#e31b23" id="cv-srcTotal">—</div>
+        <div class="var-num" style="color:#2563eb" id="cv-srcTotal">—</div>
         <div class="var-lbl">REF Source Total</div>
       </div>
-      <div class="var-item" style="border-color:#1d2124;background:#131313">
-        <div class="var-num" style="color:#e31b23" id="cv-expTotal">—</div>
+      <div class="var-item" style="border-color:#1e3a8a;background:#0c192c">
+        <div class="var-num" style="color:#38bdf8" id="cv-expTotal">—</div>
         <div class="var-lbl">Export Total</div>
       </div>
       <div class="var-item" style="border-color:#49341c;background:#21180d">
@@ -1244,7 +1244,7 @@ function onLoaded(rows,filename,kind){
     document.getElementById('expTables').textContent=Object.keys(aggExp).length;
     document.getElementById('expRows').textContent=rows.length;
     document.getElementById('csExp').style.display='block';
-    renderAggTable('aggExpBody','aggExpCount','aggExp',aggExp,'EXP','#e31b23','#18181a');
+    renderAggTable('aggExpBody','aggExpCount','aggExp',aggExp,'EXP','#38bdf8','#0c192c');
 
     var aggImp=aggregateByType(rows,'IMP',tc2);
     document.getElementById('impTables').textContent=Object.keys(aggImp).length;
@@ -2534,7 +2534,7 @@ function alSavePaths(){
 }
 
 function alScan(){
-  alSetStatus('🔍 Scanning…','#b3141f');
+  alSetStatus('🔍 Scanning…','#2563eb');
   alSavePaths(); /* always push latest config first */
   setTimeout(function(){
     fetch(_AL_BRIDGE+'/scan?cycle='+_AL_CYCLE)
@@ -2620,7 +2620,7 @@ function alInjectFile(blob, filename, kind){
 
 /* ── alLoadBoth: fully sequential, promise-based — no race conditions ── */
 function alLoadBoth(){
-  alSetStatus('⏳ Connecting to bridge…','#b3141f');
+  alSetStatus('⏳ Connecting to bridge…','#2563eb');
   var loadBtn = document.getElementById('alLoadBtn');
   if(loadBtn) loadBtn.disabled = true;
 
