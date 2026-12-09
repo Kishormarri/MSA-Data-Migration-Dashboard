@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-<title>Data Migration Cycle 1 Dashboard â€” Table Comparison Analysis</title>
+<title>Mock 0 Dashboard â€” Table Comparison Analysis</title>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -420,16 +420,14 @@ table.cnt-tbl tbody td.ctl { text-align:left; font-weight:600; color:#475569; }
 <!-- NAV BAR -->
 <nav class="dash-nav">
   <span class="dash-nav-label">&#x1F4CA; Dashboards:</span>
-  <a href="MSA_DM1_Dashboard.html" class="nav-dm1 nav-active">&#x1F5C2; Data Migration Cycle 1 Dashboard</a>
-  <a href="MSA_DM2_Dashboard.html" class="nav-dm2">&#x1F5C3; Data Migration Cycle 2 Dashboard</a>
-  <a href="MSA_DM3_Dashboard.html" class="nav-dm3">&#x1F5C4; Data Migration Cycle 3 Dashboard</a>
+  <a href="MSA_DM1_Dashboard.html" class="nav-dm1 nav-active">&#x1F5C2; Mock 0 Dashboard</a>
   <a href="MSA_CrossCycle_Summary.html" class="nav-cross">&#x1F4CA; Data Migration Cycles</a>
 </nav>
 
 
 <!-- HEADER -->
 <div class="page-header">
-  <h1>&#x1F4CA; Data Migration Cycle 1 Dashboard &mdash; Table Comparison Analysis</h1>
+  <h1>&#x1F4CA; Mock 0 Dashboard &mdash; Table Comparison Analysis</h1>
   <p>Upload the Reference Table List and the combined Export/Import data file. The tool automatically identifies matched and unmatched tables, compares record counts, and highlights reconciliation gaps.</p>
   <div class="header-tags">
     <span class="htag">Reference List (REF)</span>
@@ -663,8 +661,8 @@ table.cnt-tbl tbody td.ctl { text-align:left; font-weight:600; color:#475569; }
 
 <!-- ACTION BAR -->
 <div class="action-bar">
-  <button class="btn btn-run"   id="btnRun"   disabled>&#9654;&nbsp; Run Cycle 1 Analysis</button>
-  <button class="btn btn-reset" id="btnReset" disabled>&#10005;&nbsp; Reset Cycle 1</button>
+  <button class="btn btn-run"   id="btnRun"   disabled>&#9654;&nbsp; Run Mock 0 Analysis</button>
+  <button class="btn btn-reset" id="btnReset" disabled>&#10005;&nbsp; Reset Mock 0</button>
   <button class="btn btn-reset" id="btnRefresh" onclick="if(refData&&refData.length)runAnalysis()" style="background:#0f766e;border-color:#0f766e;color:#fff;display:none">&#x21BB;&nbsp; Refresh Analysis</button>
   <span class="status-msg" id="statusMsg"></span>
 </div>
@@ -677,7 +675,7 @@ table.cnt-tbl tbody td.ctl { text-align:left; font-weight:600; color:#475569; }
     <span style="font-size:20px">⚠️</span>
     <div style="flex:1">
       <strong style="font-size:13px;color:#92400e">Stale data detected — Export &amp; Import counts may be incorrect (showing as 1)</strong>
-      <div style="font-size:11px;color:#92400e;margin-top:3px">The previously saved analysis used an older version. Please re-upload your files and click <strong>Run Cycle 1 Analysis</strong> to get correct Export / Import record counts.</div>
+      <div style="font-size:11px;color:#92400e;margin-top:3px">The previously saved analysis used an older version. Please re-upload your files and click <strong>Run Mock 0 Analysis</strong> to get correct Export / Import record counts.</div>
     </div>
     <button onclick="document.getElementById('staleWarning').style.display='none'" style="padding:6px 14px;font-size:11px;font-weight:700;border-radius:6px;border:1px solid #f59e0b;background:#fef3c7;color:#92400e;cursor:pointer">Dismiss</button>
   </div>
@@ -1103,7 +1101,7 @@ table.cnt-tbl tbody td.ctl { text-align:left; font-weight:600; color:#475569; }
 
 </div><!-- /resultsSection -->
 </div><!-- /wrap -->
-<footer>Made with IBM Bob &mdash; Data Migration Cycle 1 Dashboard</footer>
+<footer>Made with IBM Bob &mdash; Mock 0 Dashboard</footer>
 
 <script>
 /* Ã¢â€¢ÂÃ¢â€¢Â STATE Ã¢â€¢ÂÃ¢â€¢Â */
@@ -1255,6 +1253,8 @@ function onLoaded(rows,filename,kind){
     renderAggTable('aggImpBody','aggImpCount','aggImp',aggImp,'IMP','#059669','#d1fae5');
   }
   setStatus(''); checkReady();
+  /* Persist the raw parsed rows (IndexedDB — localStorage is too small for large files) */
+  if(!_idbRestoring) _idbPut(kind,filename,rows);
   /* Save upload state immediately so switching tabs doesn't lose the uploaded files */
   saveUploadState();
 
@@ -1428,6 +1428,8 @@ function setStatus(msg,err){
 }
 
 document.getElementById('btnReset').addEventListener('click',function(){
+  _idbDel('ref'); _idbDel('exp');
+  document.getElementById('fnRef').textContent=''; document.getElementById('fnExp').textContent='';
   refData=expData=impData=null; _eiTableData=[]; _s1Data=[]; _s2Data=[];
   _refTableCol=null; _refSrcCol=null; _refTgtCol=null;
   ['fileRef','fileExp'].forEach(function(id){ document.getElementById(id).value=''; });
@@ -2213,7 +2215,7 @@ function saveSession(){
   }
 
   if (window.location.search.indexOf('auto=true') !== -1) {
-    var nextUrl = _AL_CYCLE === 'DM1' ? 'MSA_DM2_Dashboard.html?auto=true' : (_AL_CYCLE === 'DM2' ? 'MSA_DM3_Dashboard.html?auto=true' : 'MSA_CrossCycle_Summary.html?auto_done=true');
+    var nextUrl = 'MSA_CrossCycle_Summary.html?auto_done=true';
     setTimeout(function() {
       window.location.href = nextUrl;
     }, 1500);
@@ -2390,7 +2392,7 @@ document.getElementById('btnReset').addEventListener('click', function(){
     var existing=raw?JSON.parse(raw):{};
     /* keep file badge info, wipe result fields */
     var keep={fnRef:existing.fnRef,fnExp:existing.fnExp,fbRefVisible:existing.fbRefVisible,fbExpVisible:existing.fbExpVisible,dzRefHidden:existing.dzRefHidden,dzExpHidden:existing.dzExpHidden,csRefVisible:existing.csRefVisible,csExpVisible:existing.csExpVisible,csImpVisible:existing.csImpVisible,refTables:existing.refTables,refRows:existing.refRows,expTables:existing.expTables,expRows:existing.expRows,impTables:existing.impTables,impRows:existing.impRows,aggRefVisible:existing.aggRefVisible,aggExpVisible:existing.aggExpVisible,aggImpVisible:existing.aggImpVisible,aggRefCount:existing.aggRefCount,aggExpCount:existing.aggExpCount,aggImpCount:existing.aggImpCount,aggRefBody:existing.aggRefBody,aggExpBody:existing.aggExpBody,aggImpBody:existing.aggImpBody};
-    localStorage.setItem(_SESSION_KEY,JSON.stringify(keep));
+    localStorage.removeItem(_SESSION_KEY); /* Reset clears uploaded-file info too (file data is removed from IndexedDB) */
   }catch(ex){ localStorage.removeItem(_SESSION_KEY); }
 });
 
@@ -2417,6 +2419,56 @@ function goToOverview(e){
 
 /* Restore on page load */
 restoreSession();
+
+/* ── Uploaded-file persistence (IndexedDB) — keeps REF / EXP data when navigating between pages ── */
+var _idbRestoring=false;
+var _IDB_NAME='MSA_DM1_Uploads', _IDB_STORE='files';
+function _idbOpen(cb){
+  try{
+    var rq=indexedDB.open(_IDB_NAME,1);
+    rq.onupgradeneeded=function(){ rq.result.createObjectStore(_IDB_STORE); };
+    rq.onsuccess=function(){ cb(rq.result); };
+    rq.onerror=function(){ cb(null); };
+  }catch(e){ cb(null); }
+}
+function _idbPut(kind,filename,rows){
+  _idbOpen(function(db){
+    if(!db) return;
+    try{
+      var tx=db.transaction(_IDB_STORE,'readwrite');
+      tx.objectStore(_IDB_STORE).put({filename:filename,rows:rows},kind);
+      tx.oncomplete=function(){ db.close(); };
+      tx.onerror=function(){ db.close(); };
+    }catch(e){ db.close(); }
+  });
+}
+function _idbDel(kind){
+  _idbOpen(function(db){
+    if(!db) return;
+    try{
+      var tx=db.transaction(_IDB_STORE,'readwrite');
+      tx.objectStore(_IDB_STORE).delete(kind);
+      tx.oncomplete=function(){ db.close(); };
+      tx.onerror=function(){ db.close(); };
+    }catch(e){ db.close(); }
+  });
+}
+function _idbGet(kind,cb){
+  _idbOpen(function(db){
+    if(!db){ cb(null); return; }
+    try{
+      var rq=db.transaction(_IDB_STORE,'readonly').objectStore(_IDB_STORE).get(kind);
+      rq.onsuccess=function(){ db.close(); cb(rq.result||null); };
+      rq.onerror=function(){ db.close(); cb(null); };
+    }catch(e){ db.close(); cb(null); }
+  });
+}
+_idbGet('ref',function(r){
+  if(r&&r.rows&&r.rows.length&&!refData){ _idbRestoring=true; onLoaded(r.rows,r.filename,'ref'); _idbRestoring=false; }
+  _idbGet('exp',function(e){
+    if(e&&e.rows&&e.rows.length&&!expData){ _idbRestoring=true; onLoaded(e.rows,e.filename,'exp'); _idbRestoring=false; }
+  });
+});
 
 /* ════════════════════════════════════════════════════════
    AUTO-LOAD — File Watcher Bridge (http://localhost:5002)
@@ -2642,7 +2694,7 @@ var _GBL_USERS=[
   {user:'msa_mgr', passHash:_h('Admin'), role:'manager', display:'MSA Manager'},
   {user:'analyst1',   passHash:_h('Admin'), role:'analyst', display:'Migration Analyst'},
   {user:'viewer',     passHash:_h('Admin'), role:'viewer',  display:'Read-Only Viewer'},
-  {user:'dm1_team',   passHash:_h('Admin'), role:'analyst', display:'DM1 Team'},
+  {user:'dm1_team',   passHash:_h('Admin'), role:'analyst', display:'Mock 0 Team'},
   {user:'dm2_team',   passHash:_h('Admin'), role:'analyst', display:'DM2 Team'},
   {user:'dm3_team',   passHash:_h('Admin'), role:'analyst', display:'DM3 Team'}
 ];
@@ -2783,7 +2835,7 @@ function gblLogout(){
             btn.style.fontWeight = '700';
             btn.style.fontSize = '13px';
             btn.onclick = function() {
-              var nextUrl = _AL_CYCLE === 'DM1' ? 'MSA_DM2_Dashboard.html?auto=true' : (_AL_CYCLE === 'DM2' ? 'MSA_DM3_Dashboard.html?auto=true' : 'MSA_CrossCycle_Summary.html?auto_done=true');
+              var nextUrl = 'MSA_CrossCycle_Summary.html?auto_done=true';
               window.location.href = nextUrl;
             };
             overlay.appendChild(btn);

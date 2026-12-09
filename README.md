@@ -1,6 +1,8 @@
-# 📊 MSA Project — SAP Data Migration Dashboard Suite
+﻿# 📊 MSA Project — SAP Data Migration Dashboard Suite
 
 A high-performance, interactive, client-side analytics and table reconciliation platform built for the **MSA Project** SAP Data Migration cycles (DM1, DM2, DM3).
+
+> **Current phase: Mock 0 only.** Only the Mock 0 dashboard (`MSA_DM1_Dashboard.html`) and the summary are visible. DM2/DM3 are hidden from the UI; their dashboard files remain in the folder but are not linked. To re-enable, add their entries back to the `CYCLES` array in `MSA_CrossCycle_Summary.html` and restore the nav links.
 
 ---
 
