@@ -542,6 +542,9 @@ footer { margin-top:44px; padding-top:14px; border-top:1px solid #1e293b; text-a
       <span id="rowCountBadge" style="font-size:11px;font-weight:700;color:#60a5fa;margin-left:auto">0 rows</span>
     </div>
 
+    <div id="colDetectInfo" style="font-size:11px;color:#94a3b8;margin:-6px 0 10px 2px"></div>
+
+
     <!-- Table -->
     <div class="set-tscroll">
       <table>
@@ -611,51 +614,84 @@ var MODULE_CANDS = [
 ];
 var TYPE_CANDS = ['TYPE', 'RECORD_TYPE', 'FILE_TYPE', 'DATA_TYPE', 'CATEGORY', 'DIRECTION'];
 
+/* Canonical key: NBSP/zero-width -> space, collapse whitespace, trim, UPPER.
+   Used for headers AND for Type / Module / Table values so that
+   'MM', 'MM ' and 'mm' always land in the same aggregation bucket. */
+function cleanKey(v){
+  return String(v === null || v === undefined ? '' : v)
+    .replace(/[\u00A0\u200B\uFEFF]/g, ' ').replace(/\s+/g, ' ').trim().toUpperCase();
+}
+
+/* Returns the ACTUAL header key whose cleaned form equals a candidate. */
 function detectCol(hdrs, cands){
   for(var i=0; i<cands.length; i++){
-    if(hdrs.indexOf(cands[i].toUpperCase()) !== -1) return cands[i].toUpperCase();
+    var c = cleanKey(cands[i]);
+    for(var j=0; j<hdrs.length; j++){
+      if(cleanKey(hdrs[j]) === c) return hdrs[j];
+    }
+  }
+  return null;
+}
+
+/* First header (in sheet order) that contains `needle` and none of `avoid`. */
+function findHdr(hdrs, needle, avoid){
+  for(var i=0; i<hdrs.length; i++){
+    var u = cleanKey(hdrs[i]);
+    if(u.indexOf(needle) === -1) continue;
+    var bad = false;
+    for(var k=0; avoid && k<avoid.length; k++){ if(u.indexOf(avoid[k]) !== -1){ bad = true; break; } }
+    if(!bad) return hdrs[i];
   }
   return null;
 }
 
 function detectTableColSmart(hdrs, filename){
-  var exact = detectCol(hdrs, CANDS.table);
-  if(exact) return exact;
-  for(var i=0; i<hdrs.length; i++){
-    if(hdrs[i].toUpperCase().indexOf('TABLE') !== -1) return hdrs[i];
-  }
-  for(var j=0; j<hdrs.length; j++){
-    if(hdrs[j].toUpperCase().indexOf('OBJECT') !== -1) return hdrs[j];
-  }
-  return hdrs[0] || 'TABLE';
+  return detectCol(hdrs, CANDS.table)
+    || findHdr(hdrs, 'TABLE', ['SELECTION','TYPE'])
+    || findHdr(hdrs, 'TABLE')
+    || findHdr(hdrs, 'OBJECT', ['DATA OBJECT'])
+    || findHdr(hdrs, 'OBJECT')
+    || hdrs[0] || 'TABLE';
 }
 
 function detectModuleCol(hdrs){
-  var exact = detectCol(hdrs, MODULE_CANDS);
-  if(exact) return exact;
-  for(var i=0; i<hdrs.length; i++){
-    var u = hdrs[i].toUpperCase();
-    if(u.indexOf('MOD') !== -1 || u.indexOf('AREA') !== -1 || u.indexOf('COMP') !== -1) return hdrs[i];
-  }
-  return null;
+  return detectCol(hdrs, MODULE_CANDS)
+    || findHdr(hdrs, 'MODULE')
+    || findHdr(hdrs, 'AREA')
+    || findHdr(hdrs, 'COMP')
+    || findHdr(hdrs, 'MOD');
 }
 
 function detectTypeCol(hdrs){
-  var exact = detectCol(hdrs, TYPE_CANDS);
-  if(exact) return exact;
-  for(var i=0; i<hdrs.length; i++){
-    var u = hdrs[i].toUpperCase();
-    if(u.indexOf('TYPE') !== -1) return hdrs[i];
-  }
-  return null;
+  return detectCol(hdrs, TYPE_CANDS)
+    || findHdr(hdrs, 'TYPE', ['SELECTION','DATA','BLOCK']);
+}
+
+function detectRecCol(hdrs){
+  return detectCol(hdrs, COUNT_CANDS)
+    || findHdr(hdrs, 'RECORD', ['TYPE'])
+    || findHdr(hdrs, 'ROWS')
+    || findHdr(hdrs, 'COUNT');
+}
+
+/* Canonical Type: values starting with EXP (or just E) -> 'EXP'; starting with IMP (or just I) -> 'IMP'.
+   Blank stays 'UNKNOWN' (it must NOT be silently counted as EXP). */
+function canonType(v){
+  var c = cleanKey(v);
+  if(!c) return 'UNKNOWN';
+  if(c === 'E' || c.indexOf('EXP') === 0) return 'EXP';
+  if(c === 'I' || c.indexOf('IMP') === 0) return 'IMP';
+  return c;
 }
 
 function toNum(v){
   if(v === null || v === undefined || v === '') return 0;
-  if(typeof v === 'number') return v;
-  var s = String(v).replace(/,/g, '').trim();
-  var n = parseFloat(s);
-  return isNaN(n) ? 0 : n;
+  if(typeof v === 'number') return isFinite(v) ? v : 0;
+  var s = String(v).replace(/[,\s\u00A0]/g, '');
+  var neg = /^\(.*\)$/.test(s);
+  var n = parseFloat(s.replace(/[()]/g, ''));
+  if(isNaN(n)) return 0;
+  return neg ? -n : n;
 }
 
 function esc(s){
@@ -708,8 +744,14 @@ function readAndProcessFile(file, targetType){
     r.onload = function(e){
       try{
         var wb = XLSX.read(e.target.result, { type: 'array', dense: true });
-        var ws = wb.Sheets[wb.SheetNames[0]];
-        var aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+        /* Pick the sheet whose header row best matches Type/Module/Table/Records
+           (not blindly sheet 1 — cover/notes sheets would break aggregation). */
+        var aoa = null, bestScore = -1;
+        for(var si=0; si<wb.SheetNames.length; si++){
+          var a = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[si]], { header: 1, defval: '' });
+          var sc = scoreHeaderRow(a[findHeaderRow(a)] || []);
+          if(sc > bestScore){ bestScore = sc; aoa = a; }
+        }
         var norm = normaliseAoa(aoa);
         if(targetType === 'ref') onRefFileLoaded(norm, file.name);
         else onExpFileLoaded(norm, file.name);
@@ -727,13 +769,43 @@ function readAndProcessFile(file, targetType){
   }
 }
 
+/* Score a candidate header row: +1 for each of Type / Module / Table / Records found. */
+function scoreHeaderRow(row){
+  var f = {};
+  for(var j=0; j<row.length; j++){
+    var u = cleanKey(row[j]);
+    if(!u) continue;
+    if(u === 'TYPE' || u === 'RECORD TYPE') f.type = 1;
+    if(u.indexOf('MODULE') !== -1) f.mod = 1;
+    if(u.indexOf('TABLE') !== -1) f.tbl = 1;
+    if(u.indexOf('RECORD') !== -1 && u.indexOf('TYPE') === -1) f.rec = 1;
+  }
+  return Object.keys(f).length;
+}
+
+/* Header row is not always row 1 (title rows / blank rows above). Scan first 30 rows. */
+function findHeaderRow(aoa){
+  var best = 0, bestScore = 0;
+  for(var i=0; i<aoa.length && i<30; i++){
+    var s = scoreHeaderRow(aoa[i] || []);
+    if(s > bestScore){ bestScore = s; best = i; }
+  }
+  return bestScore >= 2 ? best : 0;
+}
+
 function normaliseAoa(aoa){
   if(!aoa || aoa.length < 2) return [];
-  var hdrs = aoa[0], hl = hdrs.length;
-  var normHdrs = new Array(hl);
-  for(var hi=0; hi<hl; hi++) normHdrs[hi] = String(hdrs[hi]||'').trim().toUpperCase();
+  var h0 = findHeaderRow(aoa);
+  var hdrs = aoa[h0], hl = hdrs.length;
+  var normHdrs = new Array(hl), seenH = {};
+  for(var hi=0; hi<hl; hi++){
+    var hn = cleanKey(hdrs[hi]) || ('COL_' + (hi+1));
+    /* duplicate header names must not overwrite each other */
+    if(seenH[hn]){ seenH[hn]++; hn = hn + '_' + seenH[hn]; } else seenH[hn] = 1;
+    normHdrs[hi] = hn;
+  }
   var out = [];
-  for(var i=1, n=aoa.length; i<n; i++){
+  for(var i=h0+1, n=aoa.length; i<n; i++){
     var row = aoa[i];
     var hasVal = false;
     for(var ci=0; ci<hl; ci++){ var cv=row[ci]; if(cv!=='' && cv!==null && cv!==undefined){ hasVal=true; break; } }
@@ -748,20 +820,26 @@ function normaliseAoa(aoa){
   return out;
 }
 
+/* Quote-aware CSV line split — "48,821,991" must stay ONE cell. */
+function splitCsvLine(line){
+  var cells = [], cur = '', q = false;
+  for(var i=0; i<line.length; i++){
+    var ch = line.charAt(i);
+    if(q){
+      if(ch === '"'){ if(line.charAt(i+1) === '"'){ cur += '"'; i++; } else q = false; }
+      else cur += ch;
+    } else if(ch === '"') q = true;
+    else if(ch === ','){ cells.push(cur); cur = ''; }
+    else cur += ch;
+  }
+  cells.push(cur);
+  return cells;
+}
+
 function parseCSV(text){
   var lines = text.split(/\r?\n/).filter(function(l){ return l.trim().length > 0; });
   if(lines.length < 2) return [];
-  var hdrs = lines[0].split(',').map(function(h){ return h.replace(/^["']|["']$/g,'').trim().toUpperCase(); });
-  var out = [];
-  for(var i=1; i<lines.length; i++){
-    var parts = lines[i].split(',');
-    var o = {};
-    for(var j=0; j<hdrs.length; j++){
-      o[hdrs[j]] = parts[j] ? parts[j].replace(/^["']|["']$/g,'').trim() : '';
-    }
-    out.push(o);
-  }
-  return out;
+  return normaliseAoa(lines.map(splitCsvLine));
 }
 
 /* ── PROCESSING ENGINE ── */
@@ -782,7 +860,7 @@ function onRefFileLoaded(rows, filename){
   var tblCol = detectTableColSmart(hdrs, filename);
   _refTableSet = {};
   for(var i=0; i<rows.length; i++){
-    var t = (rows[i][tblCol] || '').trim().toUpperCase();
+    var t = cleanKey(rows[i][tblCol]);
     if(t) _refTableSet[t] = true;
   }
   document.getElementById('fnRef').textContent = filename + ' (' + Object.keys(_refTableSet).length.toLocaleString() + ' In-Scope tables)';
@@ -798,10 +876,17 @@ function processSummaryData(){
   var filename = document.getElementById('fnMod').textContent || '';
 
   var hdrs = Object.keys(rawRows[0]);
-  var typeCol = detectTypeCol(hdrs) || 'TYPE';
+  var typeCol = detectTypeCol(hdrs);
   var modCol = detectModuleCol(hdrs);
   var tableCol = detectTableColSmart(hdrs, filename);
-  var recCol = detectCol(hdrs, COUNT_CANDS);
+  var recCol = detectRecCol(hdrs);
+  var infoEl = document.getElementById('colDetectInfo');
+  if(infoEl){
+    infoEl.innerHTML = 'Columns used &rarr; Type: <b>' + esc(typeCol || '(none)') + '</b> &bull; Module: <b>' + esc(modCol || '(none → GENERAL)')
+      + '</b> &bull; Table: <b>' + esc(tableCol) + '</b> &bull; Records: <b>' + esc(recCol || '(none → counting rows!)') + '</b>';
+    infoEl.style.color = recCol ? '#94a3b8' : '#f87171';
+    infoEl._base = infoEl.innerHTML;
+  }
 
   var groupMap = {};
   var moduleMap = {};
@@ -813,15 +898,25 @@ function processSummaryData(){
   var distinctModulesSet = {};
   var refInScopeCount = 0, refOutScopeCount = 0;
 
+  /* Same Type + Module + Table with the SAME record count = duplicate (e.g. same table
+     exported under different data objects) -> count it ONCE; different counts still add up. */
+  var seenAmt = {};
+  var dupSkipped = 0;
+
   for(var i=0; i<rawRows.length; i++){
     var r = rawRows[i];
-    var t = (r[typeCol] || 'EXP').trim().toUpperCase();
-    var m = modCol ? (r[modCol] || '').trim().toUpperCase() : '';
+    var t = typeCol ? canonType(r[typeCol]) : 'UNKNOWN';
+    var m = modCol ? cleanKey(r[modCol]) : '';
     if(!m) m = 'GENERAL';
-    var tbl = (r[tableCol] || '').trim().toUpperCase();
+    var tbl = cleanKey(r[tableCol]);
     if(!tbl) continue;
 
     var num = recCol ? (toNum(r[recCol]) || 0) : 1;
+    if(recCol){
+      var dKey = t + '|||' + m + '|||' + tbl + '|||' + num;
+      if(seenAmt[dKey]){ dupSkipped++; continue; }
+      seenAmt[dKey] = true;
+    }
     var isInRef = !!_refTableSet[tbl];
 
     totalRecords += num;
@@ -875,6 +970,8 @@ function processSummaryData(){
     if(_refTableSet[tblName]) refInScopeCount++;
     else refOutScopeCount++;
   });
+
+  if(infoEl && dupSkipped) infoEl.innerHTML = infoEl._base + ' &bull; <span style="color:#fbbf24">' + dupSkipped.toLocaleString() + ' duplicate row(s) with same Type+Module+Table+Records counted once</span>';
 
   _summaryList = Object.values(groupMap);
   _moduleMapCache = moduleMap;
@@ -1337,7 +1434,7 @@ function downloadSingleTableData(tableName, moduleName){
   var singleRows = _rawRows.filter(function(r){
     var hdrs = Object.keys(r);
     var tblCol = detectTableColSmart(hdrs, '');
-    return (r[tblCol]||'').trim().toUpperCase() === tableName;
+    return cleanKey(r[tblCol]) === tableName;
   });
   if(!singleRows.length){
     singleRows = _summaryList.filter(function(s){ return s.table === tableName; });

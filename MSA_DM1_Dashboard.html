@@ -1317,6 +1317,17 @@ function uniqueCount(rows,col){
   rows.forEach(function(r){ var v=(r[col]||'').trim().toUpperCase(); if(v) s[v]=true; });
   return Object.keys(s).length;
 }
+/* Module column of the EXP/IMP file ('Module ID' / 'Module'); null if absent. */
+function eiModCol(hdrs){
+  var c=detectCol(hdrs,['MODULE','MODULE ID','MODULE_ID','SAP_MODULE','SAP MODULE']);
+  if(c) return c;
+  for(var i=0;i<hdrs.length;i++){ if(hdrs[i].toUpperCase().indexOf('MODULE')!==-1) return hdrs[i]; }
+  return null;
+}
+/* Same Type + Module + Table with the SAME record count = duplicate (e.g. same table exported
+   under different data objects) -> counted ONCE. Different counts still add up. */
+function eiDupKey(t,m,tbl,v){ return t+'|'+m+'|'+tbl+'|'+v; }
+
 /* aggregateByType: used for upload-card preview (aggExp / aggImp panels).
    typeVal='EXP' → only EXP rows, typeVal='IMP' → only IMP rows.
    Count column: 'NUMBER OF RECORDS' (exact header in SNP export files). */
@@ -1324,14 +1335,18 @@ function aggregateByType(rows,typeVal,tableCol){
   if(!rows||!rows.length) return {};
   var hdrs=Object.keys(rows[0]);
   var cc=detectCol(hdrs,COUNT_CANDS); /* picks 'NUMBER OF RECORDS' first */
-  var map={};
+  var mc=eiModCol(hdrs);
+  var map={},seen={};
   rows.forEach(function(r){
-    var t=(r['TYPE']||'').trim().toUpperCase();
+    var t=String(r['TYPE']||'').trim().toUpperCase();
     /* Strict filter: skip any row whose TYPE is not exactly typeVal */
     if(typeVal && t!==typeVal.toUpperCase()) return;
-    var k=(r[tableCol]||'').trim().toUpperCase();
+    var k=String(r[tableCol]||'').trim().toUpperCase();
     if(!k) return;
     var v=cc?(toNum(r[cc])||0):0;
+    var dk=eiDupKey(t,mc?String(r[mc]||'').trim().toUpperCase():'',k,v);
+    if(seen[dk]) return;
+    seen[dk]=true;
     map[k]=(map[k]||0)+v;
   });
   return map;
@@ -1497,14 +1512,19 @@ function _doAnalysis(tblC,overlay){
     var eiTc=detectCol(eiHdrs,CANDS.table)||(eiHdrs[0]||'');
     /* Count column — 'NUMBER OF RECORDS' is the exact header in EXP/IMP files */
     var eiCc=detectCol(eiHdrs,COUNT_CANDS);
+    var eiMc=eiModCol(eiHdrs),eiSeenDup={};
     for(var ei=0;ei<elen;ei++){
       var er=ed[ei];
-      var et=(er['TYPE']||'').trim().toUpperCase();
+      var et=String(er['TYPE']||'').trim().toUpperCase();
       /* Skip anything that is not strictly EXP or IMP */
       if(et!=='EXP'&&et!=='IMP') continue;
-      var ek=(er[eiTc]||'').trim().toUpperCase();
+      var ek=String(er[eiTc]||'').trim().toUpperCase();
       if(!ek) continue;
       var ev=eiCc?(toNum(er[eiCc])||0):0;
+      /* Duplicate (same Type+Module+Table+Records) counts once */
+      var edk=eiDupKey(et,eiMc?String(er[eiMc]||'').trim().toUpperCase():'',ek,ev);
+      if(eiSeenDup[edk]) continue;
+      eiSeenDup[edk]=true;
       if(et==='EXP'){expMap[ek]=(expMap[ek]||0)+ev;}
       else{impMap[ek]=(impMap[ek]||0)+ev;}
     }
@@ -2232,10 +2252,27 @@ window.addEventListener('beforeunload', function(){
   }
 });
 
+/* Calc-logic version. Bump when aggregation rules change: results saved by an older
+   version are discarded and re-calculated from the uploaded files (kept in IndexedDB). */
+var _CALC_VER='2-dedupe-type-module-table-records';
+var _CALC_VER_KEY='msa_DM1_calcVer';
+var _needRerun=false;
+function _calcVerStale(){
+  try{ return localStorage.getItem(_CALC_VER_KEY)!==_CALC_VER; }catch(e){ return false; }
+}
+function _calcVerStamp(){
+  try{ localStorage.setItem(_CALC_VER_KEY,_CALC_VER); }catch(e){}
+}
+
 function restoreSession(){
   try{
     var raw=localStorage.getItem(_SESSION_KEY);
     if(!raw) return false;
+    if(_calcVerStale()){
+      /* Old aggregation results (e.g. EXP double-counted) — drop them, re-run once files are restored */
+      _needRerun=true;
+      try{localStorage.removeItem(_TABLE_KEY);}catch(e){}
+    }
     var s=JSON.parse(raw);
 
     /* Restore column detection state */
@@ -2473,6 +2510,12 @@ _idbGet('ref',function(r){
       _idbRestoring=false;
       try{ renderModuleSummary(); }catch(ex){}
     }
+    /* Re-calculate with the current aggregation rules (replaces stale saved numbers) */
+    if(_needRerun && refData && refData.length && expData && expData.length){
+      _needRerun=false;
+      try{ runAnalysis(); }catch(ex){}
+    }
+    _calcVerStamp();
   });
 });
 
