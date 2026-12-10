@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Export &amp; Import Summary — Type, Module, Table &amp; Variance Lens</title>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system,"Segoe UI",system-ui,sans-serif; font-size:14px; line-height:1.6; background:#060913; color:#c1c4c6; min-height:100vh; }
+.wrap { max-width:1400px; margin:0 auto; padding:24px 16px 60px; }
+
+/* ── NAV BAR ── */
+.dash-nav { display:flex; align-items:center; gap:8px; background:#0f172a; border:1px solid #1e3a8a; border-radius:12px; padding:10px 16px; margin-bottom:18px; flex-wrap:wrap; box-shadow:0 4px 16px rgba(0,0,0,.6); }
+.dash-nav-label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:#94a3b8; margin-right:6px; white-space:nowrap; }
+.dash-nav a { text-decoration:none; font-size:12px; font-weight:800; border-radius:8px; padding:6px 16px; border:2px solid transparent; transition:all .18s; white-space:nowrap; letter-spacing:.02em; box-shadow:0 2px 6px rgba(0,0,0,.4); display:inline-flex; align-items:center; gap:6px; }
+.dash-nav a.nav-dm1 { background:#1e293b; color:#94a3b8; border-color:#334155; }
+.dash-nav a.nav-dm1:hover { background:#2563eb; color:#fff; border-color:#3b82f6; transform:translateY(-1px); box-shadow:0 4px 12px rgba(37,99,235,.4); }
+.dash-nav a.nav-mod { background:#2563eb; color:#fff; border-color:#3b82f6; }
+.dash-nav a.nav-mod:hover { background:#1d4ed8; transform:translateY(-1px); box-shadow:0 4px 12px rgba(37,99,235,.5); }
+.dash-nav a.nav-cross { background:#1e293b; color:#94a3b8; border-color:#334155; }
+.dash-nav a.nav-cross:hover { background:#334155; color:#fff; transform:translateY(-1px); box-shadow:0 4px 12px rgba(51,65,85,.5); }
+.dash-nav a.nav-active { outline:3px solid #060913; outline-offset:2px; box-shadow:0 0 0 5px rgba(59,130,246,.25) !important; }
+
+/* Header */
+.page-header { background:linear-gradient(135deg,#0b1528 0%,#1e40af 50%,#2563eb 100%); border-radius:14px; padding:24px 30px; margin-bottom:24px; color:#fff; box-shadow:0 8px 30px rgba(37,99,235,.25); }
+.page-header h1 { font-size:20px; font-weight:800; letter-spacing:-.01em; display:flex; align-items:center; gap:10px; }
+.page-header p  { font-size:13px; margin-top:5px; opacity:.92; max-width:860px; color:#dbeafe; }
+.header-tags { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+.htag { font-size:10px; font-weight:700; border-radius:20px; padding:3px 12px; background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.25); color:#fff; }
+
+/* Section label */
+.sec-label { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:#94a3b8; margin-bottom:12px; display:flex; align-items:center; gap:8px; }
+.sec-label .sec-line { flex:1; height:1px; background:#1e293b; }
+
+/* Cards & Layout */
+.card { background:#0f172a; border:1px solid #1e3a8a; border-radius:12px; padding:18px 20px; margin-bottom:20px; box-shadow:0 4px 20px rgba(0,0,0,.4); }
+.card-title { font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.07em; color:#93c5fd; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
+
+/* Glass Lens Card */
+.glass-lens { background:rgba(15,23,42,.78); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid rgba(59,130,246,.35); border-radius:16px; padding:20px 24px; margin-bottom:24px; box-shadow:0 12px 40px rgba(0,0,0,.6), 0 0 25px rgba(37,99,235,.15); }
+.glass-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:16px; border-bottom:1px solid rgba(59,130,246,.25); padding-bottom:12px; }
+.glass-title { font-size:14px; font-weight:900; color:#f8fafc; display:flex; align-items:center; gap:8px; }
+
+/* KPI Grid */
+.kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:24px; }
+.kpi-card { background:#090d16; border:1px solid #1e3a8a; border-radius:12px; padding:14px 18px; box-shadow:0 2px 10px rgba(0,0,0,.4); }
+.kpi-lbl { font-size:10px; text-transform:uppercase; letter-spacing:.05em; color:#94a3b8; font-weight:700; }
+.kpi-val { font-size:26px; font-weight:900; margin-top:2px; line-height:1.2; }
+.kpi-sub { font-size:10px; color:#64748b; margin-top:2px; }
+
+/* Drop Zone */
+.drop-zone { border:2px dashed #2563eb; border-radius:10px; padding:20px 16px; text-align:center; cursor:pointer; transition:all .2s; position:relative; background:#090d16; }
+.drop-zone:hover, .drop-zone.over { border-color:#38bdf8; background:#172554; }
+.drop-zone input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; }
+.dz-icon { font-size:28px; margin-bottom:4px; }
+.dz-main { font-size:12px; font-weight:700; color:#e2e8f0; }
+.dz-sub  { font-size:10px; color:#94a3b8; margin-top:2px; }
+.dz-sub code { background:#1e293b; border-radius:4px; padding:1px 5px; font-size:10px; color:#60a5fa; }
+
+/* File Badge */
+.file-badge { display:none; align-items:center; gap:10px; background:#0c192c; border:1px solid #1e3a8a; border-radius:8px; padding:10px 14px; }
+.fb-icon { font-size:20px; }
+.fb-name { font-size:12px; font-weight:700; color:#f8fafc; flex:1; word-break:break-all; font-family:'Courier New',monospace; }
+.fb-change { font-size:11px; color:#38bdf8; text-decoration:underline; cursor:pointer; white-space:nowrap; flex-shrink:0; font-weight:700; }
+
+/* Buttons & Badges */
+.dl-btn-sm { padding:6px 14px; font-size:11px; font-weight:700; border-radius:6px; cursor:pointer; border:1px solid #334155; background:#1e293b; color:#e2e8f0; display:inline-flex; align-items:center; gap:5px; transition:all .15s; text-decoration:none; }
+.dl-btn-sm:hover { background:#334155; color:#fff; border-color:#64748b; }
+.dl-btn-sm.primary { background:#2563eb; color:#fff; border-color:#2563eb; }
+.dl-btn-sm.primary:hover { background:#1d4ed8; border-color:#1d4ed8; box-shadow:0 2px 8px rgba(37,99,235,.4); }
+.dl-btn-sm.success { background:#059669; color:#fff; border-color:#10b981; }
+.dl-btn-sm.success:hover { background:#047857; }
+
+/* In-Scope Badge */
+.badge-ref-ok { font-size:10px; font-weight:800; background:rgba(16,185,129,.18); color:#34d399; border:1px solid rgba(16,185,129,.35); border-radius:4px; padding:2px 7px; display:inline-flex; align-items:center; gap:4px; }
+.badge-ref-no { font-size:10px; font-weight:800; background:rgba(148,163,184,.12); color:#94a3b8; border:1px solid rgba(148,163,184,.25); border-radius:4px; padding:2px 7px; display:inline-flex; align-items:center; gap:4px; }
+
+/* Table */
+.set-tscroll { overflow-x:auto; max-height:560px; overflow-y:auto; border:1px solid #1e293b; border-radius:8px; }
+.set-tscroll table { width:100%; border-collapse:collapse; min-width:860px; font-size:12px; }
+.set-tscroll thead th { background:#0f172a; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:#93c5fd; padding:10px 12px; border-bottom:2px solid #1e3a8a; text-align:left; white-space:nowrap; position:sticky; top:0; z-index:2; }
+.set-tscroll thead th.r { text-align:right; }
+.set-tscroll thead th.c { text-align:center; }
+.set-tscroll tbody tr { border-bottom:1px solid #1e293b; transition:background .15s; }
+.set-tscroll tbody tr:hover { background:#0f172a; }
+.set-tscroll tbody tr.selected-row { background:rgba(37,99,235,.15); }
+.set-tscroll tbody td { padding:8px 12px; vertical-align:middle; color:#cbd5e1; }
+.set-tscroll tbody td.r { text-align:right; font-family:'Courier New',monospace; font-weight:700; }
+.set-tscroll tbody td.c { text-align:center; }
+
+/* Floating Selection Bar */
+.selection-bar { position:sticky; bottom:16px; z-index:100; background:#0b1329; border:1.5px solid #3b82f6; border-radius:12px; padding:12px 20px; display:none; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; box-shadow:0 10px 30px rgba(0,0,0,.8), 0 0 20px rgba(37,99,235,.35); margin-top:12px; }
+.selection-bar.active { display:flex; }
+
+/* Circle Visualization Tooltip */
+.circle-tooltip { position:absolute; pointer-events:none; background:#090d16; border:1.5px solid #3b82f6; border-radius:8px; padding:10px 14px; font-size:12px; color:#f8fafc; z-index:1000; display:none; box-shadow:0 8px 24px rgba(0,0,0,.7); }
+
+footer { margin-top:44px; padding-top:14px; border-top:1px solid #1e293b; text-align:center; font-size:12px; color:#64748b; }
+
+/* ── GLOBAL LOGIN OVERLAY ── */
+#gbl-login-overlay{position:fixed;inset:0;z-index:99999;background:linear-gradient(135deg,#020617 0%,#0f172a 45%,#1e3a8a 100%);display:flex;align-items:center;justify-content:center;padding:16px}
+#gbl-login-overlay.hidden{display:none}
+.gbl-login-card{width:100%;max-width:440px;background:#0f172a;border:1px solid #1e3a8a;border-radius:20px;padding:40px 36px;box-shadow:0 25px 60px rgba(0,0,0,.6),0 0 0 1px rgba(59,130,246,.15)}
+.gbl-login-logo{text-align:center;margin-bottom:28px}
+.gbl-login-logo-icon{font-size:40px;display:block;margin-bottom:8px}
+.gbl-login-logo-title{font-size:22px;font-weight:900;color:#fafafa;letter-spacing:-.02em}
+.gbl-login-logo-sub{font-size:12px;color:#94a3b8;margin-top:4px;font-weight:500}
+.gbl-login-badge{display:inline-flex;align-items:center;gap:5px;background:rgba(59,130,246,.12);border:1px solid rgba(59,130,246,.3);border-radius:20px;padding:3px 12px;font-size:10px;font-weight:700;color:#60a5fa;letter-spacing:.04em;margin-top:8px}
+.gbl-login-divider{height:1px;background:linear-gradient(90deg,transparent,#1e3a8a,transparent);margin:24px 0}
+.gbl-login-field{margin-bottom:16px}
+.gbl-login-label{display:block;font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.gbl-login-input{width:100%;padding:11px 14px;background:#1e293b;border:1px solid #334155;border-radius:8px;font-size:13px;color:#f4f5f6;outline:none;transition:border-color .15s,box-shadow .15s;font-family:inherit}
+.gbl-login-input:focus{border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.25)}
+.gbl-login-input::placeholder{color:#64748b}
+.gbl-login-role-wrap{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:20px}
+.gbl-role-btn{padding:9px 8px;border-radius:8px;border:2px solid #1e293b;background:#090d16;color:#64748b;font-size:11px;font-weight:700;cursor:pointer;text-align:center;transition:all .15s}
+.gbl-role-btn:hover{border-color:#334155;color:#94a3b8}
+.gbl-role-btn.selected{border-color:#3b82f6;background:#172554;color:#60a5fa}
+.gbl-login-btn{width:100%;padding:13px;background:linear-gradient(135deg,#2563eb,#1d4ed8);border:none;border-radius:10px;color:#fff;font-size:14px;font-weight:800;cursor:pointer;letter-spacing:.02em;transition:all .2s;box-shadow:0 4px 14px rgba(37,99,235,.4)}
+.gbl-login-btn:hover{background:linear-gradient(135deg,#3b82f6,#2563eb);transform:translateY(-1px);box-shadow:0 6px 20px rgba(37,99,235,.5)}
+.gbl-login-error{background:#1c0a00;border:1px solid #7c2d12;border-radius:8px;padding:10px 14px;font-size:12px;color:#fb923c;margin-bottom:14px;display:none;text-align:center}
+.gbl-login-error.visible{display:block}
+.gbl-login-footer{text-align:center;margin-top:20px;font-size:10px;color:#64748b}
+#gbl-user-badge{position:fixed;top:12px;right:16px;z-index:9999;display:none;align-items:center;gap:8px;background:#0f172a;border:1px solid #2563eb;border-radius:20px;padding:5px 14px 5px 10px;box-shadow:0 2px 12px rgba(0,0,0,.4)}
+#gbl-user-badge.visible{display:flex}
+.gbl-badge-dot{width:8px;height:8px;border-radius:50%;background:#22c55e;flex-shrink:0}
+.gbl-badge-name{font-size:11px;font-weight:700;color:#e7e9eb}
+.gbl-badge-role{font-size:9px;font-weight:700;border-radius:10px;padding:1px 7px;margin-left:4px}
+.gbl-badge-role.admin{background:rgba(59,130,246,.2);color:#60a5fa;border:1px solid rgba(59,130,246,.35)}
+.gbl-badge-role.manager{background:rgba(234,179,8,.2);color:#facc15;border:1px solid rgba(234,179,8,.3)}
+.gbl-badge-role.analyst{background:rgba(145,152,159,.2);color:#91989f;border:1px solid rgba(145,152,159,.3)}
+.gbl-badge-role.viewer{background:rgba(162,166,170,.2);color:#a2a6aa;border:1px solid rgba(162,166,170,.3)}
+</style>
+</head>
+<body>
+
+<!-- GLOBAL LOGIN OVERLAY -->
+<div id="gbl-login-overlay" class="hidden">
+  <div class="gbl-login-card">
+    <div class="gbl-login-logo">
+      <span class="gbl-login-logo-icon">&#x1F6E1;&#xFE0F;</span>
+      <div class="gbl-login-logo-title">MSA Migration Platform</div>
+      <div class="gbl-login-logo-sub">Export &amp; Import Summary Dashboard</div>
+      <div class="gbl-login-badge">&#x1F512; Restricted Access</div>
+    </div>
+    <div class="gbl-login-divider"></div>
+    <div class="gbl-login-error" id="gblLoginErr">Invalid username or password.</div>
+    <div class="gbl-login-field">
+      <label class="gbl-login-label">Username</label>
+      <input class="gbl-login-input" id="gblUser" type="text" placeholder="Enter username" autocomplete="username"/>
+    </div>
+    <div class="gbl-login-field">
+      <label class="gbl-login-label">Password</label>
+      <input class="gbl-login-input" id="gblPass" type="password" placeholder="Enter password" autocomplete="current-password"/>
+    </div>
+    <div class="gbl-login-label">Select Role</div>
+    <div class="gbl-login-role-wrap">
+      <div class="gbl-role-btn selected" onclick="gblSelectRole('admin')" data-role="admin">&#x1F6E1;&#xFE0F; Admin</div>
+      <div class="gbl-role-btn" onclick="gblSelectRole('manager')" data-role="manager">&#x1F454; Manager</div>
+      <div class="gbl-role-btn" onclick="gblSelectRole('analyst')" data-role="analyst">&#x1F50D; Analyst</div>
+      <div class="gbl-role-btn" onclick="gblSelectRole('viewer')" data-role="viewer">&#x1F441;&#xFE0F; Viewer</div>
+    </div>
+    <button class="gbl-login-btn" onclick="gblLogin()">Sign In to Dashboard &rarr;</button>
+    <div class="gbl-login-footer">Single sign-on active &bull; Session shared across dashboards</div>
+  </div>
+</div>
+
+<!-- USER BADGE -->
+<div id="gbl-user-badge">
+  <span class="gbl-badge-dot"></span>
+  <span class="gbl-badge-name" id="gblBadgeName">Admin</span>
+  <span class="gbl-badge-role admin" id="gblBadgeRole">Admin</span>
+  <button onclick="gblLogout()" style="background:none;border:none;color:#ef4444;cursor:pointer;font-size:11px;font-weight:700;margin-left:6px">&#x2715; Logout</button>
+</div>
+
+<div class="wrap">
+  <!-- NAV BAR -->
+  <nav class="dash-nav">
+    <span class="dash-nav-label">&#x1F4CA; Dashboards:</span>
+    <a href="MSA_DM1_Dashboard.html" class="nav-dm1">&#x1F5C2; Mock 0 Dashboard</a>
+    <a href="MSA_Module_Summary.html" class="nav-mod nav-active">&#x1F4D1; Export &amp; Import Summary (Type / Module / Table)</a>
+    <a href="MSA_CrossCycle_Summary.html" class="nav-cross">&#x1F4CA; Data Migration Cycles</a>
+  </nav>
+
+  <!-- HEADER -->
+  <div class="page-header">
+    <h1>&#x1F4D1; Export &amp; Import Summary &mdash; Type, Module &amp; Table Analysis</h1>
+    <p>Read, aggregate, and visualize distinct <strong>Type</strong>, <strong>Module</strong>, and <strong>Table</strong> record counts with <strong>REF In-Scope Marking</strong>, multi-level <strong>Glass Variance Lens</strong>, selective <strong>Table Downloads</strong>, and interactive <strong>Circle Visualizations</strong>.</p>
+    <div class="header-tags">
+      <span class="htag">Distinct TYPE / MODULE / TABLE</span>
+      <span class="htag">REF Scope In/Out Tagging</span>
+      <span class="htag">View Glass Variance Lens</span>
+      <span class="htag">Custom Table Download</span>
+      <span class="htag">Circle Visualizer</span>
+    </div>
+  </div>
+
+  <!-- UPLOAD / FILE SOURCE CARD -->
+  <div class="card">
+    <div class="card-title">
+      <span>&#x1F4C1; Step 1 &mdash; Data File Sources (Export / Import &amp; Reference List)</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="dl-btn-sm" onclick="alTogglePanel()" style="background:#065f46;color:#a7f3d0;border-color:#047857">&#x26A1; Auto-Load Bridge</button>
+        <button class="dl-btn-sm primary" onclick="autoLoadFromIndexedDB()">&#x1F504; Refresh from Mock 0 Session</button>
+      </div>
+    </div>
+
+    <!-- Auto Load Panel -->
+    <div id="alPanel" style="background:#0c2013;border:1.5px solid #28673f;border-radius:10px;padding:12px 16px;margin-bottom:14px;display:none">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+        <span style="font-size:12px;font-weight:800;color:#a7f3d0">&#x26A1; File Watcher Bridge Auto-Loader</span>
+        <button onclick="document.getElementById('alPanel').style.display='none'" style="background:none;border:none;color:#a7f3d0;cursor:pointer">&#x2715;</button>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="dl-btn-sm" onclick="alFetchAndLoad('exp')" style="background:#059669;color:#fff;border-color:#10b981">&#x1F504; Fetch Export/Import File</button>
+        <button class="dl-btn-sm" onclick="alFetchAndLoad('ref')" style="background:#1e3a8a;color:#93c5fd;border-color:#3b82f6">&#x1F4D6; Fetch Reference List File</button>
+        <span id="alStatus" style="font-size:11px;color:#a7f3d0;align-self:center"></span>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+      <!-- Exp/Imp Upload -->
+      <div>
+        <div style="font-size:11px;font-weight:700;color:#93c5fd;margin-bottom:6px">&#x1F4E4; Export / Import Data File (Required)</div>
+        <div class="drop-zone" id="dzMod">
+          <input type="file" id="fileMod" accept=".xlsx,.xls,.csv,.txt,.tsv"/>
+          <div class="dz-icon">&#x1F4E4;</div>
+          <div class="dz-main">Drop Export/Import File here</div>
+          <div class="dz-sub"><code>XLSX</code> <code>CSV</code> &bull; Type, Module, Table Name, Records</div>
+        </div>
+        <div class="file-badge" id="fbMod">
+          <span class="fb-icon">&#x2705;</span>
+          <span class="fb-name" id="fnMod">&mdash;</span>
+          <span class="fb-change" onclick="document.getElementById('fileMod').click()">Change File</span>
+        </div>
+      </div>
+
+      <!-- Reference File Upload (Optional / Synced) -->
+      <div>
+        <div style="font-size:11px;font-weight:700;color:#34d399;margin-bottom:6px">&#x1F4D6; Reference In-Scope Table List (Synced from Mock 0)</div>
+        <div class="drop-zone" id="dzRef" style="border-color:#059669">
+          <input type="file" id="fileRef" accept=".xlsx,.xls,.csv,.txt,.tsv"/>
+          <div class="dz-icon" style="color:#34d399">&#x1F4CB;</div>
+          <div class="dz-main">Drop Reference Table File (Optional)</div>
+          <div class="dz-sub">Automatically synced from Mock 0 if already loaded</div>
+        </div>
+        <div class="file-badge" id="fbRef" style="border-color:#059669">
+          <span class="fb-icon">&#x2705;</span>
+          <span class="fb-name" id="fnRef">&mdash;</span>
+          <span class="fb-change" onclick="document.getElementById('fileRef').click()">Change REF File</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KPI SUMMARY CARDS -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-lbl">&#x1F4E6; Total Records (Sum)</div>
+      <div class="kpi-val" style="color:#60a5fa" id="kpiTotalRec">0</div>
+      <div class="kpi-sub">Aggregated record sum</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-lbl">&#x1F5C2; Distinct Tables</div>
+      <div class="kpi-val" style="color:#38bdf8" id="kpiDistTables">0</div>
+      <div class="kpi-sub" id="kpiRefCoverage">0 In-Scope / 0 Extra</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-lbl">&#x1F3F7;&#xFE0F; Distinct Modules</div>
+      <div class="kpi-val" style="color:#c084fc" id="kpiDistModules">0</div>
+      <div class="kpi-sub">SAP Functional areas</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-lbl">&#x1F4E4; Export (EXP) Records</div>
+      <div class="kpi-val" style="color:#38bdf8" id="kpiExpRec">0</div>
+      <div class="kpi-sub" id="kpiExpTables">0 tables</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-lbl">&#x1F4E5; Import (IMP) Records</div>
+      <div class="kpi-val" style="color:#34d399" id="kpiImpRec">0</div>
+      <div class="kpi-sub" id="kpiImpTables">0 tables</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-lbl">&#x21BB; EXP vs IMP Variance</div>
+      <div class="kpi-val" id="kpiVariance">0</div>
+      <div class="kpi-sub" id="kpiVarSub">Record delta</div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       CIRCLE VISUALIZATION — BUSINESS EXECUTIVE LENS
+       ═══════════════════════════════════════════════════════════ -->
+  <div class="card" style="background:#0a0f1d;border-color:#1e3a8a">
+    <div class="card-title">
+      <span>&#x1F300; Module Circular Visualizer &mdash; Executive Business View</span>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span style="font-size:11px;color:#94a3b8">Click a circle to filter table below:</span>
+        <button class="dl-btn-sm" onclick="clearModuleFilter()" id="btnResetCircleFilter" style="display:none">&#x2715; Show All Modules</button>
+      </div>
+    </div>
+
+    <!-- Circle Visualizer Container -->
+    <div style="display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:center">
+      <!-- SVG Donut / Orbit Canvas -->
+      <div style="position:relative;text-align:center;display:flex;align-items:center;justify-content:center;min-height:300px">
+        <svg id="moduleCircleSvg" width="300" height="300" viewBox="0 0 300 300" style="overflow:visible;filter:drop-shadow(0 10px 20px rgba(0,0,0,.6))">
+          <!-- Rendered dynamically -->
+        </svg>
+        <div id="circleCenterText" style="position:absolute;pointer-events:none;text-align:center">
+          <div style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase">Total Volume</div>
+          <div style="font-size:22px;font-weight:900;color:#f8fafc" id="circleCenterTotal">0</div>
+          <div style="font-size:10px;font-weight:700;color:#38bdf8" id="circleCenterSub">All Modules</div>
+        </div>
+      </div>
+
+      <!-- Module Interactive Legend & Bar Matrix -->
+      <div>
+        <div style="font-size:12px;font-weight:800;color:#93c5fd;margin-bottom:10px;display:flex;justify-content:space-between">
+          <span>Functional Module Share &amp; Balance</span>
+          <span style="color:#64748b;font-size:11px">EXP vs IMP Split</span>
+        </div>
+        <div id="circleLegendGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;max-height:280px;overflow-y:auto;padding-right:4px">
+          <!-- Dynamic Module Cards with Circle indicator -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       VIEW GLASS — SIMPLE MULTI-LEVEL VARIANCE LENS
+       ═══════════════════════════════════════════════════════════ -->
+  <div class="glass-lens" id="varianceLensSection">
+    <div class="glass-head">
+      <div class="glass-title">
+        <span>&#x1F50D; View Glass &mdash; Reconciled Variance Lens Across All Levels</span>
+        <span style="font-size:10px;font-weight:800;background:rgba(59,130,246,.2);color:#93c5fd;border:1px solid rgba(59,130,246,.4);border-radius:20px;padding:2px 10px">Live Reconcile Engine</span>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="dl-btn-sm" onclick="setVarianceFilter('ALL')" id="vf-all" style="background:#2563eb;color:#fff">All (0)</button>
+        <button class="dl-btn-sm" onclick="setVarianceFilter('MISMATCH')" id="vf-mismatch">⚠ Mismatches (0)</button>
+        <button class="dl-btn-sm" onclick="setVarianceFilter('EXP_ONLY')" id="vf-exponly">📤 EXP Only (0)</button>
+        <button class="dl-btn-sm" onclick="setVarianceFilter('IMP_ONLY')" id="vf-imponly">📥 IMP Only (0)</button>
+        <button class="dl-btn-sm" onclick="setVarianceFilter('MATCH')" id="vf-match">✔ Balanced (0)</button>
+        <button class="dl-btn-sm success" onclick="exportVarianceReport()">&#x1F4CA; Download Variance Report (.xlsx)</button>
+      </div>
+    </div>
+
+    <div style="font-size:12px;color:#94a3b8;margin-bottom:12px">
+      Instant cross-check of Export (EXP) versus Import (IMP) records per table &amp; module. Shows record difference and scope tagging.
+    </div>
+
+    <div class="set-tscroll" style="max-height:380px">
+      <table>
+        <thead>
+          <tr>
+            <th class="c" style="width:40px">#</th>
+            <th style="width:110px">REF Scope</th>
+            <th style="width:120px">Module</th>
+            <th>Table Name</th>
+            <th class="r" style="width:140px;color:#38bdf8">EXP Records</th>
+            <th class="r" style="width:140px;color:#34d399">IMP Records</th>
+            <th class="r" style="width:140px">Variance (&Delta;)</th>
+            <th class="c" style="width:140px">Reconcile Status</th>
+          </tr>
+        </thead>
+        <tbody id="varianceTableBody">
+          <!-- Dynamic variance rows -->
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       DISTINCT TABLE SUMMARY MATRIX & SELECTIVE DOWNLOAD
+       ═══════════════════════════════════════════════════════════ -->
+  <div class="card">
+    <div class="card-title">
+      <span>&#x1F4CB; Distinct Type, Module &amp; Table Breakdown Matrix</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="dl-btn-sm" onclick="exportSummaryCSV()">&#x1F4C4; Download CSV (All Filtered)</button>
+        <button class="dl-btn-sm primary" onclick="exportSummaryExcel()">&#x1F4CA; Download Excel (.xlsx)</button>
+      </div>
+    </div>
+
+    <!-- Toolbar Filters -->
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#090d16;border:1px solid #1e3a8a;border-radius:8px;padding:10px 14px;margin-bottom:14px">
+      <div style="flex:1;min-width:200px">
+        <input type="text" id="searchInput" placeholder="🔍 Search Table Name or Module..." oninput="filterTable()"
+          style="width:100%;padding:7px 12px;background:#1e293b;border:1px solid #334155;border-radius:6px;font-size:12px;color:#f8fafc;outline:none"/>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <label style="font-size:11px;font-weight:700;color:#94a3b8">REF Scope:</label>
+        <select id="refScopeFilter" onchange="filterTable()" style="padding:6px 10px;background:#1e293b;border:1px solid #334155;border-radius:6px;font-size:12px;color:#f8fafc;outline:none">
+          <option value="ALL">All Tables (In + Out Scope)</option>
+          <option value="REF_IN">✔ In REF Scope Only</option>
+          <option value="REF_OUT">○ Non-REF / Extra Only</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <label style="font-size:11px;font-weight:700;color:#94a3b8">Type:</label>
+        <select id="typeFilter" onchange="filterTable()" style="padding:6px 10px;background:#1e293b;border:1px solid #334155;border-radius:6px;font-size:12px;color:#f8fafc;outline:none">
+          <option value="ALL">All Types (EXP + IMP)</option>
+          <option value="EXP">EXP Only</option>
+          <option value="IMP">IMP Only</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <label style="font-size:11px;font-weight:700;color:#94a3b8">Module:</label>
+        <select id="moduleFilter" onchange="filterTable()" style="padding:6px 10px;background:#1e293b;border:1px solid #334155;border-radius:6px;font-size:12px;color:#f8fafc;outline:none">
+          <option value="ALL">All Modules</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <label style="font-size:11px;font-weight:700;color:#94a3b8">Sort by:</label>
+        <select id="sortOrder" onchange="filterTable()" style="padding:6px 10px;background:#1e293b;border:1px solid #334155;border-radius:6px;font-size:12px;color:#f8fafc;outline:none">
+          <option value="recDesc">Sum(Records): High &rarr; Low</option>
+          <option value="recAsc">Sum(Records): Low &rarr; High</option>
+          <option value="modAsc">Module: A &rarr; Z</option>
+          <option value="tblAsc">Table: A &rarr; Z</option>
+          <option value="refFirst">REF Scope: In-Scope First</option>
+          <option value="typeAsc">Type: EXP then IMP</option>
+        </select>
+      </div>
+      <span id="rowCountBadge" style="font-size:11px;font-weight:700;color:#60a5fa;margin-left:auto">0 rows</span>
+    </div>
+
+    <!-- Table Selection Action Bar -->
+    <div style="display:flex;align-items:center;justify-content:space-between;background:#111d35;border:1px solid #1e3a8a;border-radius:6px;padding:8px 12px;margin-bottom:10px">
+      <div style="display:flex;align-items:center;gap:10px">
+        <label style="font-size:11px;font-weight:700;color:#93c5fd;display:flex;align-items:center;gap:6px;cursor:pointer">
+          <input type="checkbox" id="chkSelectAll" onchange="toggleSelectAll(this.checked)"/>
+          Select All Filtered Tables
+        </label>
+        <span id="selectedCountBadge" style="font-size:11px;font-weight:800;color:#38bdf8">0 tables selected</span>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="dl-btn-sm" onclick="downloadSelected('csv')" id="btnDlSelCsv" style="display:none">&#x1F4E5; Download Selected (CSV)</button>
+        <button class="dl-btn-sm primary" onclick="downloadSelected('xlsx')" id="btnDlSelXlsx" style="display:none">&#x1F4CA; Download Selected (Excel)</button>
+        <button class="dl-btn-sm" onclick="clearSelected()" id="btnClearSel" style="display:none">&#x2715; Clear</button>
+      </div>
+    </div>
+
+    <!-- Table -->
+    <div class="set-tscroll">
+      <table>
+        <thead>
+          <tr>
+            <th class="c" style="width:40px"><input type="checkbox" id="thChk" onchange="toggleSelectAll(this.checked)"/></th>
+            <th class="c" style="width:40px">#</th>
+            <th style="width:110px">REF Scope</th>
+            <th class="c" style="width:80px">Type</th>
+            <th style="width:130px">Module</th>
+            <th>Table Name</th>
+            <th class="r" style="width:170px">Sum(No of Records)</th>
+            <th class="r" style="width:140px">% Share</th>
+            <th class="c" style="width:90px">Action</th>
+          </tr>
+        </thead>
+        <tbody id="summaryTableBody">
+          <!-- Dynamic rows -->
+        </tbody>
+      </table>
+    </div>
+
+    <div id="emptyState" style="padding:40px;text-align:center;color:#64748b">
+      <div style="font-size:36px;margin-bottom:8px">&#x1F4C2;</div>
+      <div style="font-size:14px;font-weight:700;color:#94a3b8">No Export / Import File Loaded</div>
+      <div style="font-size:12px;color:#64748b;margin-top:4px">Upload or auto-load an Export/Import file above to view the distinct Type, Module, Table, and Record summary.</div>
+    </div>
+  </div>
+</div>
+
+<!-- Circle Tooltip -->
+<div class="circle-tooltip" id="circleTooltip"></div>
+
+<footer>Made with IBM Bob &mdash; MSA Data Migration Dashboard Suite</footer>
+
+<script>
+/* ═══════════════════════════════════════════════════════════
+   STATE & CANDIDATE DETECTION
+   ═══════════════════════════════════════════════════════════ */
+var _rawRows = [];
+var _refRows = [];
+var _refTableSet = {};
+var _summaryList = [];
+var _filteredList = [];
+var _varianceList = [];
+var _filteredVarianceList = [];
+var _varianceFilterMode = 'ALL';
+var _selectedTableKeys = {};
+var _activeCircleModule = null;
+
+var CANDS = {
+  table:  ['TABLE_NAME','TABLENAME','TABLE','OBJECT_NAME','OBJECT','NAME','FIELD','KEY','ID'],
+  source: ['SOURCE_COUNT','SOURCE_COUNT ','SOURCE','SRC_COUNT','SRC','SOURCE_RECORDS','SOURCE_ROWS'],
+  target: ['TARGET_COUNT','TARGET_COUNT ','TARGET','TGT_COUNT','TGT','TARGET_RECORDS','TARGET_ROWS']
+};
+var COUNT_CANDS = [
+  'NUMBER OF RECORDS','NUMBER_OF_RECORDS','NO OF RECORDS','NO_OF_RECORDS',
+  'RECORD_COUNT','RECORD COUNT','RECORDS','COUNT','ROW_COUNT','ROW COUNT','ROWS','RECORD','VOLUME',
+  'COUNT_OF_RECORDS','COUNT OF RECORDS','NO_RECORDS','NUM_RECORDS','TOTAL_RECORDS','TOTAL RECORDS',
+  'TOTAL_ROWS','TOTAL_COUNT','NUMROWS','NUMRECORDS','ROWCOUNT','REC_COUNT',
+  'RECCOUNT','RECORD_CNT','ROW_CNT','CNT','NBR_RECORDS','NBR_ROWS','QTY','QUANTITY','NUM','NUMBER'
+];
+var MODULE_CANDS = [
+  'MODULE', 'SAP_MODULE', 'SAP MODULE', 'SAPMODULE', 'APPLICATION', 'APPLICATION_AREA', 'APP_AREA',
+  'COMPONENT', 'AREA', 'SUBMODULE', 'SUB_MODULE', 'DOMAIN', 'FUNCTIONAL_AREA', 'PACKAGE', 'DEVCLASS',
+  'MODULE_NAME', 'SAP_COMPONENT'
+];
+var TYPE_CANDS = ['TYPE', 'RECORD_TYPE', 'FILE_TYPE', 'DATA_TYPE', 'CATEGORY', 'DIRECTION'];
+
+function detectCol(hdrs, cands){
+  for(var i=0; i<cands.length; i++){
+    if(hdrs.indexOf(cands[i].toUpperCase()) !== -1) return cands[i].toUpperCase();
+  }
+  return null;
+}
+
+function detectTableColSmart(hdrs, filename){
+  var exact = detectCol(hdrs, CANDS.table);
+  if(exact) return exact;
+  for(var i=0; i<hdrs.length; i++){
+    if(hdrs[i].toUpperCase().indexOf('TABLE') !== -1) return hdrs[i];
+  }
+  for(var j=0; j<hdrs.length; j++){
+    if(hdrs[j].toUpperCase().indexOf('OBJECT') !== -1) return hdrs[j];
+  }
+  return hdrs[0] || 'TABLE';
+}
+
+function detectModuleCol(hdrs){
+  var exact = detectCol(hdrs, MODULE_CANDS);
+  if(exact) return exact;
+  for(var i=0; i<hdrs.length; i++){
+    var u = hdrs[i].toUpperCase();
+    if(u.indexOf('MOD') !== -1 || u.indexOf('AREA') !== -1 || u.indexOf('COMP') !== -1) return hdrs[i];
+  }
+  return null;
+}
+
+function detectTypeCol(hdrs){
+  var exact = detectCol(hdrs, TYPE_CANDS);
+  if(exact) return exact;
+  for(var i=0; i<hdrs.length; i++){
+    var u = hdrs[i].toUpperCase();
+    if(u.indexOf('TYPE') !== -1) return hdrs[i];
+  }
+  return null;
+}
+
+function toNum(v){
+  if(v === null || v === undefined || v === '') return 0;
+  if(typeof v === 'number') return v;
+  var s = String(v).replace(/,/g, '').trim();
+  var n = parseFloat(s);
+  return isNaN(n) ? 0 : n;
+}
+
+function esc(s){
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function getModuleColor(modName){
+  var m = (modName||'').toUpperCase().trim();
+  if(m.indexOf('FI')!==-1 || m.indexOf('FIN')!==-1) return { bg: 'rgba(59,130,246,.18)', text: '#60a5fa', border: 'rgba(59,130,246,.45)', hex: '#3b82f6' };
+  if(m.indexOf('CO')!==-1) return { bg: 'rgba(168,85,247,.18)', text: '#c084fc', border: 'rgba(168,85,247,.45)', hex: '#a855f7' };
+  if(m.indexOf('SD')!==-1 || m.indexOf('SALES')!==-1) return { bg: 'rgba(14,165,233,.18)', text: '#38bdf8', border: 'rgba(14,165,233,.45)', hex: '#0ea5e9' };
+  if(m.indexOf('MM')!==-1 || m.indexOf('MAT')!==-1) return { bg: 'rgba(245,158,11,.18)', text: '#fbbf24', border: 'rgba(245,158,11,.45)', hex: '#f59e0b' };
+  if(m.indexOf('PP')!==-1 || m.indexOf('PROD')!==-1) return { bg: 'rgba(16,185,129,.18)', text: '#34d399', border: 'rgba(16,185,129,.45)', hex: '#10b981' };
+  if(m.indexOf('PM')!==-1 || m.indexOf('MAINT')!==-1) return { bg: 'rgba(99,102,241,.18)', text: '#818cf8', border: 'rgba(99,102,241,.45)', hex: '#6366f1' };
+  if(m.indexOf('QM')!==-1 || m.indexOf('QUAL')!==-1) return { bg: 'rgba(244,63,94,.18)', text: '#fb7185', border: 'rgba(244,63,94,.45)', hex: '#f43f5e' };
+  if(m.indexOf('WM')!==-1 || m.indexOf('EWM')!==-1) return { bg: 'rgba(20,184,166,.18)', text: '#2dd4bf', border: 'rgba(20,184,166,.45)', hex: '#14b8a6' };
+  if(m.indexOf('HR')!==-1 || m.indexOf('HCM')!==-1) return { bg: 'rgba(236,72,153,.18)', text: '#f472b6', border: 'rgba(236,72,153,.45)', hex: '#ec4899' };
+  return { bg: 'rgba(148,163,184,.18)', text: '#cbd5e1', border: 'rgba(148,163,184,.4)', hex: '#94a3b8' };
+}
+
+/* ── FILE READERS ── */
+var dzMod = document.getElementById('dzMod');
+var fileModInp = document.getElementById('fileMod');
+var dzRef = document.getElementById('dzRef');
+var fileRefInp = document.getElementById('fileRef');
+
+setupDropZone(dzMod, fileModInp, function(file){ readAndProcessFile(file, 'exp'); });
+setupDropZone(dzRef, fileRefInp, function(file){ readAndProcessFile(file, 'ref'); });
+
+function setupDropZone(dz, inp, handler){
+  if(!dz || !inp) return;
+  dz.addEventListener('dragover', function(e){ e.preventDefault(); dz.classList.add('over'); });
+  dz.addEventListener('dragleave', function(){ dz.classList.remove('over'); });
+  dz.addEventListener('drop', function(e){
+    e.preventDefault(); dz.classList.remove('over');
+    if(e.dataTransfer.files.length){
+      try{ var dt=new DataTransfer(); dt.items.add(e.dataTransfer.files[0]); inp.files=dt.files; }catch(ex){}
+      inp.dispatchEvent(new Event('change'));
+    }
+  });
+  inp.addEventListener('change', function(){
+    if(this.files && this.files[0]) handler(this.files[0]);
+  });
+}
+
+function readAndProcessFile(file, targetType){
+  var ext = file.name.split('.').pop().toLowerCase();
+  if(ext === 'xlsx' || ext === 'xls'){
+    var r = new FileReader();
+    r.onload = function(e){
+      try{
+        var wb = XLSX.read(e.target.result, { type: 'array', dense: true });
+        var ws = wb.Sheets[wb.SheetNames[0]];
+        var aoa = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' });
+        var norm = normaliseAoa(aoa);
+        if(targetType === 'ref') onRefFileLoaded(norm, file.name);
+        else onExpFileLoaded(norm, file.name);
+      }catch(err){ alert('Error parsing Excel: ' + err.message); }
+    };
+    r.readAsArrayBuffer(file);
+  } else {
+    var r2 = new FileReader();
+    r2.onload = function(e){
+      var norm2 = parseCSV(e.target.result);
+      if(targetType === 'ref') onRefFileLoaded(norm2, file.name);
+      else onExpFileLoaded(norm2, file.name);
+    };
+    r2.readAsText(file);
+  }
+}
+
+function normaliseAoa(aoa){
+  if(!aoa || aoa.length < 2) return [];
+  var hdrs = aoa[0], hl = hdrs.length;
+  var normHdrs = new Array(hl);
+  for(var hi=0; hi<hl; hi++) normHdrs[hi] = String(hdrs[hi]||'').trim().toUpperCase();
+  var out = [];
+  for(var i=1, n=aoa.length; i<n; i++){
+    var row = aoa[i];
+    var hasVal = false;
+    for(var ci=0; ci<hl; ci++){ var cv=row[ci]; if(cv!=='' && cv!==null && cv!==undefined){ hasVal=true; break; } }
+    if(!hasVal) continue;
+    var o = {};
+    for(var j=0; j<hl; j++){
+      var v = row[j];
+      o[normHdrs[j]] = (v===null||v===undefined)?'':(typeof v==='number'?v:String(v).trim());
+    }
+    out.push(o);
+  }
+  return out;
+}
+
+function parseCSV(text){
+  var lines = text.split(/\r?\n/).filter(function(l){ return l.trim().length > 0; });
+  if(lines.length < 2) return [];
+  var hdrs = lines[0].split(',').map(function(h){ return h.replace(/^["']|["']$/g,'').trim().toUpperCase(); });
+  var out = [];
+  for(var i=1; i<lines.length; i++){
+    var parts = lines[i].split(',');
+    var o = {};
+    for(var j=0; j<hdrs.length; j++){
+      o[hdrs[j]] = parts[j] ? parts[j].replace(/^["']|["']$/g,'').trim() : '';
+    }
+    out.push(o);
+  }
+  return out;
+}
+
+/* ── PROCESSING ENGINE ── */
+function onExpFileLoaded(rows, filename){
+  if(!rows || !rows.length){ alert('Export file contains no data rows.'); return; }
+  _rawRows = rows;
+  document.getElementById('fnMod').textContent = filename + ' (' + rows.length.toLocaleString() + ' rows)';
+  document.getElementById('fbMod').style.display = 'flex';
+  document.getElementById('dzMod').style.display = 'none';
+
+  processSummaryData();
+}
+
+function onRefFileLoaded(rows, filename){
+  if(!rows || !rows.length) return;
+  _refRows = rows;
+  var hdrs = Object.keys(rows[0]);
+  var tblCol = detectTableColSmart(hdrs, filename);
+  _refTableSet = {};
+  for(var i=0; i<rows.length; i++){
+    var t = (rows[i][tblCol] || '').trim().toUpperCase();
+    if(t) _refTableSet[t] = true;
+  }
+  document.getElementById('fnRef').textContent = filename + ' (' + Object.keys(_refTableSet).length.toLocaleString() + ' In-Scope tables)';
+  document.getElementById('fbRef').style.display = 'flex';
+  document.getElementById('dzRef').style.display = 'none';
+
+  if(_rawRows.length) processSummaryData();
+}
+
+function processSummaryData(){
+  if(!_rawRows || !_rawRows.length) return;
+  var rawRows = _rawRows;
+  var filename = document.getElementById('fnMod').textContent || '';
+
+  var hdrs = Object.keys(rawRows[0]);
+  var typeCol = detectTypeCol(hdrs) || 'TYPE';
+  var modCol = detectModuleCol(hdrs);
+  var tableCol = detectTableColSmart(hdrs, filename);
+  var recCol = detectCol(hdrs, COUNT_CANDS);
+
+  var groupMap = {};
+  var moduleMap = {};
+  var tableReconcileMap = {};
+  var totalRecords = 0;
+  var expRecSum = 0, impRecSum = 0;
+  var expTableSet = {}, impTableSet = {};
+  var distinctTablesSet = {};
+  var distinctModulesSet = {};
+  var refInScopeCount = 0, refOutScopeCount = 0;
+
+  for(var i=0; i<rawRows.length; i++){
+    var r = rawRows[i];
+    var t = (r[typeCol] || 'EXP').trim().toUpperCase();
+    var m = modCol ? (r[modCol] || '').trim().toUpperCase() : '';
+    if(!m) m = 'GENERAL';
+    var tbl = (r[tableCol] || '').trim().toUpperCase();
+    if(!tbl) continue;
+
+    var num = recCol ? (toNum(r[recCol]) || 0) : 1;
+    var isInRef = !!_refTableSet[tbl];
+
+    totalRecords += num;
+    distinctTablesSet[tbl] = true;
+    distinctModulesSet[m] = true;
+
+    if(t.indexOf('EXP') !== -1 || t === 'E'){
+      expRecSum += num;
+      expTableSet[tbl] = true;
+    } else if(t.indexOf('IMP') !== -1 || t === 'I'){
+      impRecSum += num;
+      impTableSet[tbl] = true;
+    }
+
+    /* Group for Table Matrix */
+    var key = t + '|||' + m + '|||' + tbl;
+    if(!groupMap[key]){
+      groupMap[key] = { key: key, type: t, module: m, table: tbl, sumRecords: 0, countRows: 0, inRef: isInRef };
+    }
+    groupMap[key].sumRecords += num;
+    groupMap[key].countRows += 1;
+
+    /* Module Map */
+    if(!moduleMap[m]){
+      moduleMap[m] = { name: m, expRec: 0, impRec: 0, totalRec: 0, expTables: {}, impTables: {}, allTables: {} };
+    }
+    moduleMap[m].totalRec += num;
+    moduleMap[m].allTables[tbl] = true;
+    if(t.indexOf('EXP') !== -1 || t === 'E'){
+      moduleMap[m].expRec += num;
+      moduleMap[m].expTables[tbl] = true;
+    } else if(t.indexOf('IMP') !== -1 || t === 'I'){
+      moduleMap[m].impRec += num;
+      moduleMap[m].impTables[tbl] = true;
+    }
+
+    /* Variance Reconcile Map (per table & module) */
+    var vKey = m + '|||' + tbl;
+    if(!tableReconcileMap[vKey]){
+      tableReconcileMap[vKey] = { module: m, table: tbl, exp: 0, imp: 0, inRef: isInRef };
+    }
+    if(t.indexOf('EXP') !== -1 || t === 'E') tableReconcileMap[vKey].exp += num;
+    if(t.indexOf('IMP') !== -1 || t === 'I') tableReconcileMap[vKey].imp += num;
+  }
+
+  /* Compute In vs Out Scope counts */
+  Object.keys(distinctTablesSet).forEach(function(tblName){
+    if(_refTableSet[tblName]) refInScopeCount++;
+    else refOutScopeCount++;
+  });
+
+  _summaryList = Object.values(groupMap);
+
+  /* Build Reconcile Variance List */
+  _varianceList = Object.values(tableReconcileMap).map(function(item){
+    var diff = item.exp - item.imp;
+    var status = 'MATCH';
+    var statusLabel = '✔ Balanced (0)';
+    var statusColor = '#10b981';
+
+    if(item.exp > 0 && item.imp === 0){
+      status = 'EXP_ONLY';
+      statusLabel = '📤 EXP Only';
+      statusColor = '#38bdf8';
+    } else if(item.imp > 0 && item.exp === 0){
+      status = 'IMP_ONLY';
+      statusLabel = '📥 IMP Only';
+      statusColor = '#34d399';
+    } else if(diff !== 0){
+      status = 'MISMATCH';
+      statusLabel = diff > 0 ? '▲ EXP > IMP (+' + diff.toLocaleString() + ')' : '▼ IMP > EXP (' + diff.toLocaleString() + ')';
+      statusColor = '#ef4444';
+    }
+
+    return {
+      module: item.module,
+      table: item.table,
+      exp: item.exp,
+      imp: item.imp,
+      diff: diff,
+      status: status,
+      statusLabel: statusLabel,
+      statusColor: statusColor,
+      inRef: item.inRef
+    };
+  });
+
+  /* Update KPIs */
+  document.getElementById('kpiTotalRec').textContent = totalRecords.toLocaleString();
+  document.getElementById('kpiDistTables').textContent = Object.keys(distinctTablesSet).length.toLocaleString();
+  document.getElementById('kpiRefCoverage').textContent = Object.keys(_refTableSet).length
+    ? refInScopeCount.toLocaleString() + ' In Scope / ' + refOutScopeCount.toLocaleString() + ' Extra'
+    : 'No REF file loaded';
+  document.getElementById('kpiDistModules').textContent = Object.keys(distinctModulesSet).length.toLocaleString();
+  document.getElementById('kpiExpRec').textContent = expRecSum.toLocaleString();
+  document.getElementById('kpiExpTables').textContent = Object.keys(expTableSet).length.toLocaleString() + ' tables';
+  document.getElementById('kpiImpRec').textContent = impRecSum.toLocaleString();
+  document.getElementById('kpiImpTables').textContent = Object.keys(impTableSet).length.toLocaleString() + ' tables';
+
+  var diff = expRecSum - impRecSum;
+  var varEl = document.getElementById('kpiVariance');
+  var varSub = document.getElementById('kpiVarSub');
+  if(varEl){
+    varEl.textContent = (diff === 0 ? '✔ 0' : (diff > 0 ? '+' : '') + diff.toLocaleString());
+    varEl.style.color = (diff === 0 ? '#10b981' : Math.abs(diff) < 1000 ? '#f59e0b' : '#ef4444');
+  }
+  if(varSub){
+    varSub.textContent = (diff === 0 ? 'Export = Import (Balanced)' : 'Variance between EXP and IMP');
+  }
+
+  /* Render Circle Visualizer & Legend */
+  renderCircleVisualizer(moduleMap, totalRecords);
+
+  /* Populate Module Filter Dropdown */
+  var modKeys = Object.keys(moduleMap).sort();
+  var modSel = document.getElementById('moduleFilter');
+  if(modSel){
+    var curVal = modSel.value || 'ALL';
+    modSel.innerHTML = '<option value="ALL">All Modules (' + modKeys.length + ')</option>';
+    modKeys.forEach(function(mk){
+      var opt = document.createElement('option');
+      opt.value = mk;
+      opt.textContent = mk + ' (' + moduleMap[mk].totalRec.toLocaleString() + ' rec)';
+      modSel.appendChild(opt);
+    });
+    if(curVal && modKeys.indexOf(curVal) !== -1) modSel.value = curVal;
+  }
+
+  document.getElementById('emptyState').style.display = 'none';
+  filterTable();
+  renderVarianceLens();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   CIRCLE VISUALIZER (SVG DONUT & ORBIT SYSTEM)
+   ═══════════════════════════════════════════════════════════ */
+function renderCircleVisualizer(moduleMap, totalRecords){
+  var svg = document.getElementById('moduleCircleSvg');
+  var legendGrid = document.getElementById('circleLegendGrid');
+  var centerTotal = document.getElementById('circleCenterTotal');
+  var centerSub = document.getElementById('circleCenterSub');
+  if(!svg || !legendGrid) return;
+
+  if(!totalRecords || !Object.keys(moduleMap).length){
+    svg.innerHTML = '<circle cx="150" cy="150" r="100" fill="none" stroke="#1e293b" stroke-width="20"/>';
+    centerTotal.textContent = '0';
+    legendGrid.innerHTML = '<div style="color:#64748b;font-size:12px">No data loaded</div>';
+    return;
+  }
+
+  centerTotal.textContent = totalRecords.toLocaleString();
+  centerSub.textContent = Object.keys(moduleMap).length + ' Modules';
+
+  var modKeys = Object.keys(moduleMap).sort(function(a,b){ return moduleMap[b].totalRec - moduleMap[a].totalRec; });
+
+  var cx = 150, cy = 150, radius = 95, strokeWidth = 24;
+  var circum = 2 * Math.PI * radius;
+  var currentAngle = -90; // Start at top
+
+  var svgHtml = '';
+  var legendHtml = '';
+
+  /* Background ring */
+  svgHtml += '<circle cx="' + cx + '" cy="' + cy + '" r="' + radius + '" fill="none" stroke="#0f172a" stroke-width="' + (strokeWidth + 4) + '"/>';
+
+  var accumulatedPct = 0;
+  modKeys.forEach(function(mk, idx){
+    var mo = moduleMap[mk];
+    var pct = mo.totalRec / totalRecords;
+    var dashLen = pct * circum;
+    var spaceLen = circum - dashLen;
+    var offset = -(accumulatedPct * circum);
+    accumulatedPct += pct;
+
+    var mc = getModuleColor(mk);
+    var isSelected = _activeCircleModule === mk;
+
+    /* Donut Segment */
+    svgHtml += '<circle cx="' + cx + '" cy="' + cy + '" r="' + radius + '" fill="none" '
+      + 'stroke="' + mc.hex + '" stroke-width="' + (isSelected ? strokeWidth + 6 : strokeWidth) + '" '
+      + 'stroke-dasharray="' + dashLen.toFixed(2) + ' ' + spaceLen.toFixed(2) + '" '
+      + 'stroke-dashoffset="' + offset.toFixed(2) + '" '
+      + 'style="cursor:pointer;transition:all .25s;transform-origin:150px 150px;' + (isSelected ? 'filter:drop-shadow(0 0 8px ' + mc.hex + ')' : 'opacity:.88') + '" '
+      + 'onclick="onCircleModuleClick(\'' + esc(mk) + '\')" '
+      + 'onmouseover="showCircleTooltip(event,\'' + esc(mk) + '\',' + mo.totalRec + ',' + mo.expRec + ',' + mo.impRec + ',' + (pct*100).toFixed(1) + ')" '
+      + 'onmouseout="hideCircleTooltip()"'
+      + '/>';
+
+    /* Legend Item */
+    var expT = Object.keys(mo.expTables).length;
+    var impT = Object.keys(mo.impTables).length;
+    var diff = mo.expRec - mo.impRec;
+    var isBal = diff === 0;
+
+    legendHtml += '<div onclick="onCircleModuleClick(\'' + esc(mk) + '\')" '
+      + 'style="background:' + (isSelected ? 'rgba(37,99,235,.25)' : '#0f172a') + ';border:1.5px solid ' + (isSelected ? '#3b82f6' : mc.border) + ';border-radius:10px;padding:10px 12px;cursor:pointer;transition:all .18s;box-shadow:0 2px 6px rgba(0,0,0,.3)">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">'
+      + '<span style="font-size:11px;font-weight:900;background:' + mc.bg + ';color:' + mc.text + ';border:1px solid ' + mc.border + ';border-radius:5px;padding:1px 7px">' + esc(mk) + '</span>'
+      + '<span style="font-size:11px;font-weight:800;color:#f8fafc">' + (pct*100).toFixed(1) + '%</span>'
+      + '</div>'
+      + '<div style="font-size:14px;font-weight:900;color:#f8fafc;margin-bottom:4px">' + mo.totalRec.toLocaleString() + ' <span style="font-size:10px;font-weight:600;color:#64748b">records</span></div>'
+      + '<div style="display:flex;justify-content:space-between;font-size:10px;color:#94a3b8;border-top:1px solid #1e293b;padding-top:3px">'
+      + '<span style="color:#38bdf8">📤 EXP: ' + mo.expRec.toLocaleString() + '</span>'
+      + '<span style="color:#34d399">📥 IMP: ' + mo.impRec.toLocaleString() + '</span>'
+      + '</div>'
+      + '<div style="font-size:9px;font-weight:700;margin-top:2px;color:' + (isBal ? '#10b981' : '#f59e0b') + '">'
+      + (isBal ? '✔ Balanced (0 Δ)' : 'Δ: ' + (diff > 0 ? '+' : '') + diff.toLocaleString())
+      + '</div>'
+      + '</div>';
+  });
+
+  svg.innerHTML = svgHtml;
+  legendGrid.innerHTML = legendHtml;
+}
+
+function onCircleModuleClick(modName){
+  if(_activeCircleModule === modName){
+    clearModuleFilter();
+  } else {
+    _activeCircleModule = modName;
+    var modSel = document.getElementById('moduleFilter');
+    if(modSel) modSel.value = modName;
+    document.getElementById('btnResetCircleFilter').style.display = 'inline-flex';
+    document.getElementById('circleCenterSub').textContent = modName + ' (Active)';
+    filterTable();
+    processSummaryData();
+  }
+}
+
+function clearModuleFilter(){
+  _activeCircleModule = null;
+  var modSel = document.getElementById('moduleFilter');
+  if(modSel) modSel.value = 'ALL';
+  document.getElementById('btnResetCircleFilter').style.display = 'none';
+  document.getElementById('circleCenterSub').textContent = 'All Modules';
+  filterTable();
+  processSummaryData();
+}
+
+function showCircleTooltip(e, mod, total, exp, imp, pct){
+  var tt = document.getElementById('circleTooltip');
+  if(!tt) return;
+  tt.innerHTML = '<strong style="color:#60a5fa;font-size:13px">' + esc(mod) + '</strong> (' + pct + '% of Project)<br/>'
+    + '• Total Records: <strong>' + total.toLocaleString() + '</strong><br/>'
+    + '• 📤 Export (EXP): <strong style="color:#38bdf8">' + exp.toLocaleString() + '</strong><br/>'
+    + '• 📥 Import (IMP): <strong style="color:#34d399">' + imp.toLocaleString() + '</strong><br/>'
+    + '• Variance: <strong style="color:' + (exp === imp ? '#10b981' : '#f59e0b') + '">' + (exp - imp).toLocaleString() + '</strong>';
+  tt.style.display = 'block';
+  tt.style.left = (e.pageX + 15) + 'px';
+  tt.style.top = (e.pageY - 20) + 'px';
+}
+
+function hideCircleTooltip(){
+  var tt = document.getElementById('circleTooltip');
+  if(tt) tt.style.display = 'none';
+}
+
+/* ═══════════════════════════════════════════════════════════
+   VIEW GLASS — VARIANCE LENS ENGINE
+   ═══════════════════════════════════════════════════════════ */
+function setVarianceFilter(mode){
+  _varianceFilterMode = mode;
+  var btnIds = { ALL: 'vf-all', MISMATCH: 'vf-mismatch', EXP_ONLY: 'vf-exponly', IMP_ONLY: 'vf-imponly', MATCH: 'vf-match' };
+  Object.keys(btnIds).forEach(function(k){
+    var el = document.getElementById(btnIds[k]);
+    if(el){
+      if(k === mode){ el.style.background = '#2563eb'; el.style.color = '#fff'; }
+      else { el.style.background = '#1e293b'; el.style.color = '#e2e8f0'; }
+    }
+  });
+  renderVarianceLens();
+}
+
+function renderVarianceLens(){
+  var tbody = document.getElementById('varianceTableBody');
+  if(!tbody) return;
+
+  var counts = { ALL: _varianceList.length, MISMATCH: 0, EXP_ONLY: 0, IMP_ONLY: 0, MATCH: 0 };
+  _varianceList.forEach(function(r){
+    if(r.status === 'MISMATCH') counts.MISMATCH++;
+    else if(r.status === 'EXP_ONLY') counts.EXP_ONLY++;
+    else if(r.status === 'IMP_ONLY') counts.IMP_ONLY++;
+    else if(r.status === 'MATCH') counts.MATCH++;
+  });
+
+  document.getElementById('vf-all').textContent = 'All (' + counts.ALL + ')';
+  document.getElementById('vf-mismatch').textContent = '⚠ Mismatches (' + counts.MISMATCH + ')';
+  document.getElementById('vf-exponly').textContent = '📤 EXP Only (' + counts.EXP_ONLY + ')';
+  document.getElementById('vf-imponly').textContent = '📥 IMP Only (' + counts.IMP_ONLY + ')';
+  document.getElementById('vf-match').textContent = '✔ Balanced (' + counts.MATCH + ')';
+
+  var filtered = _varianceList.filter(function(r){
+    if(_varianceFilterMode === 'ALL') return true;
+    return r.status === _varianceFilterMode;
+  });
+
+  _filteredVarianceList = filtered;
+
+  if(!filtered.length){
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:24px;color:#64748b;font-size:12px">No tables match the selected variance filter.</td></tr>';
+    return;
+  }
+
+  var h = '';
+  filtered.forEach(function(r, idx){
+    var mc = getModuleColor(r.module);
+    var modBadge = '<span style="font-size:11px;font-weight:800;background:' + mc.bg + ';color:' + mc.text + ';border:1px solid ' + mc.border + ';border-radius:4px;padding:2px 7px">' + esc(r.module) + '</span>';
+    var refBadge = r.inRef
+      ? '<span class="badge-ref-ok">✔ In Scope</span>'
+      : '<span class="badge-ref-no">○ Extra</span>';
+
+    h += '<tr>'
+      + '<td class="c" style="color:#64748b;font-size:11px">' + (idx + 1) + '</td>'
+      + '<td>' + refBadge + '</td>'
+      + '<td>' + modBadge + '</td>'
+      + '<td><strong style="color:#f8fafc;font-family:\'Courier New\',monospace;font-size:12px">' + esc(r.table) + '</strong></td>'
+      + '<td class="r" style="color:#38bdf8">' + r.exp.toLocaleString() + '</td>'
+      + '<td class="r" style="color:#34d399">' + r.imp.toLocaleString() + '</td>'
+      + '<td class="r" style="color:' + (r.diff === 0 ? '#10b981' : '#f59e0b') + '">' + (r.diff > 0 ? '+' : '') + r.diff.toLocaleString() + '</td>'
+      + '<td class="c"><span style="font-size:11px;font-weight:800;color:' + r.statusColor + '">' + r.statusLabel + '</span></td>'
+      + '</tr>';
+  });
+
+  tbody.innerHTML = h;
+}
+
+function exportVarianceReport(){
+  if(!_varianceList || !_varianceList.length){ alert('No variance data available.'); return; }
+  var data = _varianceList.map(function(r, i){
+    return {
+      '#': i + 1,
+      'REF Scope': r.inRef ? 'In Scope (REF)' : 'Out of Scope / Extra',
+      'Module': r.module,
+      'Table Name': r.table,
+      'Export (EXP) Records': r.exp,
+      'Import (IMP) Records': r.imp,
+      'Variance (Delta)': r.diff,
+      'Status': r.statusLabel
+    };
+  });
+  var ws = XLSX.utils.json_to_sheet(data);
+  var wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Variance_Reconcile');
+  XLSX.writeFile(wb, 'MSA_Variance_Reconcile_Lens_' + (new Date().toISOString().slice(0,10)) + '.xlsx');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   TABLE MATRIX & SELECTIVE DOWNLOAD
+   ═══════════════════════════════════════════════════════════ */
+function filterTable(){
+  var search = (document.getElementById('searchInput').value || '').trim().toUpperCase();
+  var refFilt = document.getElementById('refScopeFilter').value || 'ALL';
+  var typeFilt = document.getElementById('typeFilter').value || 'ALL';
+  var modFilt = document.getElementById('moduleFilter').value || 'ALL';
+  var sort = document.getElementById('sortOrder').value || 'recDesc';
+
+  var filtered = _summaryList.filter(function(row){
+    if(typeFilt !== 'ALL' && row.type !== typeFilt) return false;
+    if(modFilt !== 'ALL' && row.module !== modFilt) return false;
+    if(refFilt === 'REF_IN' && !row.inRef) return false;
+    if(refFilt === 'REF_OUT' && row.inRef) return false;
+    if(search){
+      var tMatch = row.table.indexOf(search) !== -1;
+      var mMatch = row.module.indexOf(search) !== -1;
+      var typeMatch = row.type.indexOf(search) !== -1;
+      if(!tMatch && !mMatch && !typeMatch) return false;
+    }
+    return true;
+  });
+
+  filtered.sort(function(a, b){
+    if(sort === 'recDesc') return b.sumRecords - a.sumRecords;
+    if(sort === 'recAsc') return a.sumRecords - b.sumRecords;
+    if(sort === 'modAsc') return a.module.localeCompare(b.module) || a.table.localeCompare(b.table);
+    if(sort === 'tblAsc') return a.table.localeCompare(b.table);
+    if(sort === 'refFirst') return (b.inRef ? 1 : 0) - (a.inRef ? 1 : 0) || b.sumRecords - a.sumRecords;
+    if(sort === 'typeAsc') return a.type.localeCompare(b.type) || b.sumRecords - a.sumRecords;
+    return b.sumRecords - a.sumRecords;
+  });
+
+  _filteredList = filtered;
+
+  var badge = document.getElementById('rowCountBadge');
+  if(badge) badge.textContent = 'Showing ' + filtered.length.toLocaleString() + ' of ' + _summaryList.length.toLocaleString() + ' rows';
+
+  var tbody = document.getElementById('summaryTableBody');
+  if(!tbody) return;
+
+  if(!filtered.length){
+    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:32px;color:#64748b;font-size:12px">No matching rows found for the selected filters.</td></tr>';
+    updateSelectionBar();
+    return;
+  }
+
+  var maxRec = filtered[0].sumRecords || 1;
+  var sumFilteredRec = filtered.reduce(function(acc, x){ return acc + x.sumRecords; }, 0) || 1;
+
+  var h = '';
+  filtered.forEach(function(r, idx){
+    var isExp = r.type.indexOf('EXP') !== -1 || r.type === 'E';
+    var isImp = r.type.indexOf('IMP') !== -1 || r.type === 'I';
+    var typeBadge = isExp
+      ? '<span style="font-size:10px;font-weight:800;background:rgba(56,189,248,.18);color:#38bdf8;border:1px solid rgba(56,189,248,.35);border-radius:4px;padding:2px 7px">EXP</span>'
+      : isImp
+      ? '<span style="font-size:10px;font-weight:800;background:rgba(16,185,129,.18);color:#34d399;border:1px solid rgba(16,185,129,.35);border-radius:4px;padding:2px 7px">IMP</span>'
+      : '<span style="font-size:10px;font-weight:800;background:#1e293b;color:#cbd5e1;border-radius:4px;padding:2px 7px">' + esc(r.type) + '</span>';
+
+    var mc = getModuleColor(r.module);
+    var modBadge = '<span style="font-size:11px;font-weight:800;background:' + mc.bg + ';color:' + mc.text + ';border:1px solid ' + mc.border + ';border-radius:4px;padding:2px 8px">' + esc(r.module) + '</span>';
+    var refBadge = r.inRef
+      ? '<span class="badge-ref-ok">✔ In Scope</span>'
+      : '<span class="badge-ref-no">○ Extra</span>';
+
+    var pct = ((r.sumRecords / sumFilteredRec) * 100).toFixed(2);
+    var barWidth = Math.max(2, Math.round((r.sumRecords / maxRec) * 100));
+    var isChecked = !!_selectedTableKeys[r.key];
+
+    h += '<tr class="' + (isChecked ? 'selected-row' : '') + '">'
+      + '<td class="c"><input type="checkbox" onchange="toggleSelectRow(\'' + esc(r.key) + '\', this.checked)" ' + (isChecked ? 'checked' : '') + '/></td>'
+      + '<td class="c" style="color:#64748b;font-size:11px">' + (idx + 1) + '</td>'
+      + '<td>' + refBadge + '</td>'
+      + '<td class="c">' + typeBadge + '</td>'
+      + '<td>' + modBadge + '</td>'
+      + '<td><strong style="color:#f8fafc;font-family:\'Courier New\',monospace;font-size:12px">' + esc(r.table) + '</strong></td>'
+      + '<td class="r" style="color:' + (isExp ? '#38bdf8' : isImp ? '#34d399' : '#f8fafc') + '">' + r.sumRecords.toLocaleString() + '</td>'
+      + '<td class="r" style="color:#94a3b8;font-size:11px">'
+      + '<div style="display:flex;align-items:center;justify-content:flex-end;gap:8px">'
+      + '<div style="width:50px;height:6px;background:#1e293b;border-radius:3px;overflow:hidden"><div style="height:100%;width:' + barWidth + '%;background:' + (isExp ? '#2563eb' : '#059669') + ';border-radius:3px"></div></div>'
+      + '<span>' + pct + '%</span>'
+      + '</div>'
+      + '</td>'
+      + '<td class="c"><button class="dl-btn-sm" style="padding:2px 8px;font-size:10px" onclick="downloadSingleTable(\'' + esc(r.table) + '\',\'' + esc(r.module) + '\')">&#x1F4E5; Export</button></td>'
+      + '</tr>';
+  });
+
+  tbody.innerHTML = h;
+  updateSelectionBar();
+}
+
+/* ── ROW SELECTION MANAGEMENT ── */
+function toggleSelectRow(key, isChecked){
+  if(isChecked) _selectedTableKeys[key] = true;
+  else delete _selectedTableKeys[key];
+  updateSelectionBar();
+  filterTable();
+}
+
+function toggleSelectAll(isChecked){
+  _filteredList.forEach(function(r){
+    if(isChecked) _selectedTableKeys[r.key] = true;
+    else delete _selectedTableKeys[r.key];
+  });
+  updateSelectionBar();
+  filterTable();
+}
+
+function clearSelected(){
+  _selectedTableKeys = {};
+  var chkAll = document.getElementById('chkSelectAll');
+  var thChk = document.getElementById('thChk');
+  if(chkAll) chkAll.checked = false;
+  if(thChk) thChk.checked = false;
+  updateSelectionBar();
+  filterTable();
+}
+
+function updateSelectionBar(){
+  var count = Object.keys(_selectedTableKeys).length;
+  var badge = document.getElementById('selectedCountBadge');
+  var btnCsv = document.getElementById('btnDlSelCsv');
+  var btnXlsx = document.getElementById('btnDlSelXlsx');
+  var btnClear = document.getElementById('btnClearSel');
+
+  if(badge) badge.textContent = count.toLocaleString() + ' table' + (count !== 1 ? 's' : '') + ' selected';
+
+  if(count > 0){
+    if(btnCsv) btnCsv.style.display = 'inline-flex';
+    if(btnXlsx) btnXlsx.style.display = 'inline-flex';
+    if(btnClear) btnClear.style.display = 'inline-flex';
+  } else {
+    if(btnCsv) btnCsv.style.display = 'none';
+    if(btnXlsx) btnXlsx.style.display = 'none';
+    if(btnClear) btnClear.style.display = 'none';
+  }
+}
+
+function downloadSelected(fmt){
+  var selRows = _summaryList.filter(function(r){ return !!_selectedTableKeys[r.key]; });
+  if(!selRows.length){ alert('Please select at least one table to download.'); return; }
+
+  if(fmt === 'csv'){
+    var csv = 'Index,REF Scope,Type,Module,Table Name,Sum(No of Records)\n';
+    selRows.forEach(function(r, i){
+      csv += (i+1) + ',"' + (r.inRef ? 'In Scope' : 'Extra') + '","' + r.type + '","' + (r.module||'').replace(/"/g,'""') + '","' + (r.table||'').replace(/"/g,'""') + '",' + r.sumRecords + '\n';
+    });
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'MSA_Selected_Tables_' + selRows.length + '_' + (new Date().toISOString().slice(0,10)) + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  } else {
+    var data = selRows.map(function(r, i){
+      return {
+        '#': i + 1,
+        'REF Scope': r.inRef ? 'In Scope (REF)' : 'Out of Scope / Extra',
+        'Type': r.type,
+        'Module': r.module,
+        'Table Name': r.table,
+        'Sum(No of Records)': r.sumRecords
+      };
+    });
+    var ws = XLSX.utils.json_to_sheet(data);
+    var wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Selected_Tables');
+    XLSX.writeFile(wb, 'MSA_Selected_Tables_' + selRows.length + '_' + (new Date().toISOString().slice(0,10)) + '.xlsx');
+  }
+}
+
+function downloadSingleTable(tableName, moduleName){
+  var singleRows = _rawRows.filter(function(r){
+    var hdrs = Object.keys(r);
+    var tblCol = detectTableColSmart(hdrs, '');
+    return (r[tblCol]||'').trim().toUpperCase() === tableName;
+  });
+  if(!singleRows.length){
+    singleRows = _summaryList.filter(function(s){ return s.table === tableName; });
+  }
+  var ws = XLSX.utils.json_to_sheet(singleRows);
+  var wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, tableName.slice(0,31));
+  XLSX.writeFile(wb, 'Table_' + tableName + '_' + (moduleName||'SAP') + '_' + (new Date().toISOString().slice(0,10)) + '.xlsx');
+}
+
+function exportSummaryCSV(){
+  if(!_filteredList || !_filteredList.length){ alert('No data to export.'); return; }
+  var csv = 'Index,REF Scope,Type,Module,Table Name,Sum(No of Records)\n';
+  _filteredList.forEach(function(r, i){
+    csv += (i+1) + ',"' + (r.inRef ? 'In Scope' : 'Extra') + '","' + r.type + '","' + (r.module||'').replace(/"/g,'""') + '","' + (r.table||'').replace(/"/g,'""') + '",' + r.sumRecords + '\n';
+  });
+  var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'MSA_Export_Import_Summary_' + (new Date().toISOString().slice(0,10)) + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+function exportSummaryExcel(){
+  if(!_filteredList || !_filteredList.length){ alert('No data to export.'); return; }
+  var data = _filteredList.map(function(r, i){
+    return {
+      '#': i + 1,
+      'REF Scope': r.inRef ? 'In Scope (REF)' : 'Out of Scope / Extra',
+      'Type': r.type,
+      'Module': r.module,
+      'Table Name': r.table,
+      'Sum(No of Records)': r.sumRecords
+    };
+  });
+  var ws = XLSX.utils.json_to_sheet(data);
+  var wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Type_Module_Table');
+  XLSX.writeFile(wb, 'MSA_Export_Import_Summary_' + (new Date().toISOString().slice(0,10)) + '.xlsx');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   SHARED INDEXEDDB AUTO-LOAD FROM MOCK 0
+   ═══════════════════════════════════════════════════════════ */
+var _IDB_NAME = 'msa_dm1_files_v1';
+var _IDB_STORE = 'raw_files';
+
+function _idbOpen(cb){
+  if(!window.indexedDB){ cb(null); return; }
+  try{
+    var rq = indexedDB.open(_IDB_NAME, 1);
+    rq.onsuccess = function(){ cb(rq.result); };
+    rq.onerror = function(){ cb(null); };
+  }catch(e){ cb(null); }
+}
+
+function autoLoadFromIndexedDB(){
+  _idbOpen(function(db){
+    if(!db) return;
+    try{
+      var tx = db.transaction(_IDB_STORE, 'readonly');
+      var st = tx.objectStore(_IDB_STORE);
+
+      /* Read REF file */
+      var rqRef = st.get('ref');
+      rqRef.onsuccess = function(){
+        if(rqRef.result && rqRef.result.rows && rqRef.result.rows.length){
+          onRefFileLoaded(rqRef.result.rows, rqRef.result.filename || 'Reference File (from Mock 0)');
+        }
+      };
+
+      /* Read EXP file */
+      var rqExp = st.get('exp');
+      rqExp.onsuccess = function(){
+        db.close();
+        if(rqExp.result && rqExp.result.rows && rqExp.result.rows.length){
+          onExpFileLoaded(rqExp.result.rows, rqExp.result.filename || 'Export-Import File (from Mock 0)');
+        }
+      };
+      rqExp.onerror = function(){ db.close(); };
+    }catch(e){ db.close(); }
+  });
+}
+
+/* ── AUTO-LOAD BRIDGE (localhost:5002) ── */
+var _AL_BRIDGE = 'http://localhost:5002';
+var _AL_CYCLE = 'DM1';
+
+function alTogglePanel(){
+  var p = document.getElementById('alPanel');
+  p.style.display = p.style.display === 'none' ? 'block' : 'none';
+}
+
+function alFetchAndLoad(type){
+  var st = document.getElementById('alStatus');
+  if(st) st.textContent = '⏳ Fetching ' + type.toUpperCase() + ' file from bridge...';
+  fetch(_AL_BRIDGE + '/file?cycle=' + _AL_CYCLE + '&type=' + type)
+    .then(function(r){
+      if(!r.ok) return r.json().then(function(d){ throw new Error(d.error || r.statusText); });
+      var fname = type === 'ref' ? 'DM1_Reference.xlsx' : 'DM1_Export_Import.xlsx';
+      var cd = r.headers.get('Content-Disposition');
+      if(cd){ var m = cd.match(/filename[^;=\n]*=([^;\n]*)/i); if(m) fname = m[1].replace(/['"]/g,'').trim(); }
+      return r.blob().then(function(blob){ return { blob: blob, name: fname }; });
+    })
+    .then(function(d){
+      if(st) st.textContent = '📖 Parsing ' + d.name + '...';
+      var file = new File([d.blob], d.name, { type: d.blob.type || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      readAndProcessFile(file, type);
+      if(st) st.textContent = '✔ ' + d.name + ' loaded successfully!';
+    })
+    .catch(function(err){
+      if(st) st.textContent = '✘ Bridge fetch failed: ' + (err.message || String(err));
+    });
+}
+
+/* ═══════════════════════════════════════════════════════════
+   GLOBAL LOGIN CHECK
+   ═══════════════════════════════════════════════════════════ */
+var _GBL_USERS=[
+  {user:'admin',      passHash:_h('Admin'), role:'admin',   display:'Platform Admin'},
+  {user:'msa_mgr', passHash:_h('Admin'), role:'manager', display:'MSA Manager'},
+  {user:'analyst1',   passHash:_h('Admin'), role:'analyst', display:'Migration Analyst'},
+  {user:'viewer',     passHash:_h('Admin'), role:'viewer',  display:'Read-Only Viewer'},
+  {user:'dm1_team',   passHash:_h('Admin'), role:'analyst', display:'Mock 0 Team'},
+  {user:'dm2_team',   passHash:_h('Admin'), role:'analyst', display:'DM2 Team'},
+  {user:'dm3_team',   passHash:_h('Admin'), role:'analyst', display:'DM3 Team'}
+];
+function _h(s){var h=5381;for(var i=0;i<s.length;i++)h=((h<<5)+h)+s.charCodeAt(i);return(h>>>0).toString(36);}
+var _gblRole='admin';
+var _GBL_SESSION_KEY='gbl_dm_session';
+
+function gblSelectRole(r){
+  _gblRole=r;
+  document.querySelectorAll('.gbl-role-btn').forEach(function(b){
+    b.classList.toggle('selected',b.getAttribute('data-role')===r);
+  });
+}
+
+function gblLogin(){
+  var u=(document.getElementById('gblUser').value||'').trim().toLowerCase();
+  var p=(document.getElementById('gblPass').value||'').trim();
+  var err=document.getElementById('gblLoginErr');
+  var found=null;
+  for(var i=0;i<_GBL_USERS.length;i++){
+    if(_GBL_USERS[i].user.toLowerCase()===u&&_GBL_USERS[i].passHash===_h(p)){
+      found=_GBL_USERS[i];break;
+    }
+  }
+  if(!found){
+    if(err) err.style.display='block';
+    return;
+  }
+  var sess={user:found.user,display:found.display,role:found.role,ts:Date.now()};
+  try{localStorage.setItem(_GBL_SESSION_KEY,JSON.stringify(sess));}catch(e){}
+  document.getElementById('gbl-login-overlay').classList.add('hidden');
+  gblShowBadge(sess);
+}
+
+function gblLogout(){
+  try{localStorage.removeItem(_GBL_SESSION_KEY);}catch(e){}
+  document.getElementById('gbl-login-overlay').classList.remove('hidden');
+  document.getElementById('gbl-user-badge').classList.remove('visible');
+}
+
+function gblShowBadge(sess){
+  var b=document.getElementById('gbl-user-badge');
+  if(!b)return;
+  document.getElementById('gblBadgeName').textContent=sess.display||sess.user;
+  var rEl=document.getElementById('gblBadgeRole');
+  rEl.textContent=sess.role.toUpperCase();
+  rEl.className='gbl-badge-role '+sess.role;
+  b.classList.add('visible');
+}
+
+(function gblInit(){
+  var sess=null;
+  try{var raw=localStorage.getItem(_GBL_SESSION_KEY);if(raw)sess=JSON.parse(raw);}catch(e){}
+  if(sess&&sess.user){
+    document.getElementById('gbl-login-overlay').classList.add('hidden');
+    gblShowBadge(sess);
+  } else {
+    var defSess={user:'admin',display:'Platform Admin',role:'admin',ts:Date.now()};
+    try{localStorage.setItem(_GBL_SESSION_KEY,JSON.stringify(defSess));}catch(e){}
+    document.getElementById('gbl-login-overlay').classList.add('hidden');
+    gblShowBadge(defSess);
+  }
+})();
+
+/* On page load, attempt auto-load from shared Mock 0 session */
+window.addEventListener('DOMContentLoaded', function(){
+  autoLoadFromIndexedDB();
+});
+</script>
+</body>
+</html>
