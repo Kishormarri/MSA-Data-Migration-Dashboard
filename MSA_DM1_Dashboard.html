@@ -420,10 +420,13 @@ table.cnt-tbl tbody td.ctl { text-align:left; font-weight:600; color:#94989d; }
 <!-- NAV BAR -->
 <nav class="dash-nav">
   <span class="dash-nav-label">&#x1F4CA; Dashboards:</span>
-  <a href="MSA_DM1_Dashboard.html" class="nav-dm1 nav-active">&#x1F5C2; Mock 0 Dashboard</a>
+  <a href="javascript:void(0)" onclick="switchMainTab('comparison')" id="tabNavComp" class="nav-dm1 nav-active" style="cursor:pointer">&#x1F5C2; Mock 0 Dashboard</a>
+  <a href="javascript:void(0)" onclick="switchMainTab('moduleSummary')" id="tabNavMod" class="nav-mod" style="background:#1e3a8a;color:#93c5fd;border:2px solid #3b82f6;cursor:pointer">&#x1F4D1; Export &amp; Import Summary (Type / Module / Table)</a>
   <a href="MSA_CrossCycle_Summary.html" class="nav-cross">&#x1F4CA; Data Migration Cycles</a>
 </nav>
 
+<!-- ═══ VIEW 1: TABLE COMPARISON ANALYSIS ═══ -->
+<div id="mainCompView">
 
 <!-- HEADER -->
 <div class="page-header">
@@ -1100,6 +1103,152 @@ table.cnt-tbl tbody td.ctl { text-align:left; font-weight:600; color:#94989d; }
   </div><!-- /allPanelWrap -->
 
 </div><!-- /resultsSection -->
+</div><!-- /mainCompView -->
+
+<!-- ═══ VIEW 2: EXPORT & IMPORT SUMMARY (TYPE / MODULE / TABLE) ═══ -->
+<div id="mainModuleSummaryView" style="display:none">
+
+  <!-- Header -->
+  <div class="page-header" style="background:linear-gradient(135deg,#0c192c 0%,#1e3a8a 50%,#2563eb 100%)">
+    <h1>&#x1F4D1; Export &amp; Import Summary &mdash; Type, Module &amp; Table Analysis</h1>
+    <p>Read and aggregate distinct <strong>Type</strong>, <strong>Module</strong>, and <strong>Table</strong> records with total <strong>Sum(No of records)</strong>. Reads directly from the same Export &amp; Import file uploaded in Mock 0.</p>
+    <div class="header-tags">
+      <span class="htag">Distinct TYPE</span>
+      <span class="htag">Distinct MODULE</span>
+      <span class="htag">Distinct TABLE</span>
+      <span class="htag">SUM(No of Records)</span>
+      <span class="htag">Dual-Tab Sync</span>
+    </div>
+  </div>
+
+  <!-- File Source / Sync Banner -->
+  <div id="modFileBanner" style="background:#0f172a;border:1px solid #1e3a8a;border-radius:12px;padding:14px 18px;margin-bottom:20px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+    <div style="display:flex;align-items:center;gap:12px">
+      <span style="font-size:26px">&#x1F4E4;</span>
+      <div>
+        <div style="font-size:13px;font-weight:800;color:#f8fafc" id="modFileStatusTitle">Data Source: Ready</div>
+        <div style="font-size:11px;color:#94a3b8" id="modFileStatusSub">Using the loaded Export / Import file &mdash; data is synchronized across tabs.</div>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <input type="file" id="fileExpFromModTab" accept=".xlsx,.xls,.csv,.txt,.tsv" style="display:none" onchange="if(this.files&&this.files[0]) readFile(this.files[0],'exp')"/>
+      <button class="dl-btn-sm primary" onclick="document.getElementById('fileExpFromModTab').click()">&#x1F4C1; Upload / Change File</button>
+      <button class="dl-btn-sm" onclick="alTogglePanel()" style="background:#065f46;color:#a7f3d0;border-color:#047857">&#x26A1; Auto-Load</button>
+    </div>
+  </div>
+
+  <!-- KPI Summary Cards -->
+  <div class="kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:20px">
+    <div class="kpi-card" style="background:#0a0f1d;border-color:#1e3a8a">
+      <div class="kpi-lbl">&#x1F4E6; Total Records (Sum)</div>
+      <div class="kpi-val" style="color:#60a5fa" id="kpiModTotalRec">0</div>
+      <div style="font-size:10px;color:#64748b;margin-top:2px">All Type + Module + Table rows</div>
+    </div>
+    <div class="kpi-card" style="background:#0a0f1d;border-color:#1e3a8a">
+      <div class="kpi-lbl">&#x1F5C2; Distinct Tables</div>
+      <div class="kpi-val" style="color:#38bdf8" id="kpiModDistTables">0</div>
+      <div style="font-size:10px;color:#64748b;margin-top:2px">Unique table names</div>
+    </div>
+    <div class="kpi-card" style="background:#0a0f1d;border-color:#1e3a8a">
+      <div class="kpi-lbl">&#x1F3F7;&#xFE0F; Distinct Modules</div>
+      <div class="kpi-val" style="color:#a78bfa" id="kpiModDistModules">0</div>
+      <div style="font-size:10px;color:#64748b;margin-top:2px">Functional SAP modules</div>
+    </div>
+    <div class="kpi-card" style="background:#0a0f1d;border-color:#1e3a8a">
+      <div class="kpi-lbl">&#x1F4E4; Export (EXP) Records</div>
+      <div class="kpi-val" style="color:#38bdf8" id="kpiModExpRec">0</div>
+      <div style="font-size:10px;color:#64748b;margin-top:2px" id="kpiModExpTables">0 tables</div>
+    </div>
+    <div class="kpi-card" style="background:#0a0f1d;border-color:#1e3a8a">
+      <div class="kpi-lbl">&#x1F4E5; Import (IMP) Records</div>
+      <div class="kpi-val" style="color:#34d399" id="kpiModImpRec">0</div>
+      <div style="font-size:10px;color:#64748b;margin-top:2px" id="kpiModImpTables">0 tables</div>
+    </div>
+    <div class="kpi-card" style="background:#0a0f1d;border-color:#1e3a8a">
+      <div class="kpi-lbl">&#x21BB; EXP vs IMP Variance</div>
+      <div class="kpi-val" id="kpiModVariance">0</div>
+      <div style="font-size:10px;color:#64748b;margin-top:2px" id="kpiModVarSub">Record difference</div>
+    </div>
+  </div>
+
+  <!-- Module Summary Breakdown Cards (Pivot Grid) -->
+  <div class="sum-block" style="background:#0b1120;border-color:#1e3a8a;margin-bottom:20px">
+    <div class="sum-block-title" style="color:#93c5fd">&#x1F4CA; Module-Level Record Breakdown</div>
+    <div id="moduleCardsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-bottom:6px">
+      <!-- Dynamic Module Cards -->
+    </div>
+  </div>
+
+  <!-- Detailed Table Container -->
+  <div class="sum-block" style="background:#0a0f1d;border-color:#1e3a8a">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:14px">
+      <div class="sum-block-title" style="margin-bottom:0;color:#93c5fd">&#x1F4CB; Distinct Type, Module &amp; Table Matrix</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="dl-btn-sm" onclick="exportModuleSummaryCSV()">&#x1F4C4; Download CSV</button>
+        <button class="dl-btn-sm primary" onclick="exportModuleSummaryExcel()">&#x1F4CA; Download Excel (.xlsx)</button>
+      </div>
+    </div>
+
+    <!-- Table Filter / Search Toolbar -->
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#0f172a;border:1px solid #1e3a8a;border-radius:8px;padding:10px 14px;margin-bottom:14px">
+      <div style="flex:1;min-width:200px">
+        <input type="text" id="modSearchInput" placeholder="🔍 Search by Table or Module..." oninput="filterModuleSummaryTable()"
+          style="width:100%;padding:7px 12px;background:#1e293b;border:1px solid #334155;border-radius:6px;font-size:12px;color:#f8fafc;outline:none"/>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <label style="font-size:11px;font-weight:700;color:#94a3b8">Type:</label>
+        <select id="modTypeFilter" onchange="filterModuleSummaryTable()" style="padding:6px 10px;background:#1e293b;border:1px solid #334155;border-radius:6px;font-size:12px;color:#f8fafc;outline:none">
+          <option value="ALL">All Types (EXP + IMP)</option>
+          <option value="EXP">EXP Only</option>
+          <option value="IMP">IMP Only</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <label style="font-size:11px;font-weight:700;color:#94a3b8">Module:</label>
+        <select id="modModuleFilter" onchange="filterModuleSummaryTable()" style="padding:6px 10px;background:#1e293b;border:1px solid #334155;border-radius:6px;font-size:12px;color:#f8fafc;outline:none">
+          <option value="ALL">All Modules</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <label style="font-size:11px;font-weight:700;color:#94a3b8">Sort by:</label>
+        <select id="modSortOrder" onchange="filterModuleSummaryTable()" style="padding:6px 10px;background:#1e293b;border:1px solid #334155;border-radius:6px;font-size:12px;color:#f8fafc;outline:none">
+          <option value="recDesc">Sum(Records): High → Low</option>
+          <option value="recAsc">Sum(Records): Low → High</option>
+          <option value="modAsc">Module: A → Z</option>
+          <option value="tblAsc">Table: A → Z</option>
+          <option value="typeAsc">Type: EXP then IMP</option>
+        </select>
+      </div>
+      <span id="modRowCountBadge" style="font-size:11px;font-weight:700;color:#60a5fa;margin-left:auto">0 rows</span>
+    </div>
+
+    <!-- Table Scroll Container -->
+    <div class="set-tscroll" style="max-height:550px">
+      <table style="width:100%;border-collapse:collapse;min-width:700px">
+        <thead>
+          <tr style="background:#0f172a">
+            <th style="width:50px;text-align:center;color:#64748b;padding:10px 8px">#</th>
+            <th style="width:90px;text-align:center;color:#93c5fd;padding:10px 8px">Type</th>
+            <th style="width:140px;color:#93c5fd;padding:10px 12px">Module</th>
+            <th style="color:#93c5fd;padding:10px 12px">Table Name</th>
+            <th style="width:170px;text-align:right;color:#93c5fd;padding:10px 14px">Sum(No of Records)</th>
+            <th style="width:150px;text-align:right;color:#93c5fd;padding:10px 14px">% Share</th>
+          </tr>
+        </thead>
+        <tbody id="moduleSummaryTableBody">
+          <!-- Dynamic rows -->
+        </tbody>
+      </table>
+    </div>
+    <div id="modEmptyState" style="padding:40px;text-align:center;color:#64748b;display:none">
+      <div style="font-size:36px;margin-bottom:8px">📂</div>
+      <div style="font-size:14px;font-weight:700;color:#94a3b8">No Export / Import Data Loaded</div>
+      <div style="font-size:12px;color:#64748b;margin-top:4px">Upload or auto-load the Export / Import file to view the distinct Type, Module, Table, and Record summary.</div>
+    </div>
+  </div>
+
+</div><!-- /mainModuleSummaryView -->
+
 </div><!-- /wrap -->
 <footer>Made with IBM Bob &mdash; Mock 0 Dashboard</footer>
 
@@ -1251,6 +1400,7 @@ function onLoaded(rows,filename,kind){
     document.getElementById('impRows').textContent=rows.length;
     document.getElementById('csImp').style.display='block';
     renderAggTable('aggImpBody','aggImpCount','aggImp',aggImp,'IMP','#059669','#143424');
+    try{ renderModuleSummary(); }catch(ex){}
   }
   setStatus(''); checkReady();
   /* Persist the raw parsed rows (IndexedDB — localStorage is too small for large files) */
@@ -2466,7 +2616,12 @@ function _idbGet(kind,cb){
 _idbGet('ref',function(r){
   if(r&&r.rows&&r.rows.length&&!refData){ _idbRestoring=true; onLoaded(r.rows,r.filename,'ref'); _idbRestoring=false; }
   _idbGet('exp',function(e){
-    if(e&&e.rows&&e.rows.length&&!expData){ _idbRestoring=true; onLoaded(e.rows,e.filename,'exp'); _idbRestoring=false; }
+    if(e&&e.rows&&e.rows.length&&!expData){
+      _idbRestoring=true;
+      onLoaded(e.rows,e.filename,'exp');
+      _idbRestoring=false;
+      try{ renderModuleSummary(); }catch(ex){}
+    }
   });
 });
 
@@ -2679,6 +2834,374 @@ function alLoadBoth(){
     if(loadBtn) loadBtn.disabled = false;
   });
 }
+
+/* ═══════════════════════════════════════════════════════════
+   EXPORT & IMPORT SUMMARY — TYPE, MODULE, TABLE, SUM(RECORDS)
+   ═══════════════════════════════════════════════════════════ */
+var _moduleSummaryList = [];
+var _filteredModuleList = [];
+var _modDetectedCols = { type: null, module: null, table: null, records: null };
+
+var MODULE_CANDS = [
+  'MODULE', 'SAP_MODULE', 'SAP MODULE', 'SAPMODULE', 'APPLICATION', 'APPLICATION_AREA', 'APP_AREA',
+  'COMPONENT', 'AREA', 'SUBMODULE', 'SUB_MODULE', 'DOMAIN', 'FUNCTIONAL_AREA', 'PACKAGE', 'DEVCLASS',
+  'MODULE_NAME', 'SAP_COMPONENT'
+];
+var TYPE_CANDS = ['TYPE', 'RECORD_TYPE', 'FILE_TYPE', 'DATA_TYPE', 'CATEGORY', 'DIRECTION'];
+
+function switchMainTab(tab){
+  var compView = document.getElementById('mainCompView');
+  var modView = document.getElementById('mainModuleSummaryView');
+  var navComp = document.getElementById('tabNavComp');
+  var navMod = document.getElementById('tabNavMod');
+
+  if(tab === 'moduleSummary'){
+    if(compView) compView.style.display = 'none';
+    if(modView) modView.style.display = 'block';
+    if(navComp){
+      navComp.classList.remove('nav-active');
+      navComp.style.background = '#1e293b';
+      navComp.style.color = '#94a3b8';
+      navComp.style.borderColor = '#334155';
+    }
+    if(navMod){
+      navMod.classList.add('nav-active');
+      navMod.style.background = '#2563eb';
+      navMod.style.color = '#fff';
+      navMod.style.borderColor = '#3b82f6';
+    }
+    renderModuleSummary();
+  } else {
+    if(compView) compView.style.display = 'block';
+    if(modView) modView.style.display = 'none';
+    if(navComp){
+      navComp.classList.add('nav-active');
+      navComp.style.background = '#2563eb';
+      navComp.style.color = '#fff';
+      navComp.style.borderColor = '#3b82f6';
+    }
+    if(navMod){
+      navMod.classList.remove('nav-active');
+      navMod.style.background = '#1e3a8a';
+      navMod.style.color = '#93c5fd';
+      navMod.style.borderColor = '#3b82f6';
+    }
+  }
+}
+
+function detectModuleCol(hdrs){
+  var exact = detectCol(hdrs, MODULE_CANDS);
+  if(exact) return exact;
+  for(var i=0; i<hdrs.length; i++){
+    var u = hdrs[i].toUpperCase();
+    if(u.indexOf('MOD') !== -1 || u.indexOf('AREA') !== -1 || u.indexOf('COMP') !== -1) return hdrs[i];
+  }
+  return null;
+}
+
+function detectTypeCol(hdrs){
+  var exact = detectCol(hdrs, TYPE_CANDS);
+  if(exact) return exact;
+  for(var i=0; i<hdrs.length; i++){
+    var u = hdrs[i].toUpperCase();
+    if(u.indexOf('TYPE') !== -1) return hdrs[i];
+  }
+  return null;
+}
+
+function getModuleColor(modName){
+  var m = (modName||'').toUpperCase().trim();
+  if(m.indexOf('FI')!==-1 || m.indexOf('FIN')!==-1) return { bg: 'rgba(59,130,246,.15)', text: '#60a5fa', border: 'rgba(59,130,246,.35)' };
+  if(m.indexOf('CO')!==-1) return { bg: 'rgba(168,85,247,.15)', text: '#c084fc', border: 'rgba(168,85,247,.35)' };
+  if(m.indexOf('SD')!==-1 || m.indexOf('SALES')!==-1) return { bg: 'rgba(14,165,233,.15)', text: '#38bdf8', border: 'rgba(14,165,233,.35)' };
+  if(m.indexOf('MM')!==-1 || m.indexOf('MAT')!==-1) return { bg: 'rgba(245,158,11,.15)', text: '#fbbf24', border: 'rgba(245,158,11,.35)' };
+  if(m.indexOf('PP')!==-1 || m.indexOf('PROD')!==-1) return { bg: 'rgba(16,185,129,.15)', text: '#34d399', border: 'rgba(16,185,129,.35)' };
+  if(m.indexOf('PM')!==-1 || m.indexOf('MAINT')!==-1) return { bg: 'rgba(99,102,241,.15)', text: '#818cf8', border: 'rgba(99,102,241,.35)' };
+  if(m.indexOf('QM')!==-1 || m.indexOf('QUAL')!==-1) return { bg: 'rgba(244,63,94,.15)', text: '#fb7185', border: 'rgba(244,63,94,.35)' };
+  if(m.indexOf('WM')!==-1 || m.indexOf('EWM')!==-1) return { bg: 'rgba(20,184,166,.15)', text: '#2dd4bf', border: 'rgba(20,184,166,.35)' };
+  if(m.indexOf('HR')!==-1 || m.indexOf('HCM')!==-1) return { bg: 'rgba(236,72,153,.15)', text: '#f472b6', border: 'rgba(236,72,153,.35)' };
+  return { bg: 'rgba(148,163,184,.15)', text: '#cbd5e1', border: 'rgba(148,163,184,.3)' };
+}
+
+function renderModuleSummary(){
+  var rawRows = expData || impData || [];
+  var emptyState = document.getElementById('modEmptyState');
+  var bannerTitle = document.getElementById('modFileStatusTitle');
+  var bannerSub = document.getElementById('modFileStatusSub');
+
+  if(!rawRows || !rawRows.length){
+    if(emptyState) emptyState.style.display = 'block';
+    if(bannerTitle) bannerTitle.innerHTML = '<span style="color:#ef4444">⚠ No Export / Import Data File Loaded</span>';
+    if(bannerSub) bannerSub.textContent = 'Please upload or auto-load the Export & Import file in Step 1 or click "Upload / Change File" above.';
+    document.getElementById('kpiModTotalRec').textContent = '0';
+    document.getElementById('kpiModDistTables').textContent = '0';
+    document.getElementById('kpiModDistModules').textContent = '0';
+    document.getElementById('kpiModExpRec').textContent = '0';
+    document.getElementById('kpiModImpRec').textContent = '0';
+    document.getElementById('kpiModVariance').textContent = '0';
+    document.getElementById('moduleCardsGrid').innerHTML = '';
+    document.getElementById('moduleSummaryTableBody').innerHTML = '';
+    document.getElementById('modRowCountBadge').textContent = '0 rows';
+    return;
+  }
+
+  if(emptyState) emptyState.style.display = 'none';
+  var fn = (document.getElementById('fnExp') ? document.getElementById('fnExp').textContent : '') || 'Export-Import File';
+  if(bannerTitle) bannerTitle.innerHTML = '✔ Data Source: <strong style="color:#60a5fa">' + esc(fn) + '</strong> (' + rawRows.length.toLocaleString() + ' raw records)';
+  if(bannerSub) bannerSub.textContent = 'Data is synchronized live with Mock 0 Dashboard.';
+
+  var hdrs = Object.keys(rawRows[0]);
+  var typeCol = detectTypeCol(hdrs) || 'TYPE';
+  var modCol = detectModuleCol(hdrs);
+  var tableCol = detectTableColSmart(hdrs, fn);
+  var recCol = detectCol(hdrs, COUNT_CANDS);
+
+  _modDetectedCols = { type: typeCol, module: modCol, table: tableCol, records: recCol };
+
+  var groupMap = {};
+  var moduleMap = {};
+  var totalRecords = 0;
+  var expRecSum = 0, impRecSum = 0;
+  var expTableSet = {}, impTableSet = {};
+  var distinctTablesSet = {};
+  var distinctModulesSet = {};
+
+  for(var i=0; i<rawRows.length; i++){
+    var r = rawRows[i];
+    var t = (r[typeCol] || 'EXP').trim().toUpperCase();
+    var m = modCol ? (r[modCol] || '').trim().toUpperCase() : '';
+    if(!m) m = 'GENERAL';
+    var tbl = (r[tableCol] || '').trim().toUpperCase();
+    if(!tbl) continue;
+
+    var num = recCol ? (toNum(r[recCol]) || 0) : 1;
+
+    totalRecords += num;
+    distinctTablesSet[tbl] = true;
+    distinctModulesSet[m] = true;
+
+    if(t.indexOf('EXP') !== -1 || t === 'E'){
+      expRecSum += num;
+      expTableSet[tbl] = true;
+    } else if(t.indexOf('IMP') !== -1 || t === 'I'){
+      impRecSum += num;
+      impTableSet[tbl] = true;
+    }
+
+    var key = t + '|||' + m + '|||' + tbl;
+    if(!groupMap[key]){
+      groupMap[key] = { type: t, module: m, table: tbl, sumRecords: 0, countRows: 0 };
+    }
+    groupMap[key].sumRecords += num;
+    groupMap[key].countRows += 1;
+
+    if(!moduleMap[m]){
+      moduleMap[m] = { name: m, expRec: 0, impRec: 0, totalRec: 0, expTables: {}, impTables: {}, allTables: {} };
+    }
+    moduleMap[m].totalRec += num;
+    moduleMap[m].allTables[tbl] = true;
+    if(t.indexOf('EXP') !== -1 || t === 'E'){
+      moduleMap[m].expRec += num;
+      moduleMap[m].expTables[tbl] = true;
+    } else if(t.indexOf('IMP') !== -1 || t === 'I'){
+      moduleMap[m].impRec += num;
+      moduleMap[m].impTables[tbl] = true;
+    }
+  }
+
+  _moduleSummaryList = Object.values(groupMap);
+
+  /* Update KPIs */
+  document.getElementById('kpiModTotalRec').textContent = totalRecords.toLocaleString();
+  document.getElementById('kpiModDistTables').textContent = Object.keys(distinctTablesSet).length.toLocaleString();
+  document.getElementById('kpiModDistModules').textContent = Object.keys(distinctModulesSet).length.toLocaleString();
+  document.getElementById('kpiModExpRec').textContent = expRecSum.toLocaleString();
+  document.getElementById('kpiModExpTables').textContent = Object.keys(expTableSet).length.toLocaleString() + ' tables';
+  document.getElementById('kpiModImpRec').textContent = impRecSum.toLocaleString();
+  document.getElementById('kpiModImpTables').textContent = Object.keys(impTableSet).length.toLocaleString() + ' tables';
+
+  var diff = expRecSum - impRecSum;
+  var varEl = document.getElementById('kpiModVariance');
+  var varSub = document.getElementById('kpiModVarSub');
+  if(varEl){
+    varEl.textContent = (diff === 0 ? '✔ 0' : (diff > 0 ? '+' : '') + diff.toLocaleString());
+    varEl.style.color = (diff === 0 ? '#10b981' : Math.abs(diff) < 1000 ? '#f59e0b' : '#ef4444');
+  }
+  if(varSub){
+    varSub.textContent = (diff === 0 ? 'Export = Import (Balanced)' : 'Variance between EXP and IMP');
+  }
+
+  /* Render Module Breakdown Cards */
+  var modKeys = Object.keys(moduleMap).sort();
+  var modCardsHtml = '';
+  modKeys.forEach(function(mk){
+    var mo = moduleMap[mk];
+    var mc = getModuleColor(mk);
+    var expT = Object.keys(mo.expTables).length;
+    var impT = Object.keys(mo.impTables).length;
+    var totT = Object.keys(mo.allTables).length;
+    var mDiff = mo.expRec - mo.impRec;
+    var isBal = mDiff === 0;
+
+    modCardsHtml += '<div style="background:#0f172a;border:1.5px solid ' + mc.border + ';border-radius:10px;padding:12px 14px;box-shadow:0 2px 6px rgba(0,0,0,.3)">'
+      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">'
+      + '<span style="font-size:12px;font-weight:900;background:' + mc.bg + ';color:' + mc.text + ';border:1px solid ' + mc.border + ';border-radius:6px;padding:2px 8px">' + esc(mk) + '</span>'
+      + '<span style="font-size:10px;font-weight:700;color:#94a3b8">' + totT + ' table' + (totT !== 1 ? 's' : '') + '</span>'
+      + '</div>'
+      + '<div style="font-size:18px;font-weight:900;color:#f8fafc;margin-bottom:6px">' + mo.totalRec.toLocaleString() + ' <span style="font-size:10px;font-weight:600;color:#64748b">records</span></div>'
+      + '<div style="font-size:11px;display:flex;justify-content:space-between;padding:3px 0;border-top:1px solid #1e293b">'
+      + '<span style="color:#38bdf8">📤 EXP: <strong>' + mo.expRec.toLocaleString() + '</strong> (' + expT + 't)</span>'
+      + '<span style="color:#34d399">📥 IMP: <strong>' + mo.impRec.toLocaleString() + '</strong> (' + impT + 't)</span>'
+      + '</div>'
+      + '<div style="font-size:10px;font-weight:700;margin-top:4px;color:' + (isBal ? '#10b981' : '#f59e0b') + '">'
+      + (isBal ? '✔ Balanced (0 variance)' : 'Δ Variance: ' + (mDiff > 0 ? '+' : '') + mDiff.toLocaleString())
+      + '</div>'
+      + '</div>';
+  });
+  document.getElementById('moduleCardsGrid').innerHTML = modCardsHtml || '<div style="color:#64748b;font-size:12px">No modules detected</div>';
+
+  /* Populate Module Filter Dropdown */
+  var modSel = document.getElementById('modModuleFilter');
+  if(modSel){
+    var curVal = modSel.value || 'ALL';
+    modSel.innerHTML = '<option value="ALL">All Modules (' + modKeys.length + ')</option>';
+    modKeys.forEach(function(mk){
+      var opt = document.createElement('option');
+      opt.value = mk;
+      opt.textContent = mk + ' (' + moduleMap[mk].totalRec.toLocaleString() + ' rec)';
+      modSel.appendChild(opt);
+    });
+    if(curVal && modKeys.indexOf(curVal) !== -1) modSel.value = curVal;
+  }
+
+  filterModuleSummaryTable();
+}
+
+function filterModuleSummaryTable(){
+  var search = (document.getElementById('modSearchInput').value || '').trim().toUpperCase();
+  var typeFilt = document.getElementById('modTypeFilter').value || 'ALL';
+  var modFilt = document.getElementById('modModuleFilter').value || 'ALL';
+  var sortOrder = document.getElementById('modSortOrder').value || 'recDesc';
+
+  var filtered = _moduleSummaryList.filter(function(row){
+    if(typeFilt !== 'ALL' && row.type !== typeFilt) return false;
+    if(modFilt !== 'ALL' && row.module !== modFilt) return false;
+    if(search){
+      var tMatch = row.table.indexOf(search) !== -1;
+      var mMatch = row.module.indexOf(search) !== -1;
+      var typeMatch = row.type.indexOf(search) !== -1;
+      if(!tMatch && !mMatch && !typeMatch) return false;
+    }
+    return true;
+  });
+
+  filtered.sort(function(a, b){
+    if(sortOrder === 'recDesc') return b.sumRecords - a.sumRecords;
+    if(sortOrder === 'recAsc') return a.sumRecords - b.sumRecords;
+    if(sortOrder === 'modAsc') return a.module.localeCompare(b.module) || a.table.localeCompare(b.table);
+    if(sortOrder === 'tblAsc') return a.table.localeCompare(b.table);
+    if(sortOrder === 'typeAsc') return a.type.localeCompare(b.type) || b.sumRecords - a.sumRecords;
+    return b.sumRecords - a.sumRecords;
+  });
+
+  _filteredModuleList = filtered;
+
+  var badge = document.getElementById('modRowCountBadge');
+  if(badge) badge.textContent = 'Showing ' + filtered.length.toLocaleString() + ' of ' + _moduleSummaryList.length.toLocaleString() + ' rows';
+
+  var tbody = document.getElementById('moduleSummaryTableBody');
+  if(!tbody) return;
+
+  if(!filtered.length){
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:32px;color:#64748b;font-size:12px">No matching rows found for the selected filters.</td></tr>';
+    return;
+  }
+
+  var maxRec = filtered[0].sumRecords || 1;
+  var sumFilteredRec = filtered.reduce(function(acc, x){ return acc + x.sumRecords; }, 0) || 1;
+
+  var h = '';
+  filtered.forEach(function(r, idx){
+    var isExp = r.type.indexOf('EXP') !== -1 || r.type === 'E';
+    var isImp = r.type.indexOf('IMP') !== -1 || r.type === 'I';
+    var typeBadge = isExp
+      ? '<span style="font-size:10px;font-weight:800;background:rgba(56,189,248,.18);color:#38bdf8;border:1px solid rgba(56,189,248,.35);border-radius:4px;padding:2px 7px">EXP</span>'
+      : isImp
+      ? '<span style="font-size:10px;font-weight:800;background:rgba(16,185,129,.18);color:#34d399;border:1px solid rgba(16,185,129,.35);border-radius:4px;padding:2px 7px">IMP</span>'
+      : '<span style="font-size:10px;font-weight:800;background:#1e293b;color:#cbd5e1;border-radius:4px;padding:2px 7px">' + esc(r.type) + '</span>';
+
+    var mc = getModuleColor(r.module);
+    var modBadge = '<span style="font-size:11px;font-weight:800;background:' + mc.bg + ';color:' + mc.text + ';border:1px solid ' + mc.border + ';border-radius:4px;padding:2px 8px">' + esc(r.module) + '</span>';
+
+    var pct = ((r.sumRecords / sumFilteredRec) * 100).toFixed(2);
+    var barWidth = Math.max(2, Math.round((r.sumRecords / maxRec) * 100));
+
+    h += '<tr style="border-bottom:1px solid #1e293b;transition:background .15s" onmouseover="this.style.background=\'#0f172a\'" onmouseout="this.style.background=\'\'">'
+      + '<td style="text-align:center;color:#64748b;font-size:11px;padding:8px">' + (idx + 1) + '</td>'
+      + '<td style="text-align:center;padding:8px">' + typeBadge + '</td>'
+      + '<td style="padding:8px 12px">' + modBadge + '</td>'
+      + '<td style="padding:8px 12px"><strong style="color:#f8fafc;font-family:\'Courier New\',monospace;font-size:12px">' + esc(r.table) + '</strong></td>'
+      + '<td style="text-align:right;padding:8px 14px;font-family:\'Courier New\',monospace;font-size:12px;font-weight:800;color:' + (isExp ? '#38bdf8' : isImp ? '#34d399' : '#f8fafc') + '">' + r.sumRecords.toLocaleString() + '</td>'
+      + '<td style="text-align:right;padding:8px 14px;font-size:11px;color:#94a3b8">'
+      + '<div style="display:flex;align-items:center;justify-content:flex-end;gap:8px">'
+      + '<div style="width:60px;height:6px;background:#1e293b;border-radius:3px;overflow:hidden"><div style="height:100%;width:' + barWidth + '%;background:' + (isExp ? '#2563eb' : '#059669') + ';border-radius:3px"></div></div>'
+      + '<span>' + pct + '%</span>'
+      + '</div>'
+      + '</td>'
+      + '</tr>';
+  });
+
+  tbody.innerHTML = h;
+}
+
+function exportModuleSummaryCSV(){
+  if(!_filteredModuleList || !_filteredModuleList.length){
+    alert('No data to export.');
+    return;
+  }
+  var csv = 'Index,Type,Module,Table Name,Sum(No of Records)\n';
+  _filteredModuleList.forEach(function(r, i){
+    csv += (i+1) + ',"' + r.type + '","' + (r.module||'').replace(/"/g,'""') + '","' + (r.table||'').replace(/"/g,'""') + '",' + r.sumRecords + '\n';
+  });
+  var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'MSA_Export_Import_Summary_Type_Module_Table_' + (new Date().toISOString().slice(0,10)) + '.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+}
+
+function exportModuleSummaryExcel(){
+  if(!_filteredModuleList || !_filteredModuleList.length){
+    alert('No data to export.');
+    return;
+  }
+  if(typeof XLSX === 'undefined'){
+    exportModuleSummaryCSV();
+    return;
+  }
+  var data = _filteredModuleList.map(function(r, i){
+    return {
+      '#': i + 1,
+      'Type': r.type,
+      'Module': r.module,
+      'Table Name': r.table,
+      'Sum(No of Records)': r.sumRecords
+    };
+  });
+  var ws = XLSX.utils.json_to_sheet(data);
+  var wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Type_Module_Table');
+  XLSX.writeFile(wb, 'MSA_Export_Import_Summary_Type_Module_Table_' + (new Date().toISOString().slice(0,10)) + '.xlsx');
+}
+
+/* Check URL hash or query for direct navigation to Module Summary tab */
+window.addEventListener('DOMContentLoaded', function(){
+  if(window.location.hash === '#module-summary' || window.location.hash === '#type-module-summary' || window.location.search.indexOf('tab=module')!==-1){
+    switchMainTab('moduleSummary');
+  }
+});
 
 function alSetStatus(msg, color){
   var el = document.getElementById('alStatus');
