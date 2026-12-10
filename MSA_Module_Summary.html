@@ -7,11 +7,11 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: -apple-system,"Segoe UI",system-ui,sans-serif; font-size:14px; line-height:1.6; background:#060913; color:#c1c4c6; min-height:100vh; }
-.wrap { max-width:1400px; margin:0 auto; padding:24px 16px 60px; }
+body { font-family: -apple-system,"Segoe UI",system-ui,sans-serif; font-size:14px; line-height:1.6; background:#040711; color:#c1c4c6; min-height:100vh; }
+.wrap { max-width:1440px; margin:0 auto; padding:24px 18px 60px; }
 
 /* ── NAV BAR ── */
-.dash-nav { display:flex; align-items:center; gap:8px; background:#0f172a; border:1px solid #1e3a8a; border-radius:12px; padding:10px 16px; margin-bottom:18px; flex-wrap:wrap; box-shadow:0 4px 16px rgba(0,0,0,.6); }
+.dash-nav { display:flex; align-items:center; gap:8px; background:#0b1120; border:1px solid #1e3a8a; border-radius:12px; padding:10px 16px; margin-bottom:18px; flex-wrap:wrap; box-shadow:0 4px 16px rgba(0,0,0,.6); }
 .dash-nav-label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:.08em; color:#94a3b8; margin-right:6px; white-space:nowrap; }
 .dash-nav a { text-decoration:none; font-size:12px; font-weight:800; border-radius:8px; padding:6px 16px; border:2px solid transparent; transition:all .18s; white-space:nowrap; letter-spacing:.02em; box-shadow:0 2px 6px rgba(0,0,0,.4); display:inline-flex; align-items:center; gap:6px; }
 .dash-nav a.nav-dm1 { background:#1e293b; color:#94a3b8; border-color:#334155; }
@@ -20,12 +20,12 @@ body { font-family: -apple-system,"Segoe UI",system-ui,sans-serif; font-size:14p
 .dash-nav a.nav-mod:hover { background:#1d4ed8; transform:translateY(-1px); box-shadow:0 4px 12px rgba(37,99,235,.5); }
 .dash-nav a.nav-cross { background:#1e293b; color:#94a3b8; border-color:#334155; }
 .dash-nav a.nav-cross:hover { background:#334155; color:#fff; transform:translateY(-1px); box-shadow:0 4px 12px rgba(51,65,85,.5); }
-.dash-nav a.nav-active { outline:3px solid #060913; outline-offset:2px; box-shadow:0 0 0 5px rgba(59,130,246,.25) !important; }
+.dash-nav a.nav-active { outline:3px solid #040711; outline-offset:2px; box-shadow:0 0 0 5px rgba(59,130,246,.25) !important; }
 
 /* Header */
-.page-header { background:linear-gradient(135deg,#0b1528 0%,#1e40af 50%,#2563eb 100%); border-radius:14px; padding:24px 30px; margin-bottom:24px; color:#fff; box-shadow:0 8px 30px rgba(37,99,235,.25); }
+.page-header { background:linear-gradient(135deg,#071224 0%,#1e3a8a 50%,#2563eb 100%); border:1px solid rgba(59,130,246,.3); border-radius:14px; padding:24px 30px; margin-bottom:24px; color:#fff; box-shadow:0 8px 32px rgba(37,99,235,.22); }
 .page-header h1 { font-size:20px; font-weight:800; letter-spacing:-.01em; display:flex; align-items:center; gap:10px; }
-.page-header p  { font-size:13px; margin-top:5px; opacity:.92; max-width:860px; color:#dbeafe; }
+.page-header p  { font-size:13px; margin-top:5px; opacity:.92; max-width:900px; color:#dbeafe; }
 .header-tags { display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
 .htag { font-size:10px; font-weight:700; border-radius:20px; padding:3px 12px; background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.25); color:#fff; }
 
@@ -34,24 +34,24 @@ body { font-family: -apple-system,"Segoe UI",system-ui,sans-serif; font-size:14p
 .sec-label .sec-line { flex:1; height:1px; background:#1e293b; }
 
 /* Cards & Layout */
-.card { background:#0f172a; border:1px solid #1e3a8a; border-radius:12px; padding:18px 20px; margin-bottom:20px; box-shadow:0 4px 20px rgba(0,0,0,.4); }
+.card { background:#0a0f1d; border:1px solid #1e3a8a; border-radius:14px; padding:20px 22px; margin-bottom:20px; box-shadow:0 4px 20px rgba(0,0,0,.45); }
 .card-title { font-size:12px; font-weight:800; text-transform:uppercase; letter-spacing:.07em; color:#93c5fd; margin-bottom:14px; display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; }
 
 /* Glass Lens Card */
-.glass-lens { background:rgba(15,23,42,.78); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid rgba(59,130,246,.35); border-radius:16px; padding:20px 24px; margin-bottom:24px; box-shadow:0 12px 40px rgba(0,0,0,.6), 0 0 25px rgba(37,99,235,.15); }
+.glass-lens { background:rgba(11,18,34,.82); backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px); border:1px solid rgba(59,130,246,.35); border-radius:16px; padding:22px 24px; margin-bottom:24px; box-shadow:0 12px 40px rgba(0,0,0,.6), 0 0 25px rgba(37,99,235,.15); }
 .glass-head { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:16px; border-bottom:1px solid rgba(59,130,246,.25); padding-bottom:12px; }
 .glass-title { font-size:14px; font-weight:900; color:#f8fafc; display:flex; align-items:center; gap:8px; }
 
 /* KPI Grid */
-.kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px; margin-bottom:24px; }
-.kpi-card { background:#090d16; border:1px solid #1e3a8a; border-radius:12px; padding:14px 18px; box-shadow:0 2px 10px rgba(0,0,0,.4); }
-.kpi-lbl { font-size:10px; text-transform:uppercase; letter-spacing:.05em; color:#94a3b8; font-weight:700; }
-.kpi-val { font-size:26px; font-weight:900; margin-top:2px; line-height:1.2; }
-.kpi-sub { font-size:10px; color:#64748b; margin-top:2px; }
+.kpi-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; margin-bottom:24px; }
+.kpi-card { background:linear-gradient(145deg,#0a1122 0%,#0e172e 100%); border:1px solid #1e3a8a; border-radius:12px; padding:16px 18px; box-shadow:0 4px 14px rgba(0,0,0,.4); display:flex; flex-direction:column; justify-content:space-between; min-width:0; }
+.kpi-lbl { font-size:10px; text-transform:uppercase; letter-spacing:.05em; color:#94a3b8; font-weight:700; white-space:nowrap; }
+.kpi-val { font-size:clamp(18px, 1.8vw, 24px); font-weight:900; margin-top:4px; line-height:1.2; word-break:break-all; }
+.kpi-sub { font-size:10px; color:#64748b; margin-top:4px; }
 
 /* Drop Zone */
-.drop-zone { border:2px dashed #2563eb; border-radius:10px; padding:20px 16px; text-align:center; cursor:pointer; transition:all .2s; position:relative; background:#090d16; }
-.drop-zone:hover, .drop-zone.over { border-color:#38bdf8; background:#172554; }
+.drop-zone { border:2px dashed #2563eb; border-radius:10px; padding:20px 16px; text-align:center; cursor:pointer; transition:all .2s; position:relative; background:#070b16; }
+.drop-zone:hover, .drop-zone.over { border-color:#38bdf8; background:#132042; }
 .drop-zone input[type=file] { position:absolute; inset:0; opacity:0; cursor:pointer; width:100%; height:100%; }
 .dz-icon { font-size:28px; margin-bottom:4px; }
 .dz-main { font-size:12px; font-weight:700; color:#e2e8f0; }
@@ -59,18 +59,20 @@ body { font-family: -apple-system,"Segoe UI",system-ui,sans-serif; font-size:14p
 .dz-sub code { background:#1e293b; border-radius:4px; padding:1px 5px; font-size:10px; color:#60a5fa; }
 
 /* File Badge */
-.file-badge { display:none; align-items:center; gap:10px; background:#0c192c; border:1px solid #1e3a8a; border-radius:8px; padding:10px 14px; }
+.file-badge { display:none; align-items:center; gap:10px; background:#0b1528; border:1px solid #1e3a8a; border-radius:8px; padding:10px 14px; }
 .fb-icon { font-size:20px; }
 .fb-name { font-size:12px; font-weight:700; color:#f8fafc; flex:1; word-break:break-all; font-family:'Courier New',monospace; }
 .fb-change { font-size:11px; color:#38bdf8; text-decoration:underline; cursor:pointer; white-space:nowrap; flex-shrink:0; font-weight:700; }
 
 /* Buttons & Badges */
-.dl-btn-sm { padding:6px 14px; font-size:11px; font-weight:700; border-radius:6px; cursor:pointer; border:1px solid #334155; background:#1e293b; color:#e2e8f0; display:inline-flex; align-items:center; gap:5px; transition:all .15s; text-decoration:none; }
+.dl-btn-sm { padding:7px 15px; font-size:11px; font-weight:700; border-radius:7px; cursor:pointer; border:1px solid #334155; background:#1e293b; color:#e2e8f0; display:inline-flex; align-items:center; gap:6px; transition:all .15s; text-decoration:none; }
 .dl-btn-sm:hover { background:#334155; color:#fff; border-color:#64748b; }
 .dl-btn-sm.primary { background:#2563eb; color:#fff; border-color:#2563eb; }
-.dl-btn-sm.primary:hover { background:#1d4ed8; border-color:#1d4ed8; box-shadow:0 2px 8px rgba(37,99,235,.4); }
+.dl-btn-sm.primary:hover { background:#1d4ed8; border-color:#1d4ed8; box-shadow:0 2px 10px rgba(37,99,235,.45); }
 .dl-btn-sm.success { background:#059669; color:#fff; border-color:#10b981; }
 .dl-btn-sm.success:hover { background:#047857; }
+.dl-btn-sm.purple { background:#7c3aed; color:#fff; border-color:#8b5cf6; }
+.dl-btn-sm.purple:hover { background:#6d28d9; }
 
 /* In-Scope Badge */
 .badge-ref-ok { font-size:10px; font-weight:800; background:rgba(16,185,129,.18); color:#34d399; border:1px solid rgba(16,185,129,.35); border-radius:4px; padding:2px 7px; display:inline-flex; align-items:center; gap:4px; }
@@ -78,23 +80,28 @@ body { font-family: -apple-system,"Segoe UI",system-ui,sans-serif; font-size:14p
 
 /* Table */
 .set-tscroll { overflow-x:auto; max-height:560px; overflow-y:auto; border:1px solid #1e293b; border-radius:8px; }
-.set-tscroll table { width:100%; border-collapse:collapse; min-width:860px; font-size:12px; }
-.set-tscroll thead th { background:#0f172a; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:#93c5fd; padding:10px 12px; border-bottom:2px solid #1e3a8a; text-align:left; white-space:nowrap; position:sticky; top:0; z-index:2; }
+.set-tscroll table { width:100%; border-collapse:collapse; min-width:880px; font-size:12px; }
+.set-tscroll thead th { background:#0c1426; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; color:#93c5fd; padding:10px 12px; border-bottom:2px solid #1e3a8a; text-align:left; white-space:nowrap; position:sticky; top:0; z-index:2; }
 .set-tscroll thead th.r { text-align:right; }
 .set-tscroll thead th.c { text-align:center; }
 .set-tscroll tbody tr { border-bottom:1px solid #1e293b; transition:background .15s; }
-.set-tscroll tbody tr:hover { background:#0f172a; }
+.set-tscroll tbody tr:hover { background:#0f1a33; }
 .set-tscroll tbody tr.selected-row { background:rgba(37,99,235,.15); }
 .set-tscroll tbody td { padding:8px 12px; vertical-align:middle; color:#cbd5e1; }
 .set-tscroll tbody td.r { text-align:right; font-family:'Courier New',monospace; font-weight:700; }
 .set-tscroll tbody td.c { text-align:center; }
 
-/* Floating Selection Bar */
-.selection-bar { position:sticky; bottom:16px; z-index:100; background:#0b1329; border:1.5px solid #3b82f6; border-radius:12px; padding:12px 20px; display:none; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; box-shadow:0 10px 30px rgba(0,0,0,.8), 0 0 20px rgba(37,99,235,.35); margin-top:12px; }
-.selection-bar.active { display:flex; }
+/* Module Interactive Card */
+.mod-tile { background:#0c1426; border:1.5px solid #1e3a8a; border-radius:10px; padding:12px 14px; cursor:pointer; transition:all .2s; box-shadow:0 2px 8px rgba(0,0,0,.35); position:relative; overflow:hidden; }
+.mod-tile:hover { transform:translateY(-2px); border-color:#3b82f6; box-shadow:0 6px 18px rgba(37,99,235,.25); }
+.mod-tile.active-mod { border-color:#38bdf8 !important; background:linear-gradient(145deg,#0e1e3e,#132854) !important; box-shadow:0 0 0 2px #38bdf8, 0 8px 24px rgba(56,189,248,.3) !important; }
+
+/* Module Deep Dive Hub */
+.module-hub { background:linear-gradient(135deg,#0a1428 0%,#0f224a 100%); border:2px solid #2563eb; border-radius:16px; padding:22px 26px; margin-bottom:24px; box-shadow:0 12px 35px rgba(0,0,0,.6), 0 0 25px rgba(37,99,235,.2); }
+.module-hub-header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:14px; padding-bottom:16px; border-bottom:1px solid rgba(59,130,246,.3); margin-bottom:18px; }
 
 /* Circle Visualization Tooltip */
-.circle-tooltip { position:absolute; pointer-events:none; background:#090d16; border:1.5px solid #3b82f6; border-radius:8px; padding:10px 14px; font-size:12px; color:#f8fafc; z-index:1000; display:none; box-shadow:0 8px 24px rgba(0,0,0,.7); }
+.circle-tooltip { position:absolute; pointer-events:none; background:#070c18; border:1.5px solid #3b82f6; border-radius:8px; padding:10px 14px; font-size:12px; color:#f8fafc; z-index:1000; display:none; box-shadow:0 8px 24px rgba(0,0,0,.8); }
 
 footer { margin-top:44px; padding-top:14px; border-top:1px solid #1e293b; text-align:center; font-size:12px; color:#64748b; }
 
@@ -186,13 +193,13 @@ footer { margin-top:44px; padding-top:14px; border-top:1px solid #1e293b; text-a
   <!-- HEADER -->
   <div class="page-header">
     <h1>&#x1F4D1; Export &amp; Import Summary &mdash; Type, Module &amp; Table Analysis</h1>
-    <p>Read, aggregate, and visualize distinct <strong>Type</strong>, <strong>Module</strong>, and <strong>Table</strong> record counts with <strong>REF In-Scope Marking</strong>, multi-level <strong>Glass Variance Lens</strong>, selective <strong>Table Downloads</strong>, and interactive <strong>Circle Visualizations</strong>.</p>
+    <p>Executive analytics hub for SAP Data Migration. Read distinct <strong>Type</strong>, <strong>Module</strong>, and <strong>Table</strong> records with <strong>Module-Wise Deep-Dive</strong>, <strong>REF In-Scope Tagging</strong>, <strong>Glass Variance Lens</strong>, and <strong>Multi-Tab Excel Workbook Downloads</strong>.</p>
     <div class="header-tags">
-      <span class="htag">Distinct TYPE / MODULE / TABLE</span>
-      <span class="htag">REF Scope In/Out Tagging</span>
-      <span class="htag">View Glass Variance Lens</span>
-      <span class="htag">Custom Table Download</span>
-      <span class="htag">Circle Visualizer</span>
+      <span class="htag">&#x1F50D; 1-Click Module Inspector</span>
+      <span class="htag">&#x1F4CA; Multi-Sheet Module Workbook (.xlsx)</span>
+      <span class="htag">&#x2705; REF In-Scope Matching</span>
+      <span class="htag">&#x1F50E; Glass Variance Lens</span>
+      <span class="htag">&#x1F300; Interactive Business Circles</span>
     </div>
   </div>
 
@@ -256,32 +263,32 @@ footer { margin-top:44px; padding-top:14px; border-top:1px solid #1e293b; text-a
 
   <!-- KPI SUMMARY CARDS -->
   <div class="kpi-grid">
-    <div class="kpi-card">
+    <div class="kpi-card" style="border-top:3px solid #60a5fa">
       <div class="kpi-lbl">&#x1F4E6; Total Records (Sum)</div>
       <div class="kpi-val" style="color:#60a5fa" id="kpiTotalRec">0</div>
       <div class="kpi-sub">Aggregated record sum</div>
     </div>
-    <div class="kpi-card">
+    <div class="kpi-card" style="border-top:3px solid #38bdf8">
       <div class="kpi-lbl">&#x1F5C2; Distinct Tables</div>
       <div class="kpi-val" style="color:#38bdf8" id="kpiDistTables">0</div>
       <div class="kpi-sub" id="kpiRefCoverage">0 In-Scope / 0 Extra</div>
     </div>
-    <div class="kpi-card">
+    <div class="kpi-card" style="border-top:3px solid #c084fc">
       <div class="kpi-lbl">&#x1F3F7;&#xFE0F; Distinct Modules</div>
       <div class="kpi-val" style="color:#c084fc" id="kpiDistModules">0</div>
       <div class="kpi-sub">SAP Functional areas</div>
     </div>
-    <div class="kpi-card">
+    <div class="kpi-card" style="border-top:3px solid #38bdf8">
       <div class="kpi-lbl">&#x1F4E4; Export (EXP) Records</div>
       <div class="kpi-val" style="color:#38bdf8" id="kpiExpRec">0</div>
       <div class="kpi-sub" id="kpiExpTables">0 tables</div>
     </div>
-    <div class="kpi-card">
+    <div class="kpi-card" style="border-top:3px solid #34d399">
       <div class="kpi-lbl">&#x1F4E5; Import (IMP) Records</div>
       <div class="kpi-val" style="color:#34d399" id="kpiImpRec">0</div>
       <div class="kpi-sub" id="kpiImpTables">0 tables</div>
     </div>
-    <div class="kpi-card">
+    <div class="kpi-card" style="border-top:3px solid #f59e0b">
       <div class="kpi-lbl">&#x21BB; EXP vs IMP Variance</div>
       <div class="kpi-val" id="kpiVariance">0</div>
       <div class="kpi-sub" id="kpiVarSub">Record delta</div>
@@ -289,26 +296,53 @@ footer { margin-top:44px; padding-top:14px; border-top:1px solid #1e293b; text-a
   </div>
 
   <!-- ═══════════════════════════════════════════════════════════
+       MODULE-WISE EXECUTIVE DOWNLOAD ACTION CENTER
+       ═══════════════════════════════════════════════════════════ -->
+  <div class="card" style="background:#0c152a;border-color:#2563eb">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px">
+      <div>
+        <div style="font-size:13px;font-weight:900;color:#f8fafc">&#x1F4E6; Module-Wise Download Center</div>
+        <div style="font-size:11px;color:#94a3b8">Export full multi-sheet module workbooks or download any specific SAP module in 1-click.</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <!-- Direct Module Selector -->
+        <div style="display:flex;align-items:center;gap:6px">
+          <label style="font-size:11px;font-weight:700;color:#94a3b8">Module:</label>
+          <select id="directModuleDlSelect" style="padding:6px 10px;background:#1e293b;border:1px solid #3b82f6;border-radius:6px;font-size:12px;color:#f8fafc;outline:none">
+            <option value="">-- Choose Module to Export --</option>
+          </select>
+          <button class="dl-btn-sm primary" onclick="downloadSelectedFromDropdown('xlsx')">&#x1F4CA; Download Module (.xlsx)</button>
+          <button class="dl-btn-sm" onclick="downloadSelectedFromDropdown('csv')">&#x1F4C4; CSV</button>
+        </div>
+        <!-- Master Multi-Sheet Workbook -->
+        <button class="dl-btn-sm purple" onclick="downloadAllModulesMultiSheetWorkbook()">
+          &#x1F4D6; Download All Modules Workbook (.xlsx &mdash; Multi-Tab)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
        CIRCLE VISUALIZATION — BUSINESS EXECUTIVE LENS
        ═══════════════════════════════════════════════════════════ -->
-  <div class="card" style="background:#0a0f1d;border-color:#1e3a8a">
+  <div class="card" style="background:#080e1c;border-color:#1e3a8a">
     <div class="card-title">
       <span>&#x1F300; Module Circular Visualizer &mdash; Executive Business View</span>
       <div style="display:flex;gap:8px;align-items:center">
-        <span style="font-size:11px;color:#94a3b8">Click a circle to filter table below:</span>
+        <span style="font-size:11px;color:#94a3b8">Click any circle or module card to open deep-dive inspector:</span>
         <button class="dl-btn-sm" onclick="clearModuleFilter()" id="btnResetCircleFilter" style="display:none">&#x2715; Show All Modules</button>
       </div>
     </div>
 
     <!-- Circle Visualizer Container -->
-    <div style="display:grid;grid-template-columns:340px 1fr;gap:20px;align-items:center">
+    <div style="display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:center">
       <!-- SVG Donut / Orbit Canvas -->
       <div style="position:relative;text-align:center;display:flex;align-items:center;justify-content:center;min-height:300px">
-        <svg id="moduleCircleSvg" width="300" height="300" viewBox="0 0 300 300" style="overflow:visible;filter:drop-shadow(0 10px 20px rgba(0,0,0,.6))">
+        <svg id="moduleCircleSvg" width="290" height="290" viewBox="0 0 300 300" style="overflow:visible;filter:drop-shadow(0 10px 20px rgba(0,0,0,.6))">
           <!-- Rendered dynamically -->
         </svg>
         <div id="circleCenterText" style="position:absolute;pointer-events:none;text-align:center">
-          <div style="font-size:11px;font-weight:700;color:#94a3b8;text-transform:uppercase">Total Volume</div>
+          <div style="font-size:10px;font-weight:700;color:#94a3b8;text-transform:uppercase">Total Volume</div>
           <div style="font-size:22px;font-weight:900;color:#f8fafc" id="circleCenterTotal">0</div>
           <div style="font-size:10px;font-weight:700;color:#38bdf8" id="circleCenterSub">All Modules</div>
         </div>
@@ -317,13 +351,96 @@ footer { margin-top:44px; padding-top:14px; border-top:1px solid #1e293b; text-a
       <!-- Module Interactive Legend & Bar Matrix -->
       <div>
         <div style="font-size:12px;font-weight:800;color:#93c5fd;margin-bottom:10px;display:flex;justify-content:space-between">
-          <span>Functional Module Share &amp; Balance</span>
-          <span style="color:#64748b;font-size:11px">EXP vs IMP Split</span>
+          <span>Functional Module Breakdown &amp; Balance</span>
+          <span style="color:#64748b;font-size:11px">Click to inspect module</span>
         </div>
-        <div id="circleLegendGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;max-height:280px;overflow-y:auto;padding-right:4px">
+        <div id="circleLegendGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;max-height:280px;overflow-y:auto;padding-right:4px">
           <!-- Dynamic Module Cards with Circle indicator -->
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════
+       MODULE DEEP-DIVE INSPECTOR (Appears on Module Click)
+       ═══════════════════════════════════════════════════════════ -->
+  <div id="moduleInspectorHub" class="module-hub" style="display:none">
+    <div class="module-hub-header">
+      <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+        <span id="miBadge" style="font-size:14px;font-weight:900;border-radius:8px;padding:4px 14px">FI</span>
+        <div>
+          <div style="font-size:16px;font-weight:900;color:#f8fafc" id="miTitle">Financial Accounting (FI) Deep-Dive</div>
+          <div style="font-size:11px;color:#94a3b8" id="miSub">Detailed export, import, variance &amp; in-scope table metrics</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+        <button class="dl-btn-sm primary" onclick="downloadCurrentInspectedModule('xlsx')" id="btnDlCurModXlsx">&#x1F4CA; Download Module Tables (.xlsx)</button>
+        <button class="dl-btn-sm" onclick="downloadCurrentInspectedModule('csv')" id="btnDlCurModCsv">&#x1F4C4; Download CSV</button>
+        <button class="dl-btn-sm" onclick="clearModuleFilter()" style="background:#1e293b;border-color:#475569">&#x2715; Close Inspector</button>
+      </div>
+    </div>
+
+    <!-- Inspector KPIs -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px">
+      <div class="kpi-card" style="background:#081020;border-color:#1e3a8a">
+        <div class="kpi-lbl">&#x1F4E6; Total Module Records</div>
+        <div class="kpi-val" style="color:#60a5fa" id="miTotalRec">0</div>
+        <div class="kpi-sub" id="miPctShare">0% of project</div>
+      </div>
+      <div class="kpi-card" style="background:#081020;border-color:#1e3a8a">
+        <div class="kpi-lbl">&#x1F5C2; Module Tables</div>
+        <div class="kpi-val" style="color:#38bdf8" id="miTotalTables">0</div>
+        <div class="kpi-sub" id="miScopeSub">0 In-Scope / 0 Extra</div>
+      </div>
+      <div class="kpi-card" style="background:#081020;border-color:#1e3a8a">
+        <div class="kpi-lbl">&#x1F4E4; EXP Records</div>
+        <div class="kpi-val" style="color:#38bdf8" id="miExpRec">0</div>
+        <div class="kpi-sub" id="miExpTables">0 tables</div>
+      </div>
+      <div class="kpi-card" style="background:#081020;border-color:#1e3a8a">
+        <div class="kpi-lbl">&#x1F4E5; IMP Records</div>
+        <div class="kpi-val" style="color:#34d399" id="miImpRec">0</div>
+        <div class="kpi-sub" id="miImpTables">0 tables</div>
+      </div>
+      <div class="kpi-card" style="background:#081020;border-color:#1e3a8a">
+        <div class="kpi-lbl">&#x21BB; Module Variance</div>
+        <div class="kpi-val" id="miVariance">0</div>
+        <div class="kpi-sub" id="miVarSub">Delta</div>
+      </div>
+    </div>
+
+    <!-- Inspector Search & Filter Bar -->
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px">
+      <input type="text" id="miSearchInput" placeholder="🔍 Search tables inside this module..." oninput="renderInspectedModuleTables()"
+        style="flex:1;max-width:340px;padding:7px 12px;background:#1e293b;border:1px solid #334155;border-radius:6px;font-size:12px;color:#f8fafc;outline:none"/>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">
+        <button class="dl-btn-sm" onclick="setModuleInspectFilter('ALL')" id="mif-all" style="background:#2563eb;color:#fff">All Tables (<span id="mif-cnt-all">0</span>)</button>
+        <button class="dl-btn-sm" onclick="setModuleInspectFilter('MISMATCH')" id="mif-mismatch">⚠ Mismatches (<span id="mif-cnt-mismatch">0</span>)</button>
+        <button class="dl-btn-sm" onclick="setModuleInspectFilter('EXP_ONLY')" id="mif-exponly">📤 EXP Only (<span id="mif-cnt-exponly">0</span>)</button>
+        <button class="dl-btn-sm" onclick="setModuleInspectFilter('IMP_ONLY')" id="mif-imponly">📥 IMP Only (<span id="mif-cnt-imponly">0</span>)</button>
+        <button class="dl-btn-sm" onclick="setModuleInspectFilter('MATCH')" id="mif-match">✔ Balanced (<span id="mif-cnt-match">0</span>)</button>
+      </div>
+    </div>
+
+    <!-- Inspector Table Matrix -->
+    <div class="set-tscroll" style="max-height:420px;border-color:#2563eb">
+      <table>
+        <thead>
+          <tr>
+            <th class="c" style="width:40px">#</th>
+            <th style="width:110px">REF Scope</th>
+            <th>Table Name</th>
+            <th class="r" style="width:150px;color:#38bdf8">EXP Records</th>
+            <th class="r" style="width:150px;color:#34d399">IMP Records</th>
+            <th class="r" style="width:150px">Variance (&Delta;)</th>
+            <th class="c" style="width:150px">Reconcile Status</th>
+            <th class="c" style="width:90px">Action</th>
+          </tr>
+        </thead>
+        <tbody id="moduleInspectTableBody">
+          <!-- Dynamic Module Tables -->
+        </tbody>
+      </table>
     </div>
   </div>
 
@@ -372,7 +489,7 @@ footer { margin-top:44px; padding-top:14px; border-top:1px solid #1e293b; text-a
   </div>
 
   <!-- ═══════════════════════════════════════════════════════════
-       DISTINCT TABLE SUMMARY MATRIX & SELECTIVE DOWNLOAD
+       DISTINCT TABLE SUMMARY MATRIX
        ═══════════════════════════════════════════════════════════ -->
   <div class="card">
     <div class="card-title">
@@ -384,7 +501,7 @@ footer { margin-top:44px; padding-top:14px; border-top:1px solid #1e293b; text-a
     </div>
 
     <!-- Toolbar Filters -->
-    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#090d16;border:1px solid #1e3a8a;border-radius:8px;padding:10px 14px;margin-bottom:14px">
+    <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#070c18;border:1px solid #1e3a8a;border-radius:8px;padding:10px 14px;margin-bottom:14px">
       <div style="flex:1;min-width:200px">
         <input type="text" id="searchInput" placeholder="🔍 Search Table Name or Module..." oninput="filterTable()"
           style="width:100%;padding:7px 12px;background:#1e293b;border:1px solid #334155;border-radius:6px;font-size:12px;color:#f8fafc;outline:none"/>
@@ -425,28 +542,11 @@ footer { margin-top:44px; padding-top:14px; border-top:1px solid #1e293b; text-a
       <span id="rowCountBadge" style="font-size:11px;font-weight:700;color:#60a5fa;margin-left:auto">0 rows</span>
     </div>
 
-    <!-- Table Selection Action Bar -->
-    <div style="display:flex;align-items:center;justify-content:space-between;background:#111d35;border:1px solid #1e3a8a;border-radius:6px;padding:8px 12px;margin-bottom:10px">
-      <div style="display:flex;align-items:center;gap:10px">
-        <label style="font-size:11px;font-weight:700;color:#93c5fd;display:flex;align-items:center;gap:6px;cursor:pointer">
-          <input type="checkbox" id="chkSelectAll" onchange="toggleSelectAll(this.checked)"/>
-          Select All Filtered Tables
-        </label>
-        <span id="selectedCountBadge" style="font-size:11px;font-weight:800;color:#38bdf8">0 tables selected</span>
-      </div>
-      <div style="display:flex;gap:6px">
-        <button class="dl-btn-sm" onclick="downloadSelected('csv')" id="btnDlSelCsv" style="display:none">&#x1F4E5; Download Selected (CSV)</button>
-        <button class="dl-btn-sm primary" onclick="downloadSelected('xlsx')" id="btnDlSelXlsx" style="display:none">&#x1F4CA; Download Selected (Excel)</button>
-        <button class="dl-btn-sm" onclick="clearSelected()" id="btnClearSel" style="display:none">&#x2715; Clear</button>
-      </div>
-    </div>
-
     <!-- Table -->
     <div class="set-tscroll">
       <table>
         <thead>
           <tr>
-            <th class="c" style="width:40px"><input type="checkbox" id="thChk" onchange="toggleSelectAll(this.checked)"/></th>
             <th class="c" style="width:40px">#</th>
             <th style="width:110px">REF Scope</th>
             <th class="c" style="width:80px">Type</th>
@@ -454,7 +554,7 @@ footer { margin-top:44px; padding-top:14px; border-top:1px solid #1e293b; text-a
             <th>Table Name</th>
             <th class="r" style="width:170px">Sum(No of Records)</th>
             <th class="r" style="width:140px">% Share</th>
-            <th class="c" style="width:90px">Action</th>
+            <th class="c" style="width:100px">Module Action</th>
           </tr>
         </thead>
         <tbody id="summaryTableBody">
@@ -488,8 +588,9 @@ var _filteredList = [];
 var _varianceList = [];
 var _filteredVarianceList = [];
 var _varianceFilterMode = 'ALL';
-var _selectedTableKeys = {};
+var _moduleInspectFilterMode = 'ALL';
 var _activeCircleModule = null;
+var _moduleMapCache = {};
 
 var CANDS = {
   table:  ['TABLE_NAME','TABLENAME','TABLE','OBJECT_NAME','OBJECT','NAME','FIELD','KEY','ID'],
@@ -745,10 +846,13 @@ function processSummaryData(){
 
     /* Module Map */
     if(!moduleMap[m]){
-      moduleMap[m] = { name: m, expRec: 0, impRec: 0, totalRec: 0, expTables: {}, impTables: {}, allTables: {} };
+      moduleMap[m] = { name: m, expRec: 0, impRec: 0, totalRec: 0, expTables: {}, impTables: {}, allTables: {}, inScopeTables: {}, outScopeTables: {} };
     }
     moduleMap[m].totalRec += num;
     moduleMap[m].allTables[tbl] = true;
+    if(isInRef) moduleMap[m].inScopeTables[tbl] = true;
+    else moduleMap[m].outScopeTables[tbl] = true;
+
     if(t.indexOf('EXP') !== -1 || t === 'E'){
       moduleMap[m].expRec += num;
       moduleMap[m].expTables[tbl] = true;
@@ -773,6 +877,7 @@ function processSummaryData(){
   });
 
   _summaryList = Object.values(groupMap);
+  _moduleMapCache = moduleMap;
 
   /* Build Reconcile Variance List */
   _varianceList = Object.values(tableReconcileMap).map(function(item){
@@ -834,8 +939,20 @@ function processSummaryData(){
   /* Render Circle Visualizer & Legend */
   renderCircleVisualizer(moduleMap, totalRecords);
 
-  /* Populate Module Filter Dropdown */
+  /* Populate Direct Module Download Selector */
+  var dlModSel = document.getElementById('directModuleDlSelect');
   var modKeys = Object.keys(moduleMap).sort();
+  if(dlModSel){
+    dlModSel.innerHTML = '<option value="">-- Choose Module to Export --</option>';
+    modKeys.forEach(function(mk){
+      var opt = document.createElement('option');
+      opt.value = mk;
+      opt.textContent = mk + ' (' + Object.keys(moduleMap[mk].allTables).length + ' tables, ' + moduleMap[mk].totalRec.toLocaleString() + ' rec)';
+      dlModSel.appendChild(opt);
+    });
+  }
+
+  /* Populate Module Filter Dropdown */
   var modSel = document.getElementById('moduleFilter');
   if(modSel){
     var curVal = modSel.value || 'ALL';
@@ -852,6 +969,10 @@ function processSummaryData(){
   document.getElementById('emptyState').style.display = 'none';
   filterTable();
   renderVarianceLens();
+
+  if(_activeCircleModule){
+    inspectModule(_activeCircleModule);
+  }
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -878,16 +999,15 @@ function renderCircleVisualizer(moduleMap, totalRecords){
 
   var cx = 150, cy = 150, radius = 95, strokeWidth = 24;
   var circum = 2 * Math.PI * radius;
-  var currentAngle = -90; // Start at top
 
   var svgHtml = '';
   var legendHtml = '';
 
   /* Background ring */
-  svgHtml += '<circle cx="' + cx + '" cy="' + cy + '" r="' + radius + '" fill="none" stroke="#0f172a" stroke-width="' + (strokeWidth + 4) + '"/>';
+  svgHtml += '<circle cx="' + cx + '" cy="' + cy + '" r="' + radius + '" fill="none" stroke="#0a1224" stroke-width="' + (strokeWidth + 4) + '"/>';
 
   var accumulatedPct = 0;
-  modKeys.forEach(function(mk, idx){
+  modKeys.forEach(function(mk){
     var mo = moduleMap[mk];
     var pct = mo.totalRec / totalRecords;
     var dashLen = pct * circum;
@@ -903,31 +1023,30 @@ function renderCircleVisualizer(moduleMap, totalRecords){
       + 'stroke="' + mc.hex + '" stroke-width="' + (isSelected ? strokeWidth + 6 : strokeWidth) + '" '
       + 'stroke-dasharray="' + dashLen.toFixed(2) + ' ' + spaceLen.toFixed(2) + '" '
       + 'stroke-dashoffset="' + offset.toFixed(2) + '" '
-      + 'style="cursor:pointer;transition:all .25s;transform-origin:150px 150px;' + (isSelected ? 'filter:drop-shadow(0 0 8px ' + mc.hex + ')' : 'opacity:.88') + '" '
-      + 'onclick="onCircleModuleClick(\'' + esc(mk) + '\')" '
+      + 'style="cursor:pointer;transition:all .25s;transform-origin:150px 150px;' + (isSelected ? 'filter:drop-shadow(0 0 10px ' + mc.hex + ')' : 'opacity:.9') + '" '
+      + 'onclick="inspectModule(\'' + esc(mk) + '\')" '
       + 'onmouseover="showCircleTooltip(event,\'' + esc(mk) + '\',' + mo.totalRec + ',' + mo.expRec + ',' + mo.impRec + ',' + (pct*100).toFixed(1) + ')" '
       + 'onmouseout="hideCircleTooltip()"'
       + '/>';
 
     /* Legend Item */
-    var expT = Object.keys(mo.expTables).length;
-    var impT = Object.keys(mo.impTables).length;
+    var totT = Object.keys(mo.allTables).length;
     var diff = mo.expRec - mo.impRec;
     var isBal = diff === 0;
 
-    legendHtml += '<div onclick="onCircleModuleClick(\'' + esc(mk) + '\')" '
-      + 'style="background:' + (isSelected ? 'rgba(37,99,235,.25)' : '#0f172a') + ';border:1.5px solid ' + (isSelected ? '#3b82f6' : mc.border) + ';border-radius:10px;padding:10px 12px;cursor:pointer;transition:all .18s;box-shadow:0 2px 6px rgba(0,0,0,.3)">'
+    legendHtml += '<div class="mod-tile ' + (isSelected ? 'active-mod' : '') + '" onclick="inspectModule(\'' + esc(mk) + '\')">'
       + '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px">'
-      + '<span style="font-size:11px;font-weight:900;background:' + mc.bg + ';color:' + mc.text + ';border:1px solid ' + mc.border + ';border-radius:5px;padding:1px 7px">' + esc(mk) + '</span>'
-      + '<span style="font-size:11px;font-weight:800;color:#f8fafc">' + (pct*100).toFixed(1) + '%</span>'
+      + '<span style="font-size:11px;font-weight:900;background:' + mc.bg + ';color:' + mc.text + ';border:1px solid ' + mc.border + ';border-radius:5px;padding:2px 8px">' + esc(mk) + '</span>'
+      + '<span style="font-size:11px;font-weight:800;color:#f8fafc">' + (pct*100).toFixed(1) + '% &bull; ' + totT + 't</span>'
       + '</div>'
-      + '<div style="font-size:14px;font-weight:900;color:#f8fafc;margin-bottom:4px">' + mo.totalRec.toLocaleString() + ' <span style="font-size:10px;font-weight:600;color:#64748b">records</span></div>'
-      + '<div style="display:flex;justify-content:space-between;font-size:10px;color:#94a3b8;border-top:1px solid #1e293b;padding-top:3px">'
-      + '<span style="color:#38bdf8">📤 EXP: ' + mo.expRec.toLocaleString() + '</span>'
-      + '<span style="color:#34d399">📥 IMP: ' + mo.impRec.toLocaleString() + '</span>'
+      + '<div style="font-size:15px;font-weight:900;color:#f8fafc;margin-bottom:4px">' + mo.totalRec.toLocaleString() + ' <span style="font-size:10px;font-weight:600;color:#64748b">records</span></div>'
+      + '<div style="display:flex;justify-content:space-between;font-size:10px;color:#94a3b8;border-top:1px solid #1e293b;padding-top:4px">'
+      + '<span style="color:#38bdf8">📤 EXP: <strong>' + mo.expRec.toLocaleString() + '</strong></span>'
+      + '<span style="color:#34d399">📥 IMP: <strong>' + mo.impRec.toLocaleString() + '</strong></span>'
       + '</div>'
-      + '<div style="font-size:9px;font-weight:700;margin-top:2px;color:' + (isBal ? '#10b981' : '#f59e0b') + '">'
-      + (isBal ? '✔ Balanced (0 Δ)' : 'Δ: ' + (diff > 0 ? '+' : '') + diff.toLocaleString())
+      + '<div style="display:flex;align-items:center;justify-content:space-between;margin-top:4px">'
+      + '<span style="font-size:9px;font-weight:800;color:' + (isBal ? '#10b981' : '#f59e0b') + '">' + (isBal ? '✔ Balanced (0 Δ)' : 'Δ: ' + (diff > 0 ? '+' : '') + diff.toLocaleString()) + '</span>'
+      + '<span style="font-size:10px;font-weight:700;color:#60a5fa">🔍 Inspect &rarr;</span>'
       + '</div>'
       + '</div>';
   });
@@ -936,24 +1055,156 @@ function renderCircleVisualizer(moduleMap, totalRecords){
   legendGrid.innerHTML = legendHtml;
 }
 
-function onCircleModuleClick(modName){
-  if(_activeCircleModule === modName){
-    clearModuleFilter();
-  } else {
-    _activeCircleModule = modName;
-    var modSel = document.getElementById('moduleFilter');
-    if(modSel) modSel.value = modName;
-    document.getElementById('btnResetCircleFilter').style.display = 'inline-flex';
-    document.getElementById('circleCenterSub').textContent = modName + ' (Active)';
-    filterTable();
-    processSummaryData();
+/* ═══════════════════════════════════════════════════════════
+   MODULE DEEP-DIVE INSPECTOR
+   ═══════════════════════════════════════════════════════════ */
+function inspectModule(modName){
+  _activeCircleModule = modName;
+  var hub = document.getElementById('moduleInspectorHub');
+  if(!hub) return;
+
+  var mo = _moduleMapCache[modName];
+  if(!mo){
+    hub.style.display = 'none';
+    return;
   }
+
+  hub.style.display = 'block';
+  var mc = getModuleColor(modName);
+
+  var miBadge = document.getElementById('miBadge');
+  miBadge.textContent = modName;
+  miBadge.style.background = mc.bg;
+  miBadge.style.color = mc.text;
+  miBadge.style.border = '1px solid ' + mc.border;
+
+  document.getElementById('miTitle').textContent = modName + ' Module — Deep-Dive Reconcile & Table Inspector';
+  document.getElementById('miSub').textContent = 'Comprehensive Export vs Import record count, variance & In-Scope status for all tables in ' + modName + '.';
+
+  /* Fill Inspector KPIs */
+  var totProjRec = _summaryList.reduce(function(a,x){return a+x.sumRecords;},0) || 1;
+  var pct = ((mo.totalRec / totProjRec) * 100).toFixed(1);
+  var inScopeCnt = Object.keys(mo.inScopeTables).length;
+  var outScopeCnt = Object.keys(mo.outScopeTables).length;
+  var totTbls = Object.keys(mo.allTables).length;
+
+  document.getElementById('miTotalRec').textContent = mo.totalRec.toLocaleString();
+  document.getElementById('miPctShare').textContent = pct + '% of total project volume';
+  document.getElementById('miTotalTables').textContent = totTbls.toLocaleString();
+  document.getElementById('miScopeSub').textContent = inScopeCnt + ' In-Scope / ' + outScopeCnt + ' Extra';
+  document.getElementById('miExpRec').textContent = mo.expRec.toLocaleString();
+  document.getElementById('miExpTables').textContent = Object.keys(mo.expTables).length + ' tables';
+  document.getElementById('miImpRec').textContent = mo.impRec.toLocaleString();
+  document.getElementById('miImpTables').textContent = Object.keys(mo.impTables).length + ' tables';
+
+  var diff = mo.expRec - mo.impRec;
+  var miVarEl = document.getElementById('miVariance');
+  var miVarSub = document.getElementById('miVarSub');
+  miVarEl.textContent = (diff === 0 ? '✔ 0' : (diff > 0 ? '+' : '') + diff.toLocaleString());
+  miVarEl.style.color = (diff === 0 ? '#10b981' : Math.abs(diff) < 1000 ? '#f59e0b' : '#ef4444');
+  miVarSub.textContent = (diff === 0 ? 'Export = Import (100% Balanced)' : 'Record delta between EXP and IMP');
+
+  /* Update Circle Center text & button */
+  document.getElementById('circleCenterSub').textContent = modName + ' (Inspecting)';
+  document.getElementById('btnResetCircleFilter').style.display = 'inline-flex';
+
+  /* Sync Filter Dropdown */
+  var modSel = document.getElementById('moduleFilter');
+  if(modSel) modSel.value = modName;
+
+  var dlModSel = document.getElementById('directModuleDlSelect');
+  if(dlModSel) dlModSel.value = modName;
+
+  /* Render Tables inside Inspector */
+  renderInspectedModuleTables();
+
+  /* Also filter main tables */
+  filterTable();
+
+  /* Smooth scroll to Inspector if triggered from outside */
+  hub.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function setModuleInspectFilter(mode){
+  _moduleInspectFilterMode = mode;
+  var btnIds = { ALL: 'mif-all', MISMATCH: 'mif-mismatch', EXP_ONLY: 'mif-exponly', IMP_ONLY: 'mif-imponly', MATCH: 'mif-match' };
+  Object.keys(btnIds).forEach(function(k){
+    var el = document.getElementById(btnIds[k]);
+    if(el){
+      if(k === mode){ el.style.background = '#2563eb'; el.style.color = '#fff'; }
+      else { el.style.background = '#1e293b'; el.style.color = '#e2e8f0'; }
+    }
+  });
+  renderInspectedModuleTables();
+}
+
+function renderInspectedModuleTables(){
+  if(!_activeCircleModule) return;
+  var tbody = document.getElementById('moduleInspectTableBody');
+  if(!tbody) return;
+
+  var modTables = _varianceList.filter(function(r){ return r.module === _activeCircleModule; });
+  var search = (document.getElementById('miSearchInput').value || '').trim().toUpperCase();
+
+  var counts = { ALL: modTables.length, MISMATCH: 0, EXP_ONLY: 0, IMP_ONLY: 0, MATCH: 0 };
+  modTables.forEach(function(r){
+    if(r.status === 'MISMATCH') counts.MISMATCH++;
+    else if(r.status === 'EXP_ONLY') counts.EXP_ONLY++;
+    else if(r.status === 'IMP_ONLY') counts.IMP_ONLY++;
+    else if(r.status === 'MATCH') counts.MATCH++;
+  });
+
+  document.getElementById('mif-cnt-all').textContent = counts.ALL;
+  document.getElementById('mif-cnt-mismatch').textContent = counts.MISMATCH;
+  document.getElementById('mif-cnt-exponly').textContent = counts.EXP_ONLY;
+  document.getElementById('mif-cnt-imponly').textContent = counts.IMP_ONLY;
+  document.getElementById('mif-cnt-match').textContent = counts.MATCH;
+
+  var filtered = modTables.filter(function(r){
+    if(_moduleInspectFilterMode !== 'ALL' && r.status !== _moduleInspectFilterMode) return false;
+    if(search && r.table.indexOf(search) === -1) return false;
+    return true;
+  });
+
+  filtered.sort(function(a,b){ return (b.exp + b.imp) - (a.exp + a.imp); });
+
+  if(!filtered.length){
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:24px;color:#64748b;font-size:12px">No tables found matching criteria in this module.</td></tr>';
+    return;
+  }
+
+  var h = '';
+  filtered.forEach(function(r, idx){
+    var refBadge = r.inRef
+      ? '<span class="badge-ref-ok">✔ In Scope</span>'
+      : '<span class="badge-ref-no">○ Extra</span>';
+
+    h += '<tr>'
+      + '<td class="c" style="color:#64748b;font-size:11px">' + (idx + 1) + '</td>'
+      + '<td>' + refBadge + '</td>'
+      + '<td><strong style="color:#f8fafc;font-family:\'Courier New\',monospace;font-size:12px">' + esc(r.table) + '</strong></td>'
+      + '<td class="r" style="color:#38bdf8">' + r.exp.toLocaleString() + '</td>'
+      + '<td class="r" style="color:#34d399">' + r.imp.toLocaleString() + '</td>'
+      + '<td class="r" style="color:' + (r.diff === 0 ? '#10b981' : '#f59e0b') + '">' + (r.diff > 0 ? '+' : '') + r.diff.toLocaleString() + '</td>'
+      + '<td class="c"><span style="font-size:11px;font-weight:800;color:' + r.statusColor + '">' + r.statusLabel + '</span></td>'
+      + '<td class="c"><button class="dl-btn-sm" style="padding:2px 8px;font-size:10px" onclick="downloadSingleTableData(\'' + esc(r.table) + '\',\'' + esc(r.module) + '\')">&#x1F4E5; Export</button></td>'
+      + '</tr>';
+  });
+
+  tbody.innerHTML = h;
 }
 
 function clearModuleFilter(){
   _activeCircleModule = null;
+  var hub = document.getElementById('moduleInspectorHub');
+  if(hub) hub.style.display = 'none';
+
   var modSel = document.getElementById('moduleFilter');
   if(modSel) modSel.value = 'ALL';
+
+  var dlModSel = document.getElementById('directModuleDlSelect');
+  if(dlModSel) dlModSel.value = '';
+
   document.getElementById('btnResetCircleFilter').style.display = 'none';
   document.getElementById('circleCenterSub').textContent = 'All Modules';
   filterTable();
@@ -967,7 +1218,8 @@ function showCircleTooltip(e, mod, total, exp, imp, pct){
     + '• Total Records: <strong>' + total.toLocaleString() + '</strong><br/>'
     + '• 📤 Export (EXP): <strong style="color:#38bdf8">' + exp.toLocaleString() + '</strong><br/>'
     + '• 📥 Import (IMP): <strong style="color:#34d399">' + imp.toLocaleString() + '</strong><br/>'
-    + '• Variance: <strong style="color:' + (exp === imp ? '#10b981' : '#f59e0b') + '">' + (exp - imp).toLocaleString() + '</strong>';
+    + '• Variance: <strong style="color:' + (exp === imp ? '#10b981' : '#f59e0b') + '">' + (exp - imp).toLocaleString() + '</strong><br/>'
+    + '<span style="font-size:10px;color:#38bdf8;margin-top:4px;display:inline-block">Click to inspect module details &rarr;</span>';
   tt.style.display = 'block';
   tt.style.left = (e.pageX + 15) + 'px';
   tt.style.top = (e.pageY - 20) + 'px';
@@ -976,6 +1228,124 @@ function showCircleTooltip(e, mod, total, exp, imp, pct){
 function hideCircleTooltip(){
   var tt = document.getElementById('circleTooltip');
   if(tt) tt.style.display = 'none';
+}
+
+/* ═══════════════════════════════════════════════════════════
+   MODULE-WISE DOWNLOAD ENGINE
+   ═══════════════════════════════════════════════════════════ */
+function downloadCurrentInspectedModule(fmt){
+  if(!_activeCircleModule){ alert('Please select a module to download.'); return; }
+  downloadModuleDataByName(_activeCircleModule, fmt);
+}
+
+function downloadSelectedFromDropdown(fmt){
+  var sel = document.getElementById('directModuleDlSelect');
+  var mod = sel ? sel.value : '';
+  if(!mod){ alert('Please choose a module from the dropdown list.'); return; }
+  downloadModuleDataByName(mod, fmt);
+}
+
+function downloadModuleDataByName(modName, fmt){
+  var modRows = _varianceList.filter(function(r){ return r.module === modName; });
+  if(!modRows.length){ alert('No data available for module: ' + modName); return; }
+
+  if(fmt === 'csv'){
+    var csv = 'Index,Module,Table Name,REF Scope,Export (EXP) Records,Import (IMP) Records,Variance (Delta),Status\n';
+    modRows.forEach(function(r, i){
+      csv += (i+1) + ',"' + r.module + '","' + (r.table||'').replace(/"/g,'""') + '","' + (r.inRef?'In Scope':'Extra') + '",' + r.exp + ',' + r.imp + ',' + r.diff + ',"' + r.statusLabel + '"\n';
+    });
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'MSA_' + modName + '_Module_Tables_' + (new Date().toISOString().slice(0,10)) + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  } else {
+    var data = modRows.map(function(r, i){
+      return {
+        '#': i + 1,
+        'Module': r.module,
+        'Table Name': r.table,
+        'REF Scope': r.inRef ? 'In Scope (REF)' : 'Out of Scope / Extra',
+        'Export (EXP) Records': r.exp,
+        'Import (IMP) Records': r.imp,
+        'Variance (Delta)': r.diff,
+        'Reconcile Status': r.statusLabel
+      };
+    });
+    var ws = XLSX.utils.json_to_sheet(data);
+    var wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, modName.slice(0,31));
+    XLSX.writeFile(wb, 'MSA_' + modName + '_Module_Summary_' + (new Date().toISOString().slice(0,10)) + '.xlsx');
+  }
+}
+
+/* Master Multi-Sheet Workbook: Each Module gets its own Tab */
+function downloadAllModulesMultiSheetWorkbook(){
+  if(!_varianceList || !_varianceList.length){ alert('No data loaded.'); return; }
+  if(typeof XLSX === 'undefined'){ alert('XLSX library not ready.'); return; }
+
+  var wb = XLSX.utils.book_new();
+
+  /* Sheet 1: Executive Summary of all modules */
+  var modKeys = Object.keys(_moduleMapCache).sort();
+  var summaryRows = modKeys.map(function(mk, i){
+    var mo = _moduleMapCache[mk];
+    var inScope = Object.keys(mo.inScopeTables).length;
+    var outScope = Object.keys(mo.outScopeTables).length;
+    var diff = mo.expRec - mo.impRec;
+    return {
+      '#': i + 1,
+      'Module': mk,
+      'Total Records': mo.totalRec,
+      'Export (EXP) Records': mo.expRec,
+      'Import (IMP) Records': mo.impRec,
+      'Variance (Delta)': diff,
+      'Balance Status': diff === 0 ? 'Balanced' : (diff > 0 ? 'Over-Exported' : 'Under-Exported'),
+      'Total Tables': Object.keys(mo.allTables).length,
+      'In-Scope (REF) Tables': inScope,
+      'Extra Tables': outScope
+    };
+  });
+  var wsSummary = XLSX.utils.json_to_sheet(summaryRows);
+  XLSX.utils.book_append_sheet(wb, wsSummary, 'Executive_Summary');
+
+  /* Sheet 2..N: Dedicated Tab for each Module */
+  modKeys.forEach(function(mk){
+    var rows = _varianceList.filter(function(r){ return r.module === mk; });
+    var sheetData = rows.map(function(r, i){
+      return {
+        '#': i + 1,
+        'Table Name': r.table,
+        'REF Scope': r.inRef ? 'In Scope (REF)' : 'Extra',
+        'Export (EXP) Records': r.exp,
+        'Import (IMP) Records': r.imp,
+        'Variance (Delta)': r.diff,
+        'Status': r.statusLabel
+      };
+    });
+    var wsMod = XLSX.utils.json_to_sheet(sheetData);
+    var cleanSheetName = mk.replace(/[\/\\\?\*\[\]]/g,'_').slice(0,30);
+    XLSX.utils.book_append_sheet(wb, wsMod, cleanSheetName);
+  });
+
+  XLSX.writeFile(wb, 'MSA_All_Modules_Executive_Workbook_' + (new Date().toISOString().slice(0,10)) + '.xlsx');
+}
+
+function downloadSingleTableData(tableName, moduleName){
+  var singleRows = _rawRows.filter(function(r){
+    var hdrs = Object.keys(r);
+    var tblCol = detectTableColSmart(hdrs, '');
+    return (r[tblCol]||'').trim().toUpperCase() === tableName;
+  });
+  if(!singleRows.length){
+    singleRows = _summaryList.filter(function(s){ return s.table === tableName; });
+  }
+  var ws = XLSX.utils.json_to_sheet(singleRows);
+  var wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, tableName.slice(0,31));
+  XLSX.writeFile(wb, 'Table_' + tableName + '_' + (moduleName||'SAP') + '_' + (new Date().toISOString().slice(0,10)) + '.xlsx');
 }
 
 /* ═══════════════════════════════════════════════════════════
@@ -1027,7 +1397,7 @@ function renderVarianceLens(){
   var h = '';
   filtered.forEach(function(r, idx){
     var mc = getModuleColor(r.module);
-    var modBadge = '<span style="font-size:11px;font-weight:800;background:' + mc.bg + ';color:' + mc.text + ';border:1px solid ' + mc.border + ';border-radius:4px;padding:2px 7px">' + esc(r.module) + '</span>';
+    var modBadge = '<span style="font-size:11px;font-weight:800;background:' + mc.bg + ';color:' + mc.text + ';border:1px solid ' + mc.border + ';border-radius:4px;padding:2px 7px;cursor:pointer" onclick="inspectModule(\'' + esc(r.module) + '\')">' + esc(r.module) + '</span>';
     var refBadge = r.inRef
       ? '<span class="badge-ref-ok">✔ In Scope</span>'
       : '<span class="badge-ref-no">○ Extra</span>';
@@ -1068,7 +1438,7 @@ function exportVarianceReport(){
 }
 
 /* ═══════════════════════════════════════════════════════════
-   TABLE MATRIX & SELECTIVE DOWNLOAD
+   TABLE MATRIX
    ═══════════════════════════════════════════════════════════ */
 function filterTable(){
   var search = (document.getElementById('searchInput').value || '').trim().toUpperCase();
@@ -1110,8 +1480,7 @@ function filterTable(){
   if(!tbody) return;
 
   if(!filtered.length){
-    tbody.innerHTML = '<tr><td colspan="9" style="text-align:center;padding:32px;color:#64748b;font-size:12px">No matching rows found for the selected filters.</td></tr>';
-    updateSelectionBar();
+    tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:32px;color:#64748b;font-size:12px">No matching rows found for the selected filters.</td></tr>';
     return;
   }
 
@@ -1129,17 +1498,15 @@ function filterTable(){
       : '<span style="font-size:10px;font-weight:800;background:#1e293b;color:#cbd5e1;border-radius:4px;padding:2px 7px">' + esc(r.type) + '</span>';
 
     var mc = getModuleColor(r.module);
-    var modBadge = '<span style="font-size:11px;font-weight:800;background:' + mc.bg + ';color:' + mc.text + ';border:1px solid ' + mc.border + ';border-radius:4px;padding:2px 8px">' + esc(r.module) + '</span>';
+    var modBadge = '<span style="font-size:11px;font-weight:800;background:' + mc.bg + ';color:' + mc.text + ';border:1px solid ' + mc.border + ';border-radius:4px;padding:2px 8px;cursor:pointer" onclick="inspectModule(\'' + esc(r.module) + '\')">' + esc(r.module) + '</span>';
     var refBadge = r.inRef
       ? '<span class="badge-ref-ok">✔ In Scope</span>'
       : '<span class="badge-ref-no">○ Extra</span>';
 
     var pct = ((r.sumRecords / sumFilteredRec) * 100).toFixed(2);
     var barWidth = Math.max(2, Math.round((r.sumRecords / maxRec) * 100));
-    var isChecked = !!_selectedTableKeys[r.key];
 
-    h += '<tr class="' + (isChecked ? 'selected-row' : '') + '">'
-      + '<td class="c"><input type="checkbox" onchange="toggleSelectRow(\'' + esc(r.key) + '\', this.checked)" ' + (isChecked ? 'checked' : '') + '/></td>'
+    h += '<tr>'
       + '<td class="c" style="color:#64748b;font-size:11px">' + (idx + 1) + '</td>'
       + '<td>' + refBadge + '</td>'
       + '<td class="c">' + typeBadge + '</td>'
@@ -1152,108 +1519,11 @@ function filterTable(){
       + '<span>' + pct + '%</span>'
       + '</div>'
       + '</td>'
-      + '<td class="c"><button class="dl-btn-sm" style="padding:2px 8px;font-size:10px" onclick="downloadSingleTable(\'' + esc(r.table) + '\',\'' + esc(r.module) + '\')">&#x1F4E5; Export</button></td>'
+      + '<td class="c"><button class="dl-btn-sm" style="padding:2px 8px;font-size:10px" onclick="inspectModule(\'' + esc(r.module) + '\')">&#x1F50D; Inspect</button></td>'
       + '</tr>';
   });
 
   tbody.innerHTML = h;
-  updateSelectionBar();
-}
-
-/* ── ROW SELECTION MANAGEMENT ── */
-function toggleSelectRow(key, isChecked){
-  if(isChecked) _selectedTableKeys[key] = true;
-  else delete _selectedTableKeys[key];
-  updateSelectionBar();
-  filterTable();
-}
-
-function toggleSelectAll(isChecked){
-  _filteredList.forEach(function(r){
-    if(isChecked) _selectedTableKeys[r.key] = true;
-    else delete _selectedTableKeys[r.key];
-  });
-  updateSelectionBar();
-  filterTable();
-}
-
-function clearSelected(){
-  _selectedTableKeys = {};
-  var chkAll = document.getElementById('chkSelectAll');
-  var thChk = document.getElementById('thChk');
-  if(chkAll) chkAll.checked = false;
-  if(thChk) thChk.checked = false;
-  updateSelectionBar();
-  filterTable();
-}
-
-function updateSelectionBar(){
-  var count = Object.keys(_selectedTableKeys).length;
-  var badge = document.getElementById('selectedCountBadge');
-  var btnCsv = document.getElementById('btnDlSelCsv');
-  var btnXlsx = document.getElementById('btnDlSelXlsx');
-  var btnClear = document.getElementById('btnClearSel');
-
-  if(badge) badge.textContent = count.toLocaleString() + ' table' + (count !== 1 ? 's' : '') + ' selected';
-
-  if(count > 0){
-    if(btnCsv) btnCsv.style.display = 'inline-flex';
-    if(btnXlsx) btnXlsx.style.display = 'inline-flex';
-    if(btnClear) btnClear.style.display = 'inline-flex';
-  } else {
-    if(btnCsv) btnCsv.style.display = 'none';
-    if(btnXlsx) btnXlsx.style.display = 'none';
-    if(btnClear) btnClear.style.display = 'none';
-  }
-}
-
-function downloadSelected(fmt){
-  var selRows = _summaryList.filter(function(r){ return !!_selectedTableKeys[r.key]; });
-  if(!selRows.length){ alert('Please select at least one table to download.'); return; }
-
-  if(fmt === 'csv'){
-    var csv = 'Index,REF Scope,Type,Module,Table Name,Sum(No of Records)\n';
-    selRows.forEach(function(r, i){
-      csv += (i+1) + ',"' + (r.inRef ? 'In Scope' : 'Extra') + '","' + r.type + '","' + (r.module||'').replace(/"/g,'""') + '","' + (r.table||'').replace(/"/g,'""') + '",' + r.sumRecords + '\n';
-    });
-    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'MSA_Selected_Tables_' + selRows.length + '_' + (new Date().toISOString().slice(0,10)) + '.csv';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-  } else {
-    var data = selRows.map(function(r, i){
-      return {
-        '#': i + 1,
-        'REF Scope': r.inRef ? 'In Scope (REF)' : 'Out of Scope / Extra',
-        'Type': r.type,
-        'Module': r.module,
-        'Table Name': r.table,
-        'Sum(No of Records)': r.sumRecords
-      };
-    });
-    var ws = XLSX.utils.json_to_sheet(data);
-    var wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Selected_Tables');
-    XLSX.writeFile(wb, 'MSA_Selected_Tables_' + selRows.length + '_' + (new Date().toISOString().slice(0,10)) + '.xlsx');
-  }
-}
-
-function downloadSingleTable(tableName, moduleName){
-  var singleRows = _rawRows.filter(function(r){
-    var hdrs = Object.keys(r);
-    var tblCol = detectTableColSmart(hdrs, '');
-    return (r[tblCol]||'').trim().toUpperCase() === tableName;
-  });
-  if(!singleRows.length){
-    singleRows = _summaryList.filter(function(s){ return s.table === tableName; });
-  }
-  var ws = XLSX.utils.json_to_sheet(singleRows);
-  var wb = XLSX.utils.book_new();
-  XLSX.utils.book_append_sheet(wb, ws, tableName.slice(0,31));
-  XLSX.writeFile(wb, 'Table_' + tableName + '_' + (moduleName||'SAP') + '_' + (new Date().toISOString().slice(0,10)) + '.xlsx');
 }
 
 function exportSummaryCSV(){
